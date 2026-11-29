@@ -1,0 +1,3705 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>ExamDesk — Learn. Practise. Succeed.</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-soft: #1e293b;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+    }
+
+    body.dark {
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #334155;
+      --bg: #0b1120;
+      --card: #131c31;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 17px;
+      font-weight: 650;
+      background: var(--blue);
+      color: #fff;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:hover { background: var(--blue-hover); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    button.secondary { background: rgba(37, 99, 235, 0.12); color: var(--blue); }
+    body.dark button.secondary { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    button.secondary:hover { background: rgba(37, 99, 235, 0.2); }
+    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    button.ghost:hover { background: rgba(148, 163, 184, 0.12); }
+    button.danger { background: var(--red); color: #fff; }
+    button.danger:hover { background: #b91c1c; }
+
+    .wrap { max-width: 1140px; margin: auto; padding: 0 20px; }
+
+    /* Header & Nav */
+    .top {
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      font-size: 23px;
+      font-weight: 850;
+      letter-spacing: -0.7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .brand span { color: #60a5fa; }
+    .navlinks { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .navlinks button {
+      background: transparent;
+      color: #cbd5e1;
+      padding: 9px 13px;
+      font-size: 14px;
+    }
+    .navlinks button:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .navlinks button.active { background: #2563eb; color: #fff; }
+    .navlinks button.ai-nav-btn {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(37, 99, 235, 0.35));
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      color: #fff;
+    }
+    .navlinks button.ai-nav-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+    }
+    .theme-btn {
+      padding: 8px 12px !important;
+      border-radius: 99px !important;
+      background: rgba(255,255,255,0.1) !important;
+      font-size: 15px !important;
+    }
+
+    /* Creative Hero */
+    .hero {
+      padding: 76px 0 72px;
+      background: radial-gradient(circle at 85% 18%, rgba(124, 58, 237, 0.42) 0, transparent 42%),
+                  radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.24) 0, transparent 38%),
+                  linear-gradient(135deg, #090d16 0%, #111c3a 48%, #1d4ed8 100%);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-glow-orb {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      right: -80px;
+      top: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #bfdbfe;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      font-size: 11px;
+      padding: 6px 13px;
+      border-radius: 99px;
+      backdrop-filter: blur(6px);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+    .hero-gradient-text {
+      background: linear-gradient(90deg, #93c5fd, #c4b5fd, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 5.5vw, 58px);
+      line-height: 1.06;
+      letter-spacing: -1.8px;
+      max-width: 720px;
+      margin: 14px 0;
+    }
+    .hero p { color: #cbd5e1; max-width: 600px; font-size: 17px; }
+    .eyebrow {
+      color: #93c5fd;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+    .actions .secondary { background: #fff; color: #0f172a; }
+    .actions .secondary:hover { background: #f1f5f9; }
+    .hero-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .hero-pills span {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      padding: 6px 14px;
+      border-radius: 99px;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Quick stats strip */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: -28px;
+      position: relative;
+      z-index: 10;
+    }
+    .quick {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .quick:hover { transform: translateY(-3px); border-color: var(--blue); }
+    .quick:active { transform: scale(0.98); }
+    .quick b { display: block; font-size: 15px; margin-top: 10px; }
+    .quick small { color: var(--muted); }
+
+    /* Creative Gamified Study Progress Card */
+    .progress-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      margin-top: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2563eb, #7c3aed, #10b981);
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.14));
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      color: var(--purple);
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 6px 13px;
+      border-radius: 99px;
+    }
+    body.dark .rank-badge { color: #c4b5fd; }
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 6px 13px;
+      border-radius: 99px;
+    }
+    .xp-track-wrap {
+      margin: 12px 0 18px;
+    }
+    .xp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .xp-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #7c3aed, #10b981);
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .p-metric {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .p-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      font-size: 13px;
+      flex: none;
+    }
+    .p-ring-inner {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+    }
+    .p-metric b { display: block; font-size: 17px; line-height: 1.2; }
+    .p-metric span { font-size: 12px; color: var(--muted); }
+
+    /* Sections & Cards */
+    .section { padding: 40px 0; }
+    .sectionhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .section h2 { font-size: 26px; letter-spacing: -0.6px; margin: 0; }
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .subjects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card h3 { margin: 8px 0 6px; font-size: 18px; }
+    .card p { color: var(--muted); margin: 0 0 14px; }
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-block;
+      text-transform: uppercase;
+    }
+    body.dark .tag { background: rgba(59,130,246,0.2); color: #93c5fd; }
+
+    .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(37,99,235,0.12);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 19px;
+    }
+
+    .exam-card { border: 0; color: #fff; min-height: 175px; position: relative; overflow: hidden; }
+    .exam-card p { color: rgba(255,255,255,0.9); }
+    .exam-card.ssc { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .exam-card.rail { background: linear-gradient(135deg, #047857, #10b981); }
+    .exam-card .bigicon { font-size: 44px; float: right; opacity: 0.9; }
+    .exam-card button { background: #fff; color: #0f172a; }
+    .exam-card button:hover { background: #f8fafc; }
+
+    .challenge {
+      background: linear-gradient(120deg, rgba(245, 158, 11, 0.14), var(--card));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .challenge .icon { background: rgba(245, 158, 11, 0.2); color: #d97706; }
+
+    /* Premium Subject Cards (Signature Color Themes, Depth & Tactile Polish) */
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+    .subject-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      user-select: none;
+      min-height: 174px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    body.dark .subject-card {
+      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .subject-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 95% 0%, var(--card-accent, #2563eb) 0%, transparent 56%);
+      opacity: 0.11;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    body.dark .subject-card::before { opacity: 0.18; }
+    .subject-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3.5px;
+      background: var(--card-accent, #2563eb);
+      opacity: 0.85;
+    }
+    .subject-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-accent, var(--blue));
+      box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.2);
+    }
+    .subject-card:hover::before { opacity: 0.2; }
+    .subject-card:active { transform: scale(0.98); }
+
+    .subject-top-row {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .subject-card .icon {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .subj-chap-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+    .subject-body {
+      position: relative;
+      z-index: 1;
+    }
+    .subject-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--card-accent, var(--blue));
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 2px 8px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-bottom: 5px;
+    }
+    body.dark .subject-badge {
+      background: rgba(255, 255, 255, 0.06);
+      filter: brightness(1.22);
+    }
+    .subject-card h3 {
+      margin: 2px 0 5px;
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.2px;
+    }
+    .subject-card p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .subject-footer-row {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 750;
+      color: var(--card-accent, var(--blue));
+    }
+    .card-arrow {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      color: var(--card-accent, var(--blue));
+      font-weight: 800;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .subject-card:hover .card-arrow {
+      background: var(--card-accent, var(--blue));
+      color: #fff;
+      border-color: var(--card-accent, var(--blue));
+      transform: translateX(2px);
+    }
+
+    /* Forms & Inputs */
+    .authbox { max-width: 440px; margin: 40px auto; }
+    .field { display: grid; gap: 6px; margin: 14px 0; }
+    .field label { font-weight: 650; font-size: 13px; }
+    .field input, .field textarea, .field select, .library-tools input, .library-tools select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      transition: border-color 0.2s ease;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus, .library-tools input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    .field textarea { min-height: 105px; resize: vertical; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs button { flex: 1; }
+    .hidden { display: none !important; }
+
+    /* Content Items */
+    .contentitem {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 6px 0;
+    }
+    .contentitem + .contentitem {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+    .contentitem h3 { margin: 4px 0; }
+    .small { font-size: 12.5px; color: var(--muted); }
+
+    .notice {
+      padding: 13px 15px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--amber);
+      border-radius: 11px;
+      margin: 12px 0;
+    }
+    .success {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--green);
+    }
+
+    /* Library Intro & Subject Pills */
+    .library-intro {
+      background: linear-gradient(120deg, rgba(37,99,235,0.12), rgba(124,58,237,0.1));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .library-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .library-tools input { flex: 1; min-width: 200px; background: var(--card); }
+    .library-tools select { width: auto; min-width: 145px; background: var(--card); }
+    .subject-pills-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .subject-pills-bar button {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .subject-pills-bar button:hover, .subject-pills-bar button.active-pill {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* AI Tutor Chat Interface */
+    .ai-shell { display: grid; gap: 14px; }
+    .ai-header-card {
+      background: linear-gradient(125deg, rgba(124, 58, 237, 0.14), rgba(37, 99, 235, 0.12));
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .ai-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+      padding: 4px 11px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+    .chat-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      min-height: 380px;
+      max-height: 58vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .chat-msg {
+      max-width: 88%;
+      padding: 14px 17px;
+      border-radius: 16px;
+      line-height: 1.65;
+      word-wrap: break-word;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.ai {
+      align-self: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-msg.ai strong { color: var(--blue); }
+    body.dark .chat-msg.ai strong { color: #93c5fd; }
+    .chat-msg.ai ul, .chat-msg.ai ol { margin: 6px 0; padding-left: 20px; }
+    .chat-msg.ai li { margin: 5px 0; }
+    .chat-msg .ai-heading { font-weight: 800; font-size: 15.5px; margin: 10px 0 4px; color: var(--ink); }
+    .chat-msg .ai-heading:first-child { margin-top: 0; }
+    .chat-msg .ai-highlight-box {
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 3px solid var(--green);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+    .chat-msg .msg-meta { font-size: 11px; opacity: 0.75; margin-bottom: 5px; font-weight: 700; }
+    .chat-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chat-chips button {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 550;
+    }
+    .chat-chips button:hover { border-color: var(--purple); color: var(--purple); }
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+    .chat-input-row textarea {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      padding: 8px;
+    }
+    .chat-input-row textarea:focus { outline: none; }
+
+    /* Quiz & Timer */
+    .quiz-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 14px 18px;
+      border-radius: 13px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 78px;
+      z-index: 20;
+    }
+    .timer-badge {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(37,99,235,0.14);
+      color: var(--blue);
+    }
+    .timer-badge.low { background: rgba(220,38,38,0.16); color: var(--red); }
+
+    .quizopt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .quizopt:hover { border-color: var(--blue); }
+    .quizopt.correct-opt { border-color: var(--green); background: rgba(16, 185, 129, 0.14); }
+    .quizopt.wrong-opt { border-color: var(--red); background: rgba(220, 38, 38, 0.14); }
+
+    /* Quiz Builder */
+    .quiz-builder {
+      background: rgba(37, 99, 235, 0.05);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+    .quiz-question {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 13px;
+      margin: 10px 0;
+    }
+    .option-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quiz-question-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+
+    /* Modal for Reading Notes */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-box {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
+    }
+    .modal-body { white-space: pre-wrap; line-height: 1.7; margin: 16px 0; }
+
+    /* Page Transition Animation */
+    .page { animation: fadeSlide 0.25s ease; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quote {
+      border-left: 4px solid #7c3aed;
+      background: rgba(124, 58, 237, 0.09);
+      padding: 18px 22px;
+      border-radius: 0 14px 14px 0;
+    }
+    .empty { text-align: center; padding: 36px; color: var(--muted); }
+    .footer {
+      padding: 32px 0;
+      background: #0f172a;
+      color: #94a3b8;
+      margin-top: 48px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer strong { color: #fff; }
+
+
+
+    /* Subject & Section Top Switcher Tabs (Zero Scrolling!) */
+    .subject-switcher-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .subject-switcher-bar::-webkit-scrollbar { display: none; }
+    .subj-tab-btn {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 99px;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .subj-tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .section-tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px;
+      margin: 14px 0 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      scrollbar-width: none;
+      position: sticky;
+      top: 76px;
+      z-index: 30;
+    }
+    .section-tabs-bar::-webkit-scrollbar { display: none; }
+    .sec-tab-btn {
+      flex: 1 0 auto;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 0;
+    }
+    .sec-tab-btn:hover {
+      color: var(--ink);
+      background: var(--bg);
+      transform: none;
+    }
+    .sec-tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+    .syllabus-hero.compact {
+      padding: 16px 18px;
+      margin-bottom: 10px;
+    }
+    .syllabus-hero.compact h2 {
+      font-size: 20px;
+      margin: 4px 0 2px;
+    }
+    .syllabus-hero.compact .syllabus-actions {
+      margin-top: 12px;
+    }
+    .syllabus-hero.compact .syllabus-actions button {
+      padding: 9px 13px;
+      font-size: 13px;
+    }
+
+
+    /* Admin Portal Smart Uploader & Bulk PDF Dropzone */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+    .admin-tabs button {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+    .admin-tabs button.active {
+      background: var(--blue);
+      color: #fff;
+    }
+    .drop-zone {
+      border: 2px dashed rgba(37, 99, 235, 0.45);
+      background: rgba(37, 99, 235, 0.05);
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .drop-zone:hover {
+      background: rgba(37, 99, 235, 0.1);
+      border-color: var(--blue);
+    }
+    .bulk-queue-item {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0;
+      display: grid;
+      gap: 8px;
+    }
+    .bulk-queue-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .bulk-queue-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .coverage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .cov-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .cov-bar {
+      height: 7px;
+      background: var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .cov-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 99px;
+    }
+    .chapter-badge-ready {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.15);
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: 6px;
+    }
+    @media (max-width: 760px) {
+      .bulk-queue-row { grid-template-columns: 1fr; }
+      .coverage-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Subject Syllabus Explorer View */
+    .syllabus-hero {
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .syllabus-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .syllabus-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .syllabus-section-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .syllabus-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .syllabus-section-head h3 {
+      margin: 0;
+      font-size: 16.5px;
+      color: var(--blue);
+    }
+    body.dark .syllabus-section-head h3 { color: #93c5fd; }
+    .chapter-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .chapter-item:hover {
+      border-color: var(--blue);
+      transform: translateY(-1px);
+    }
+    .chapter-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .chapter-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--blue);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    body.dark .chapter-num { color: #93c5fd; }
+    .chapter-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .chapter-btns {
+      display: flex;
+      gap: 6px;
+      flex: none;
+    }
+    .chapter-btns button {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+    @media (max-width: 760px) {
+      .chapter-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .subjects-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .progress-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      .subjects-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+      .quick-grid, .progress-grid { grid-template-columns: repeat(2, 1fr); }
+      .quick-grid { margin-top: 14px; }
+      .nav { padding: 10px 0; flex-wrap: wrap; }
+      .navlinks { width: 100%; overflow-x: auto; }
+      .hero { padding: 48px 0; }
+      .sectionhead, .contentitem { flex-direction: column; align-items: flex-start; }
+      .option-row { grid-template-columns: 1fr; }
+      .chat-msg { max-width: 95%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://mvzplvmgbyhqwikygqyj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_L3lyb5qsS_-NRCF4-0-fBA_fDkaJTTN";
+    const BUCKET = "examdesk-pdfs";
+
+    let db = null;
+    let session = null;
+    let profile = null;
+    let authMode = "login";
+    let items = [];
+    let quizQuestions = [];
+    let quizTimerInterval = null;
+    let chatHistory = [];
+
+    /* Complete SSC & Railway Subject Catalog with Latest Section-Wise & Chapter-Wise Syllabus */
+    const EXAM_SUBJECTS = [
+      {
+        id: "maths",
+        title: "Quantitative Aptitude (Maths)",
+        badge: "SSC & RAILWAY",
+        desc: "Arithmetic, Advance Maths, Number System & Data Interpretation.",
+        icon: "🔢",
+        bg: "rgba(37, 99, 235, 0.14)",
+        color: "#2563eb",
+        filterType: "",
+        searchTerm: "Maths",
+        sections: [
+          {
+            name: "Section A: Number System & Simplification",
+            chapters: [
+              "Number System, Divisibility & Remainder Theorem",
+              "HCF & LCM",
+              "Simplification, Surds & Indices",
+              "Decimal Fractions & Recurring Decimals"
+            ]
+          },
+          {
+            name: "Section B: Commercial Arithmetic",
+            chapters: [
+              "Percentage",
+              "Profit, Loss & Discount",
+              "Simple Interest (SI) & Compound Interest (CI)",
+              "Ratio & Proportion, Partnership & Ages",
+              "Mixture & Alligation",
+              "Average",
+              "Time & Work, Pipes & Cisterns",
+              "Time, Speed & Distance (Trains, Boats & Streams)"
+            ]
+          },
+          {
+            name: "Section C: Advance Maths (SSC Tier-1 & Tier-2)",
+            chapters: [
+              "Algebra & Linear/Quadratic Equations",
+              "Trigonometry, Heights & Distances",
+              "Geometry (Lines, Triangles, Circles & Polygons)",
+              "Mensuration 2D (Area & Perimeter)",
+              "Mensuration 3D (Prism, Pyramid, Cylinder, Cone, Sphere)",
+              "Coordinate Geometry"
+            ]
+          },
+          {
+            name: "Section D: Statistics, Probability & DI (Latest Pattern)",
+            chapters: [
+              "Data Interpretation (Bar, Pie, Line & Table Graphs)",
+              "Statistics (Mean, Median, Mode, Variance & SD)",
+              "Elementary Probability & Permutation-Combination"
+            ]
+          }
+        ]
+      },
+      {
+        id: "reasoning",
+        title: "General Intelligence & Reasoning",
+        badge: "SSC & RAILWAY",
+        desc: "Verbal, Analytical, Logical & Non-Verbal Reasoning.",
+        icon: "🧠",
+        bg: "rgba(124, 58, 237, 0.14)",
+        color: "#7c3aed",
+        filterType: "",
+        searchTerm: "Reasoning",
+        sections: [
+          {
+            name: "Section A: Verbal & Number Reasoning",
+            chapters: [
+              "Analogy & Classification (Odd One Out)",
+              "Number Series, Letter Series & Missing Number",
+              "Coding-Decoding (Latest Pattern)",
+              "Blood Relations",
+              "Direction & Distance Sense",
+              "Order, Ranking & Sitting Arrangement",
+              "Mathematical Operations & BODMAS",
+              "Dictionary Order & Word Formation"
+            ]
+          },
+          {
+            name: "Section B: Logical & Analytical Reasoning (RRB & Tier-2)",
+            chapters: [
+              "Syllogism (Either-Or & Possibility)",
+              "Venn Diagrams",
+              "Statement & Assumptions / Conclusions",
+              "Statement & Arguments / Course of Action",
+              "Cause & Effect, Assertion & Reason",
+              "Data Sufficiency & Inequalities",
+              "Calendar & Clock"
+            ]
+          },
+          {
+            name: "Section C: Non-Verbal & Spatial Reasoning",
+            chapters: [
+              "Dice & Cube Cutting",
+              "Counting of Figures",
+              "Mirror Image & Water Image",
+              "Paper Folding & Cutting",
+              "Embedded Figures & Figure Completion"
+            ]
+          }
+        ]
+      },
+      {
+        id: "english",
+        title: "English Language & Comprehension",
+        badge: "SSC CGL • CHSL • MTS",
+        desc: "Grammar Rules, Vocabulary, Idioms, Cloze Test & RC.",
+        icon: "📝",
+        bg: "rgba(219, 39, 119, 0.14)",
+        color: "#db2777",
+        filterType: "",
+        searchTerm: "English",
+        sections: [
+          {
+            name: "Section A: Core Grammar & Usage",
+            chapters: [
+              "Noun, Pronoun & Subject-Verb Agreement (Syntax)",
+              "Tenses & Conditional Sentences",
+              "Verb (Finite, Non-Finite, Gerund, Participle)",
+              "Adjective, Adverb & Degree of Comparison",
+              "Prepositions & Fixed Prepositions",
+              "Conjunctions & Articles",
+              "Active & Passive Voice",
+              "Direct & Indirect Speech (Narration)",
+              "Spot the Error & Sentence Improvement"
+            ]
+          },
+          {
+            name: "Section B: Vocabulary Power",
+            chapters: [
+              "Synonyms & Antonyms (PYQ Repeated)",
+              "One-Word Substitution (OWS)",
+              "Idioms & Phrases",
+              "Spelling Correction (Misspelt Words)",
+              "Phrasal Verbs & Homonyms"
+            ]
+          },
+          {
+            name: "Section C: Comprehension & Ordering",
+            chapters: [
+              "Cloze Test (Grammar + Context Based)",
+              "Reading Comprehension (Editorial & Story Passages)",
+              "Para Jumbles (PQRS Sentence Rearrangement)",
+              "Fill in the Blanks (Single & Double Fillers)"
+            ]
+          }
+        ]
+      },
+      {
+        id: "ga",
+        title: "General Awareness (GA)",
+        badge: "HISTORY • POLITY • GEO • ECO",
+        desc: "Indian History, Constitution, Geography & Indian Economy.",
+        icon: "🌍",
+        bg: "rgba(5, 150, 105, 0.14)",
+        color: "#059669",
+        filterType: "",
+        searchTerm: "General Awareness",
+        sections: [
+          {
+            name: "Section A: Indian History",
+            chapters: [
+              "Indus Valley Civilization & Vedic Age",
+              "Buddhism, Jainism & Mahajanapadas",
+              "Mauryan & Gupta Empires",
+              "Delhi Sultanate & Mughal Empire",
+              "Bhakti & Sufi Movements, Vijayanagara Empire",
+              "Advent of Europeans & 1857 Revolt",
+              "Indian National Movement (1885–1947) & Gandhian Era",
+              "Governor-Generals, Viceroys & Social Reforms"
+            ]
+          },
+          {
+            name: "Section B: Indian Polity & Constitution",
+            chapters: [
+              "Making of Constitution, Preamble & Sources",
+              "Fundamental Rights (Art. 12–35), DPSP & Duties",
+              "President, Vice-President, PM & Council of Ministers",
+              "Parliament (Lok Sabha & Rajya Sabha) & State Legislature",
+              "Supreme Court, High Courts & Constitutional Bodies",
+              "Panchayati Raj, Municipalities & Emergency Provisions",
+              "Important Constitutional Amendments & Schedules"
+            ]
+          },
+          {
+            name: "Section C: Geography (India & World)",
+            chapters: [
+              "Solar System, Earth Interior, Rocks & Earthquakes",
+              "Atmosphere, Winds, Cyclones & Ocean Currents",
+              "Physiography of India (Himalayas, Plains, Plateaus, Islands)",
+              "Indian River Systems (Drainage), Lakes & Waterfalls",
+              "Indian Climate, Monsoon, Soils & Natural Vegetation",
+              "Agriculture, Minerals, Industries & Transport"
+            ]
+          },
+          {
+            name: "Section D: Indian Economy",
+            chapters: [
+              "National Income (GDP, GNP, NNP) & Five-Year Plans",
+              "RBI, Monetary Policy, Banking & Inflation",
+              "Union Budget, Fiscal Policy & Taxation (GST)",
+              "Poverty, Unemployment & Government Welfare Schemes",
+              "International Economic Organizations (IMF, World Bank, WTO)"
+            ]
+          }
+        ]
+      },
+      {
+        id: "gs",
+        title: "General Science (GS)",
+        badge: "RAILWAY & SSC SPECIAL",
+        desc: "Physics, Chemistry, Biology & Everyday Science MCQs.",
+        icon: "🔬",
+        bg: "rgba(217, 119, 6, 0.14)",
+        color: "#d97706",
+        filterType: "",
+        searchTerm: "Science",
+        sections: [
+          {
+            name: "Section A: Physics",
+            chapters: [
+              "Units, Measurements & Scientific Instruments",
+              "Motion, Force, Laws of Motion & Gravitation",
+              "Work, Energy, Power & Friction",
+              "Light (Reflection, Refraction, Mirrors, Lenses & Human Eye)",
+              "Sound Waves & Characteristics",
+              "Heat, Temperature & Thermodynamics",
+              "Electricity, Magnetism & Domestic Circuits"
+            ]
+          },
+          {
+            name: "Section B: Chemistry",
+            chapters: [
+              "Matter, Atomic Structure & Radioactivity",
+              "Periodic Table & Chemical Bonding",
+              "Acids, Bases, Salts & pH Scale",
+              "Metals, Non-Metals, Alloys & Ores",
+              "Carbon & Its Compounds, Polymers & Fuels",
+              "Chemistry in Everyday Life (Soaps, Fertilizers, Glass)"
+            ]
+          },
+          {
+            name: "Section C: Biology & Environment",
+            chapters: [
+              "Cell Structure, Cell Division & Tissues",
+              "Plant Kingdom, Photosynthesis & Plant Hormones",
+              "Animal Kingdom Classification",
+              "Human Digestive, Respiratory & Circulatory Systems",
+              "Nervous System, Endocrine Glands & Excretory System",
+              "Vitamins, Nutrition & Human Diseases (Bacterial, Viral, Protozoan)",
+              "Genetics, Ecology & Environmental Pollution"
+            ]
+          }
+        ]
+      },
+      {
+        id: "static_gk",
+        title: "Static GK",
+        badge: "HIGH WEIGHTAGE",
+        desc: "Folk Dances, National Parks, Awards, Books, Temples & Dams.",
+        icon: "🏛️",
+        bg: "rgba(14, 165, 233, 0.14)",
+        color: "#0284c7",
+        filterType: "static_gk",
+        searchTerm: "",
+        sections: [
+          {
+            name: "Section A: Art, Culture & Heritage",
+            chapters: [
+              "Classical & Folk Dances of Indian States",
+              "Classical Music, Gharanas & Famous Musicians/Instruments",
+              "Fairs, Festivals & Harvest Celebrations",
+              "Famous Temples, Caves, Forts & UNESCO World Heritage Sites",
+              "Indian Paintings, Martial Arts & GI Tags"
+            ]
+          },
+          {
+            name: "Section B: Geography & Ecology Static",
+            chapters: [
+              "National Parks, Wildlife Sanctuaries & Biosphere Reserves",
+              "Tiger Reserves, Elephant Reserves & Ramsar Wetlands",
+              "Major Dams, River Valley Projects & Cities on River Banks",
+              "Mountain Passes, Waterfalls, Ports & Nuclear Power Plants"
+            ]
+          },
+          {
+            name: "Section C: Awards, Books, Sports & Organizations",
+            chapters: [
+              "Bharat Ratna, Padma Awards, Nobel & Literary Awards",
+              "Famous Books & Authors (Historical & Modern)",
+              "Sports Cups, Trophies, Terminology & Stadiums",
+              "UN Agencies, International Headquarters & Summits",
+              "Census 2011 Highlights & First in India / World"
+            ]
+          }
+        ]
+      },
+      {
+        id: "ca",
+        title: "Current Affairs (CA)",
+        badge: "DAILY & MONTHLY",
+        desc: "National, International, Sports, Appointments & Govt Schemes.",
+        icon: "📰",
+        bg: "rgba(234, 88, 12, 0.14)",
+        color: "#ea580c",
+        filterType: "current_affairs",
+        searchTerm: "",
+        sections: [
+          {
+            name: "Section A: National & Governance",
+            chapters: [
+              "Latest Appointments (Constitutional, PSU, Armed Forces)",
+              "Central & State Government Schemes & Portals",
+              "Union Budget & Economic Survey Highlights",
+              "Supreme Court Landmark Judgments & New Bills/Acts"
+            ]
+          },
+          {
+            name: "Section B: International, Defence & Science",
+            chapters: [
+              "International Summits (G20, BRICS, SCO, QUAD, COP)",
+              "Global Indices & India's Rankings",
+              "ISRO Space Missions, DRDO Tests & Military Exercises",
+              "World Leaders, Currencies & Capitals in News"
+            ]
+          },
+          {
+            name: "Section C: Sports & Honours",
+            chapters: [
+              "Olympics, Asian Games, Commonwealth & World Cups",
+              "Cricket, Badminton, Chess, Tennis & Athletics Winners",
+              "National Film Awards, Oscars & Sports Honours (Khel Ratna)",
+              "Important Days & Latest Themes"
+            ]
+          }
+        ]
+      },
+      {
+        id: "computer",
+        title: "Computer Knowledge",
+        badge: "SSC CGL/CHSL TIER-2 • RRB",
+        desc: "Hardware, Software, Networking, Cyber Security & MS Office.",
+        icon: "💻",
+        bg: "rgba(79, 70, 229, 0.14)",
+        color: "#4f46e5",
+        filterType: "",
+        searchTerm: "Computer",
+        sections: [
+          {
+            name: "Section A: Computer Basics & Architecture",
+            chapters: [
+              "History, Generations & Types of Computers",
+              "CPU Architecture, Motherboards, Buses & Ports",
+              "Input & Output Devices",
+              "Computer Memory (Primary, Secondary, Cache, Registers)",
+              "Number System (Binary, Octal, Decimal, Hexadecimal)"
+            ]
+          },
+          {
+            name: "Section B: Software & MS Office (High Weightage)",
+            chapters: [
+              "Operating Systems (Windows, Linux, macOS, Android)",
+              "MS Word (Shortcuts, Formatting & Mail Merge)",
+              "MS Excel (Formulas, Functions, Cell Referencing & Charts)",
+              "MS PowerPoint (Slide Views, Transitions & Shortcuts)",
+              "DBMS Basics & File Extensions"
+            ]
+          },
+          {
+            name: "Section C: Internet, Networking & Cyber Security",
+            chapters: [
+              "Computer Networks (LAN, MAN, WAN) & Topologies",
+              "OSI Model (7 Layers), TCP/IP & Networking Devices",
+              "Internet Protocols (HTTP, HTTPS, FTP, SMTP, DNS, IP)",
+              "Web Browsers, Search Engines & Email Basics",
+              "Cyber Security (Malware, Virus, Ransomware, Firewall, Encryption)"
+            ]
+          }
+        ]
+      },
+      {
+        id: "pyq",
+        title: "Previous Year Papers & Mocks",
+        badge: "TCS PATTERN",
+        desc: "Shift-wise SSC & Railway PYQs with timer & solutions.",
+        icon: "🎯",
+        bg: "rgba(220, 38, 38, 0.14)",
+        color: "#dc2626",
+        action: "practice",
+        sections: [
+          {
+            name: "Section A: SSC Exam PYQs",
+            chapters: [
+              "SSC CGL Tier-1 & Tier-2 Shift Papers",
+              "SSC CHSL (10+2) Tier-1 & Tier-2 Papers",
+              "SSC MTS & Havaldar Shift Papers",
+              "SSC GD Constable & CPO SI Papers"
+            ]
+          },
+          {
+            name: "Section B: Railway (RRB) Exam PYQs",
+            chapters: [
+              "RRB NTPC CBT-1 & CBT-2 Papers",
+              "RRB Group D (Level-1) Shift Papers",
+              "RRB ALP & Technician CBT-1 & CBT-2 Papers",
+              "RPF Constable & Sub-Inspector Papers"
+            ]
+          }
+        ]
+      }
+    ];
+
+    const configured = !SUPABASE_URL.startsWith("YOUR_") && !SUPABASE_ANON_KEY.startsWith("YOUR_");
+    if (configured && window.supabase) {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    const el = id => document.getElementById(id);
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function cleanMathNotation(raw) {
+      let s = String(raw ?? "");
+      s = s.replace(/\\\(|\\\)|\\\[|\\\]|\$\$/g, "");
+      s = s.replace(/\\boxed\{([^}]+)\}/g, "**$1**");
+      s = s.replace(/\\text\{([^}]+)\}/g, "$1");
+      s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1 / $2)");
+      s = s.replace(/\\times/g, "×")
+           .replace(/\\div/g, "÷")
+           .replace(/\\pm/g, "±")
+           .replace(/\\approx/g, "≈")
+           .replace(/\\neq/g, "≠")
+           .replace(/\\leq/g, "≤")
+           .replace(/\\geq/g, "≥")
+           .replace(/\\rightarrow|\\to/g, "→")
+           .replace(/\\sqrt\{([^}]+)\}/g, "√($1)");
+      s = s.replace(/\$([^$\n]+)\$/g, "$1");
+      return s;
+    }
+
+    function formatMarkdownLite(text) {
+      const cleaned = cleanMathNotation(text);
+      const lines = escapeHtml(cleaned).split('\n');
+      let html = '';
+      let inUl = false;
+      let inOl = false;
+
+      const closeLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+
+      for (let line of lines) {
+        const trimmed = line.trim();
+        if (/^#{1,3}\s+/.test(trimmed)) {
+          closeLists();
+          html += `<div class="ai-heading">${trimmed.replace(/^#{1,3}\s+/, '')}</div>`;
+        } else if (/^[-*•]\s+/.test(trimmed)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${trimmed.replace(/^[-*•]\s+/, '')}</li>`;
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${trimmed.replace(/^\d+\.\s+/, '')}</li>`;
+        } else {
+          closeLists();
+          if (trimmed === '') {
+            html += '<div style="height:6px;"></div>';
+          } else if (/^(Final Answer|Answer|Exam Hack|Memory Trick|Shortcut):/i.test(trimmed)) {
+            html += `<div class="ai-highlight-box">${line}</div>`;
+          } else {
+            html += `<div>${line}</div>`;
+          }
+        }
+      }
+      closeLists();
+
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/`([^`]+)`/g, '<code style="background:rgba(148,163,184,0.2);padding:2px 5px;border-radius:4px;">$1</code>');
+      return html;
+    }
+
+    function msg(id, text, ok = false) {
+      const target = el(id);
+      if (target) {
+        target.innerHTML = `<div class="notice ${ok ? 'success' : ''}">${escapeHtml(text)}</div>`;
+      }
+    }
+
+    /* ---------------- STRICT PER-USER GAMIFIED STUDY PROGRESS ENGINE ---------------- */
+    const STORAGE_PREFIX = "examdesk_stats_account_v4_";
+
+    function getActiveUserKey() {
+      const uid = session?.user?.id ? String(session.user.id).trim() : "";
+      const email = session?.user?.email ? String(session.user.email).toLowerCase().trim() : "";
+      if (uid && email) return `u_${uid}__e_${email}`;
+      if (uid) return `u_${uid}`;
+      if (email) return `e_${email}`;
+      return "guest_unauthenticated";
+    }
+
+    function getStorageKey() {
+      return `${STORAGE_PREFIX}${getActiveUserKey()}`;
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function createFreshStats() {
+      return {
+        testsCompleted: 0,
+        totalCorrect: 0,
+        totalAttempted: 0,
+        notesRead: 0,
+        aiDoubtsAsked: 0,
+        streakDays: 1,
+        bestStreak: 1,
+        lastActiveDate: getTodayISO(),
+        history: []
+      };
+    }
+
+    function getStats() {
+      try {
+        const key = getStorageKey();
+        const raw = localStorage.getItem(key);
+        if (!raw) return createFreshStats();
+        return { ...createFreshStats(), ...JSON.parse(raw) };
+      } catch {
+        return createFreshStats();
+      }
+    }
+
+    function updateStreak(stats) {
+      const today = getTodayISO();
+      if (!stats.lastActiveDate) {
+        stats.lastActiveDate = today;
+        stats.streakDays = 1;
+        return;
+      }
+      if (stats.lastActiveDate !== today) {
+        const prev = new Date(stats.lastActiveDate);
+        const curr = new Date(today);
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        stats.streakDays = diffDays === 1 ? (stats.streakDays || 1) + 1 : 1;
+        stats.lastActiveDate = today;
+      }
+    }
+
+    function saveStats(stats) {
+      updateStreak(stats);
+      localStorage.setItem(getStorageKey(), JSON.stringify(stats));
+      renderProgressBanner();
+    }
+
+    function recordTestResult(title, score, total) {
+      const stats = getStats();
+      stats.testsCompleted += 1;
+      stats.totalCorrect += score;
+      stats.totalAttempted += total;
+      stats.history.unshift({
+        title,
+        score,
+        total,
+        date: new Date().toLocaleDateString()
+      });
+      stats.history = stats.history.slice(0, 10);
+      saveStats(stats);
+    }
+
+    function recordNoteRead() {
+      const stats = getStats();
+      stats.notesRead += 1;
+      saveStats(stats);
+    }
+
+    function recordAIDoubt() {
+      const stats = getStats();
+      stats.aiDoubtsAsked = (stats.aiDoubtsAsked || 0) + 1;
+      saveStats(stats);
+    }
+
+    function getRankDetails(xp) {
+      if (xp >= 1500) return { title: "🏆 All-India Ranker", next: 2500, prev: 1500 };
+      if (xp >= 750)  return { title: "🎖️ Selection Ready", next: 1500, prev: 750 };
+      if (xp >= 300)  return { title: "⚡ Consistent Warrior", next: 750, prev: 300 };
+      if (xp >= 100)  return { title: "📘 Focused Learner", next: 300, prev: 100 };
+      return { title: "🌱 Rising Aspirant", next: 100, prev: 0 };
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("examdesk_theme");
+      if (saved === "dark") document.body.classList.add("dark");
+      updateThemeIcon();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      localStorage.setItem("examdesk_theme", isDark ? "dark" : "light");
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const btn = el("themeToggle");
+      if (btn) btn.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    }
+
+    /* ---------------- IN-APP MODAL READER ---------------- */
+    function openReaderModal(title, badge, content) {
+      const existing = el("readerModal");
+      if (existing) existing.remove();
+
+      const modal = document.createElement("div");
+      modal.id = "readerModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span class="tag">${escapeHtml(badge)}</span>
+            <button class="ghost" id="closeModalBtn">Close ✕</button>
+          </div>
+          <h2 style="margin:12px 0 4px;">${escapeHtml(title)}</h2>
+          <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;">
+          <div class="modal-body">${escapeHtml(content || "No text added yet.")}</div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      el("closeModalBtn").addEventListener("click", () => modal.remove());
+      modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+      recordNoteRead();
+    }
+
+    /* ---------------- MOUNT FULL APPLICATION ---------------- */
+    function mountApp() {
+      const subjectCardsHtml = EXAM_SUBJECTS.map(sub => {
+        const chapCount = (sub.sections || []).reduce((acc, s) => acc + s.chapters.length, 0);
+        const ctaLabel = sub.action === "practice" ? "Start Mocks" : "Explore Syllabus";
+        return `
+        <div class="subject-card" style="--card-accent:${sub.color};" data-sub-id="${sub.id}" role="button" tabindex="0">
+          <div class="subject-top-row">
+            <div class="icon" style="background:${sub.bg};color:${sub.color}">${sub.icon}</div>
+            <span class="subj-chap-pill">${chapCount} Topics</span>
+          </div>
+          <div class="subject-body">
+            <span class="subject-badge">${sub.badge}</span>
+            <h3>${sub.title}</h3>
+            <p>${sub.desc}</p>
+          </div>
+          <div class="subject-footer-row">
+            <span>${ctaLabel}</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      `;
+      }).join("");
+
+      const librarySubjectPillsHtml = `
+        <button type="button" data-pill-sub="all" class="active-pill">All Subjects</button>
+        ${EXAM_SUBJECTS.filter(s => !s.action).map(sub => `
+          <button type="button" data-pill-sub="${sub.id}">${sub.icon} ${sub.title.split(' (')[0]}</button>
+        `).join("")}
+      `;
+
+      el("app").innerHTML = `
+        <header class="top">
+          <div class="wrap nav">
+            <div class="brand" id="brandHome">Exam<span>Desk</span></div>
+            <nav class="navlinks" id="nav">
+              <button class="active" data-page="home">Home</button>
+              <button data-page="library">Study Library</button>
+              <button data-page="practice">Practice</button>
+              <button data-page="ai" class="ai-nav-btn">✨ Ask AI</button>
+              <button data-page="account" id="accountNav">Sign in</button>
+              <button class="theme-btn" id="themeToggle" title="Toggle Dark/Light Mode">🌙</button>
+            </nav>
+          </div>
+        </header>
+
+        <main>
+          <!-- HOME -->
+          <section id="home" class="page">
+            <div class="hero">
+              <div class="hero-glow-orb"></div>
+              <div class="wrap">
+                <div class="hero-badge-live"><span class="pulse-dot"></span> ALL-IN-ONE EXAM COMMAND CENTER</div>
+                <h1>Turn daily effort into<br><span class="hero-gradient-text">your selection rank.</span></h1>
+                <p>Master every shift with smart revision notes, timed TCS-pattern mock tests, live XP tracking, and instant AI doubt solving.</p>
+                <div class="actions">
+                  <button class="secondary" id="btnHeroLibrary">Start Studying →</button>
+                  <button class="ghost" style="color:white;border-color:rgba(255,255,255,0.35);background:rgba(255,255,255,0.08);" id="btnHeroAI">✨ Ask AI Tutor</button>
+                </div>
+                <div class="hero-pills">
+                  <span>✨ 24/7 AI Mentor</span>
+                  <span>⏱️ Live Exam Timer</span>
+                  <span>🔥 Daily XP & Streaks</span>
+                  <span>📄 Curated PDFs</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wrap">
+              <div class="quick-grid">
+                <div class="quick" id="cardQuickLibrary" role="button" tabindex="0">
+                  <div class="icon">📖</div>
+                  <b>Study resources</b>
+                  <small>Notes & PDFs →</small>
+                </div>
+                <div class="quick" id="cardQuickPractice" role="button" tabindex="0">
+                  <div class="icon" style="background:rgba(16,185,129,0.15);color:var(--green)">🧩</div>
+                  <b>Practice zone</b>
+                  <small>Timed MCQs & mocks →</small>
+                </div>
+                <div class="quick" id="cardQuickAI" role="button" tabindex="0">
+                  <div class="icon" style="background:rgba(124,58,237,0.15);color:#7c3aed">✨</div>
+                  <b>Ask ExamDesk AI</b>
+                  <small>Instant doubt solver →</small>
+                </div>
+                <div class="quick" id="cardQuickAccuracy" role="button" tabindex="0">
+                  <div class="icon" style="background:rgba(245,158,11,0.15);color:var(--amber)">🚀</div>
+                  <b>Track accuracy</b>
+                  <small>Live score analytics →</small>
+                </div>
+              </div>
+
+              <div id="homeTrackerContainer"></div>
+            </div>
+
+
+
+            <!-- COMPLETE SUBJECT-WISE SYLLABUS SECTIONS -->
+            <div class="wrap section">
+              <div class="sectionhead">
+                <div>
+                  <div class="section-kicker">SUBJECT-WISE PREPARATION</div>
+                  <h2>All SSC & Railway Subjects</h2>
+                  <div class="muted">Tap any subject section below to open its dedicated notes, PDFs, and practice tests.</div>
+                </div>
+              </div>
+              <div class="subjects-grid" id="subjectsHubGrid">
+                ${subjectCardsHtml}
+              </div>
+            </div>
+
+            <div class="wrap section">
+              <div class="quote"><b>Keep this in mind</b><br>“Consistency beats intensity. A little progress every day adds up.”</div>
+            </div>
+          </section>
+
+          <!-- SUBJECT CHAPTER & SYLLABUS EXPLORER -->
+          <section id="subjectView" class="page hidden">
+            <div class="wrap section">
+              <div id="subjectSyllabusContainer"></div>
+            </div>
+          </section>
+
+          <!-- AI TUTOR SECTION -->
+          <section id="ai" class="page hidden">
+            <div class="wrap section">
+              <div class="ai-shell">
+                <div class="ai-header-card">
+                  <div>
+                    <div class="ai-status-pill">● Ready • Clean & Step-by-Step</div>
+                    <h2 style="margin:2px 0;">✨ ExamDesk AI Tutor</h2>
+                    <div class="muted">Clean step-by-step solutions, creative memory tricks, and exam shortcuts—written in plain, readable text.</div>
+                  </div>
+                  <button type="button" class="ghost" id="btnClearChat">Clear Chat</button>
+                </div>
+
+                <div class="chat-chips" id="aiPromptChips">
+                  <button type="button" data-prompt="Give me Fundamental Rights (Articles 12-35) with a creative memory trick for SSC.">📜 Polity: Memory Trick</button>
+                  <button type="button" data-prompt="Solve step-by-step: A train 150m long passes a pole in 15s and another train of same length in opposite direction in 12s. Find speed of second train in km/h.">🚆 Maths: Train Problem</button>
+                  <button type="button" data-prompt="Give 5 crisp Static GK MCQs for RRB NTPC & SSC CHSL with 1-line explanations.">🎯 5 Rapid GK MCQs</button>
+                  <button type="button" data-prompt="Explain OSI Model 7 layers with a funny memory sentence for SSC CGL Computer section.">💻 Computer: OSI Layers</button>
+                </div>
+
+                <div class="chat-box" id="aiChatBox"></div>
+
+                <form class="chat-input-row" id="aiChatForm">
+                  <textarea id="aiUserInput" placeholder="Ask any question (Maths, Reasoning, English, GA, GS, Static GK, CA, Computer)..." rows="1"></textarea>
+                  <button type="submit" id="btnSendAI">Send ↑</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- LIBRARY -->
+          <section id="library" class="page hidden">
+            <div class="wrap section">
+              <div class="library-intro">
+                <div class="section-kicker">LEARN • REVISE • REPEAT</div>
+                <h2>Study Library</h2>
+                <p class="muted">Browse by exam, content type, or tap a subject pill below.</p>
+                <div class="library-tools">
+                  <input id="searchContent" placeholder="Search notes, subjects or topics..." aria-label="Search study materials">
+                  <select id="filterExam" aria-label="Filter by exam">
+                    <option value="">All exams</option>
+                    <option>SSC</option>
+                    <option>Railway</option>
+                    <option>Both</option>
+                  </select>
+                  <select id="filterType" aria-label="Filter by content type">
+                    <option value="">All content</option>
+                    <option value="pdf">PDFs</option>
+                    <option value="notes">Notes</option>
+                    <option value="current_affairs">Current Affairs</option>
+                    <option value="static_gk">Static GK</option>
+                  </select>
+                  <button type="button" class="ghost" id="btnResetFilters">Reset</button>
+                </div>
+                <div class="subject-pills-bar" id="librarySubjectPills">
+                  ${librarySubjectPillsHtml}
+                </div>
+              </div>
+              <div id="libraryGate"></div>
+              <div id="libraryContent" class="hidden">
+                <div class="sectionhead">
+                  <div>
+                    <div class="section-kicker">FRESH FROM EXAMDESK</div>
+                    <h2>Available study materials</h2>
+                    <div class="muted" id="libraryCountHint">Choose a resource to open and study.</div>
+                  </div>
+                </div>
+                <div id="contentList" class="card"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PRACTICE -->
+          <section id="practice" class="page hidden">
+            <div class="wrap section">
+              <div class="section-kicker">TEST YOURSELF</div>
+              <h2>Practice zone</h2>
+              <p class="muted">Topic-wise questions and timed mock tests published by ExamDesk.</p>
+              <div id="practiceGate"></div>
+              <div id="practiceList" class="card hidden"></div>
+            </div>
+          </section>
+
+          <!-- ACCOUNT -->
+          <section id="account" class="page hidden">
+            <div class="wrap">
+              <div class="authbox card">
+                <h2 id="authTitle">Welcome to ExamDesk</h2>
+                <p class="muted">Sign in to access your study resources.</p>
+                <div id="authNotice"></div>
+                <div class="tabs">
+                  <button id="loginTab">Sign in</button>
+                  <button class="secondary" id="signupTab">Create account</button>
+                </div>
+                <form id="authForm">
+                  <div class="field">
+                    <label for="email">Email address</label>
+                    <input id="email" type="email" autocomplete="email" required>
+                  </div>
+                  <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" minlength="8" autocomplete="current-password" required>
+                  </div>
+                  <button style="width:100%" id="authSubmit">Sign in</button>
+                </form>
+                <p class="small">Use an email you can access. New accounts may need email confirmation, depending on your Supabase settings.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- DASHBOARD -->
+          <section id="dashboard" class="page hidden">
+            <div class="wrap section">
+              <div class="sectionhead">
+                <div>
+                  <div class="eyebrow" style="color:var(--blue)">YOUR ACCOUNT</div>
+                  <h2>Student dashboard</h2>
+                  <div id="userEmail" class="muted"></div>
+                </div>
+                <button class="ghost" id="btnSignOut">Sign out</button>
+              </div>
+              <div id="dashTrackerContainer" style="margin-bottom:20px;"></div>
+              <div class="grid">
+                <div class="card">
+                  <h3>Study Library</h3>
+                  <p>Find your published study material.</p>
+                  <button class="secondary" id="btnDashLibrary">Open library</button>
+                </div>
+                <div class="card">
+                  <h3>Practice</h3>
+                  <p>Attempt available MCQs and timed mock tests.</p>
+                  <button class="secondary" id="btnDashPractice">Open practice</button>
+                </div>
+                <div class="card" id="adminCard">
+                  <h3>Admin tools</h3>
+                  <p>Manage content and student access.</p>
+                  <button id="btnDashAdmin">Open admin</button>
+                </div>
+              </div>
+              <div class="card" style="margin-top:18px;">
+                <h3>Recent Test History</h3>
+                <div id="testHistoryList"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ADMIN -->
+          <section id="admin" class="page hidden">
+            <div class="wrap section">
+              <div class="sectionhead">
+                <div>
+                  <div class="eyebrow" style="color:var(--blue)">OWNER AREA</div>
+                  <h2>Admin Content Studio</h2>
+                  <div class="muted">Fast single-chapter upload, bulk multi-PDF uploader & live syllabus coverage.</div>
+                </div>
+                <button class="ghost" id="btnBackDash">Back to dashboard</button>
+              </div>
+              <div id="adminGate" class="notice">Admin access required.</div>
+              <div id="adminPanel" class="hidden">
+
+                <div class="admin-tabs" id="adminModeTabs">
+                  <button type="button" class="active" data-admin-tab="single">⚡ Quick Chapter Upload</button>
+                  <button type="button" data-admin-tab="bulk">📦 Bulk PDF Uploader</button>
+                  <button type="button" data-admin-tab="manage">📚 Manage & Coverage</button>
+                </div>
+
+                <!-- TAB 1: SMART SINGLE UPLOAD -->
+                <div id="adminTabSingle" class="card">
+                  <h3>Add Chapter PDF / Notes / Quiz</h3>
+                  <p class="small">Select Subject → Section → Chapter and the title auto-fills for you.</p>
+                  <form id="contentForm">
+                    <div class="grid">
+                      <div class="field">
+                        <label for="cSubject">1. Subject</label>
+                        <select id="cSubject"></select>
+                      </div>
+                      <div class="field">
+                        <label for="cSectionSelect">2. Section</label>
+                        <select id="cSectionSelect"></select>
+                      </div>
+                      <div class="field">
+                        <label for="cChapterSelect">3. Chapter (Auto-fills Title)</label>
+                        <select id="cChapterSelect"></select>
+                      </div>
+                    </div>
+
+                    <div class="grid">
+                      <div class="field">
+                        <label for="cTitle">Title (Editable)</label>
+                        <input id="cTitle" required placeholder="Auto-filled from chapter or type custom title">
+                      </div>
+                      <div class="field">
+                        <label for="cExam">Target Exam</label>
+                        <select id="cExam">
+                          <option>Both</option>
+                          <option>SSC</option>
+                          <option>Railway</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="cType">Content Type</label>
+                        <select id="cType">
+                          <option value="pdf">PDF Notes</option>
+                          <option value="notes">Text Notes</option>
+                          <option value="static_gk">Static GK</option>
+                          <option value="current_affairs">Current Affairs</option>
+                          <option value="mcq">MCQ Quiz</option>
+                          <option value="mock_test">Mock Test</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div id="pdfUploadField" class="field">
+                      <label for="cFile">Upload PDF File</label>
+                      <div class="drop-zone" id="singleDropZone">
+                        <div style="font-size:24px;">📄</div>
+                        <b id="singleFileLabel">Tap here to choose a PDF file</b>
+                        <div class="small">Selecting a PDF also auto-fills the title if empty</div>
+                        <input id="cFile" type="file" accept="application/pdf" style="display:none;">
+                      </div>
+                    </div>
+
+                    <div id="normalBodyField" class="field">
+                      <label for="cBody">Short Summary / Notes (Optional for PDFs)</label>
+                      <textarea id="cBody" rows="3" placeholder="Add a quick chapter summary or key points..."></textarea>
+                    </div>
+
+                    <div id="quizBuilder" class="quiz-builder hidden">
+                      <h3>🧩 Build your quiz</h3>
+                      <p class="small">Add questions one by one. Your questions will be saved in the format used by the Practice Zone.</p>
+                      <div class="field">
+                        <label for="qbQuestion">Question</label>
+                        <textarea id="qbQuestion" placeholder="Type your question here..." rows="2"></textarea>
+                      </div>
+                      <div class="option-row">
+                        <div class="field"><label for="qbOption0">Option A</label><input id="qbOption0" placeholder="Enter option A"></div>
+                        <div class="field"><label for="qbOption1">Option B</label><input id="qbOption1" placeholder="Enter option B"></div>
+                        <div class="field"><label for="qbOption2">Option C</label><input id="qbOption2" placeholder="Enter option C"></div>
+                        <div class="field"><label for="qbOption3">Option D</label><input id="qbOption3" placeholder="Enter option D"></div>
+                      </div>
+                      <div class="field">
+                        <label for="qbAnswer">Correct answer</label>
+                        <select id="qbAnswer">
+                          <option value="0">A</option>
+                          <option value="1">B</option>
+                          <option value="2">C</option>
+                          <option value="3">D</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="qbExplanation">Explanation (optional)</label>
+                        <textarea id="qbExplanation" rows="2" placeholder="Explain why this answer is correct..."></textarea>
+                      </div>
+                      <button type="button" id="addQuestionBtn">+ Add this question</button>
+                      <div id="quizBuilderNotice" aria-live="polite"></div>
+                      <div id="questionPreview"></div>
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px;">
+                      <label class="small"><input id="cPublish" type="checkbox" checked> Publish immediately</label>
+                      <button type="submit" id="btnSaveSingle">Save & Publish →</button>
+                    </div>
+                  </form>
+                  <div id="adminNotice"></div>
+                </div>
+
+                <!-- TAB 2: BULK MULTI-PDF UPLOADER -->
+                <div id="adminTabBulk" class="card hidden">
+                  <h3>📦 Smart Bulk Multi-PDF Uploader</h3>
+                  <p class="muted">Select multiple PDFs at once—ExamDesk automatically matches each file to its <b>Subject & Exact Chapter</b> from the filename (and you can adjust any dropdown before uploading).</p>
+
+                  <div class="grid">
+                    <div class="field">
+                      <label for="bulkDefaultSubject">Fallback Subject (if not auto-detected)</label>
+                      <select id="bulkDefaultSubject"></select>
+                    </div>
+                    <div class="field">
+                      <label for="bulkDefaultExam">Default Exam</label>
+                      <select id="bulkDefaultExam">
+                        <option>Both</option>
+                        <option>SSC</option>
+                        <option>Railway</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="bulkDefaultType">Default Type</label>
+                      <select id="bulkDefaultType">
+                        <option value="pdf">PDF Notes</option>
+                        <option value="static_gk">Static GK</option>
+                        <option value="current_affairs">Current Affairs</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="drop-zone" id="bulkDropZone" style="margin-top:10px;">
+                    <div style="font-size:28px;">📚</div>
+                    <b>Tap to Select Multiple PDF Files</b>
+                    <div class="small">Files are auto-matched to their exact syllabus chapter</div>
+                    <input id="bulkFilesInput" type="file" accept="application/pdf" multiple style="display:none;">
+                  </div>
+
+                  <div id="bulkQueueContainer" style="margin-top:14px;"></div>
+                  <div id="bulkUploadActions" class="hidden" style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" id="btnUploadAllBulk">🚀 Upload All Selected PDFs</button>
+                    <button type="button" class="ghost" id="btnClearBulk">Clear Queue</button>
+                  </div>
+                  <div id="bulkNotice"></div>
+                </div>
+
+                <!-- TAB 3: SYLLABUS COVERAGE & MANAGE CONTENT -->
+                <div id="adminTabManage" class="hidden">
+                  <div class="card">
+                    <h3>📊 Syllabus PDF Coverage</h3>
+                    <p class="small">Track how many chapters have uploaded PDFs/notes across each subject.</p>
+                    <div id="syllabusCoverageGrid" class="coverage-grid"></div>
+                  </div>
+
+                  <div class="card" style="margin-top:16px">
+                    <div class="sectionhead" style="margin-bottom:10px;">
+                      <h3>Published & Draft Content</h3>
+                      <input id="adminSearchInput" placeholder="Filter uploaded items..." style="max-width:240px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);">
+                    </div>
+                    <div id="adminList"></div>
+                  </div>
+
+                  <div class="card" style="margin-top:16px">
+                    <h3>Registered Students</h3>
+                    <p class="muted">Registered student profiles are shown here only to authorised admins.</p>
+                    <button class="secondary" id="btnLoadStudents">Refresh student list</button>
+                    <div id="studentList"></div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="footer">
+          <div class="wrap">
+            <strong>ExamDesk</strong>
+            <div class="small">A focused preparation space for SSC and Railway aspirants.</div>
+            <div class="small" style="margin-top:10px">Study consistently. Practise regularly. Improve daily. • Build v5 • Premium Cards</div>
+          </div>
+        </footer>
+      `;
+
+      bindEvents();
+      renderProgressBanner();
+      resetChatWelcome();
+    }
+
+    /* ---------------- ZERO-SETUP BUILT-IN AI TUTOR ENGINE ---------------- */
+    function resetChatWelcome() {
+      chatHistory = [];
+      const box = el("aiChatBox");
+      if (!box) return;
+      box.innerHTML = `
+        <div class="chat-msg ai">
+          <div class="msg-meta">✨ ExamDesk AI Tutor</div>
+          Drop any SSC or Railway doubt below—you'll get a **clean, step-by-step solution** with a **creative memory trick or fast exam shortcut**!
+        </div>
+      `;
+    }
+
+    function appendChatBubble(role, text, isTemp = false) {
+      const box = el("aiChatBox");
+      const div = document.createElement("div");
+      div.className = `chat-msg ${role}`;
+      if (isTemp) div.id = "aiTypingIndicator";
+      div.innerHTML = `
+        <div class="msg-meta">${role === "user" ? "You" : "✨ ExamDesk AI Tutor"}</div>
+        <div>${role === "user" ? escapeHtml(text).replace(/\n/g, "<br>") : formatMarkdownLite(text)}</div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function askExamDeskAI(promptText) {
+      const text = (promptText || "").trim();
+      if (!text) return;
+
+      appendChatBubble("user", text);
+      el("aiUserInput").value = "";
+
+      const sendBtn = el("btnSendAI");
+      sendBtn.disabled = true;
+      appendChatBubble("ai", "Solving...", true);
+
+      const systemPrompt = [
+        "You are ExamDesk AI, a crystal-clear, creative study mentor for Indian competitive exams (SSC CGL, CHSL, MTS, GD, RRB NTPC, Group D, ALP).",
+        "CRITICAL FORMATTING & ACCURACY RULES:",
+        "1. NEVER use LaTeX syntax like \\(, \\), \\frac{}, \\text{}, \\boxed{}, or \\times. Write all maths in clean, plain Unicode text using ÷, ×, =, and parentheses, e.g., '15 × (18 / 5) = 54 km/h'.",
+        "2. VERIFY EVERY STEP BEFORE STATING THE FINAL ANSWER: Solve the maths step-by-step first so your final answer matches your calculation 100%.",
+        "3. STRUCTURE LIKE CHATGPT AT ITS BEST:",
+        "   - **Step-by-Step Solution:** Numbered, clean lines (1., 2., 3.) with zero clutter.",
+        "   - **Final Answer:** Clear, bold final value.",
+        "   - **Exam Hack / Memory Hook:** One creative shortcut or mnemonic to solve it in 10 seconds.",
+        "4. No robotic filler greetings."
+      ].join("\n");
+
+      chatHistory.push({ role: "user", content: text });
+
+      const messagesPayload = [
+        { role: "system", content: systemPrompt },
+        ...chatHistory.slice(-8)
+      ];
+
+      try {
+        const response = await fetch("https://text.pollinations.ai/openai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "openai",
+            messages: messagesPayload,
+            temperature: 0.3,
+            seed: Math.floor(Math.random() * 100000)
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("Primary AI server busy, switching to backup...");
+        }
+
+        const data = await response.json();
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        if (!reply) throw new Error("Empty reply");
+
+        el("aiTypingIndicator")?.remove();
+        chatHistory.push({ role: "assistant", content: reply });
+        appendChatBubble("ai", reply);
+        recordAIDoubt();
+      } catch (primaryErr) {
+        try {
+          const fallbackPrompt = encodeURIComponent(`${systemPrompt}\n\nQuestion: ${text}`);
+          const fallbackRes = await fetch(`https://text.pollinations.ai/${fallbackPrompt}`);
+          if (!fallbackRes.ok) throw new Error("Network issue while contacting AI.");
+          const fallbackText = (await fallbackRes.text()).trim();
+          el("aiTypingIndicator")?.remove();
+          chatHistory.push({ role: "assistant", content: fallbackText });
+          appendChatBubble("ai", fallbackText);
+          recordAIDoubt();
+        } catch (fallbackErr) {
+          el("aiTypingIndicator")?.remove();
+          chatHistory.pop();
+          appendChatBubble(
+            "ai",
+            "⚠️ Could not reach the AI service right now. Please check your internet connection and tap **Send** again."
+          );
+        }
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    /* ---------------- CREATIVE GAMIFIED PROGRESS BANNER ---------------- */
+    function renderProgressBanner() {
+      const stats = getStats();
+      updateStreak(stats);
+
+      const accuracy = stats.totalAttempted > 0
+        ? Math.round((stats.totalCorrect / stats.totalAttempted) * 100)
+        : 0;
+      const accuracyLabel = stats.totalAttempted > 0 ? `${accuracy}%` : "—";
+
+      const xp = (stats.testsCompleted * 50) + (stats.totalCorrect * 10) + (stats.notesRead * 15) + ((stats.aiDoubtsAsked || 0) * 5);
+      const rank = getRankDetails(xp);
+      const levelPct = Math.min(100, Math.round(((xp - rank.prev) / (rank.next - rank.prev)) * 100));
+
+      const testGoalPct = Math.min(100, stats.testsCompleted * 10);
+      const notesGoalPct = Math.min(100, stats.notesRead * 10);
+      const aiGoalPct = Math.min(100, (stats.aiDoubtsAsked || 0) * 10);
+
+      const bannerHtml = `
+        <div class="progress-card">
+          <div class="progress-top">
+            <div>
+              <div class="section-kicker" style="margin-bottom:4px;">YOUR STUDY PROGRESS • ${session?.user?.email ? escapeHtml(session.user.email) : 'GUEST'}</div>
+              <span class="rank-badge">${rank.title} • ${xp} XP</span>
+            </div>
+            <span class="streak-pill">🔥 ${stats.streakDays || 1} Day Streak</span>
+          </div>
+
+          <div class="xp-track-wrap">
+            <div class="xp-labels">
+              <span>Level Progress</span>
+              <span>${xp} / ${rank.next} XP to next rank</span>
+            </div>
+            <div class="xp-bar-bg">
+              <div class="xp-bar-fill" style="width:${levelPct}%;"></div>
+            </div>
+          </div>
+
+          <div class="progress-grid">
+            <div class="p-metric">
+              <div class="p-ring" style="background:conic-gradient(#2563eb ${testGoalPct * 3.6}deg, var(--line) 0deg);">
+                <div class="p-ring-inner">${stats.testsCompleted}</div>
+              </div>
+              <div><b>Tests</b><span>Completed</span></div>
+            </div>
+
+            <div class="p-metric">
+              <div class="p-ring" style="background:conic-gradient(#059669 ${accuracy * 3.6}deg, var(--line) 0deg);">
+                <div class="p-ring-inner">${accuracyLabel}</div>
+              </div>
+              <div><b>Accuracy</b><span>Quiz Score</span></div>
+            </div>
+
+            <div class="p-metric">
+              <div class="p-ring" style="background:conic-gradient(#d97706 ${notesGoalPct * 3.6}deg, var(--line) 0deg);">
+                <div class="p-ring-inner">${stats.notesRead}</div>
+              </div>
+              <div><b>Notes</b><span>Revised</span></div>
+            </div>
+
+            <div class="p-metric">
+              <div class="p-ring" style="background:conic-gradient(#7c3aed ${aiGoalPct * 3.6}deg, var(--line) 0deg);">
+                <div class="p-ring-inner">${stats.aiDoubtsAsked || 0}</div>
+              </div>
+              <div><b>AI Doubts</b><span>Solved</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (el("homeTrackerContainer")) el("homeTrackerContainer").innerHTML = bannerHtml;
+      if (el("dashTrackerContainer")) el("dashTrackerContainer").innerHTML = bannerHtml;
+
+      const histEl = el("testHistoryList");
+      if (histEl) {
+        histEl.innerHTML = stats.history.length
+          ? stats.history.map(h => `
+              <div class="contentitem">
+                <div>
+                  <b>${escapeHtml(h.title)}</b>
+                  <div class="small">Completed on ${escapeHtml(h.date)}</div>
+                </div>
+                <span class="tag">${h.score} / ${h.total}</span>
+              </div>
+            `).join("")
+          : '<div class="small">No tests attempted yet. Head to Practice to take your first test!</div>';
+      }
+    }
+
+    function stopQuizTimer() {
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+    }
+
+    function go(page) {
+      stopQuizTimer();
+      document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
+      el(page)?.classList.remove('hidden');
+      document.querySelectorAll('#nav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      if (page === 'library') loadLibrary();
+      if (page === 'practice') loadPractice();
+      if (page === 'admin') loadAdmin();
+      if (page === 'dashboard') renderProgressBanner();
+      window.scrollTo(0, 0);
+    }
+
+    function openFilteredLibrary({ exam = "", type = "", search = "", pillId = "all" } = {}) {
+      go('library');
+      el('filterExam').value = exam;
+      el('filterType').value = type;
+      el('searchContent').value = search;
+      document.querySelectorAll('#librarySubjectPills button').forEach(b => {
+        b.classList.toggle('active-pill', b.dataset.pillSub === pillId);
+      });
+      renderContent();
+    }
+
+
+    function findItemsForChapter(sub, chapterName) {
+      const list = items || [];
+      const lowerChap = chapterName.toLowerCase().trim();
+      const exactTag = `[chapter: ${lowerChap}]`;
+
+      // Stopwords that should NEVER trigger accidental matches across unrelated chapters
+      const stopWords = new Set([
+        "and", "the", "with", "from", "indian", "famous", "major", "important",
+        "types", "basics", "general", "notes", "pdf", "exams", "exam", "ssc",
+        "railway", "rrb", "historical", "modern", "world", "states", "state",
+        "systems", "system", "level", "part", "paper", "papers", "shift"
+      ]);
+
+      // Extract distinctive keywords from the chapter title (length >= 4, not a generic stopword)
+      const chapKeywords = lowerChap
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length >= 4 && !stopWords.has(w));
+
+      return list.filter(it => {
+        const titleLower = (it.title || "").toLowerCase().trim();
+        const bodyLower = (it.body || "").toLowerCase();
+        const subjLower = (it.subject || "").toLowerCase();
+
+        // 1. Exact embedded chapter tag set during upload (100% accurate)
+        if (bodyLower.includes(exactTag)) return true;
+
+        // 2. Exact title match
+        if (titleLower === lowerChap) return true;
+
+        // 3. Check if the uploaded item itself matches another chapter more specifically
+        // Only match by keyword if a distinctive chapter keyword appears in the item's title
+        if (chapKeywords.length > 0) {
+          const titleHasKeyword = chapKeywords.some(kw => titleLower.includes(kw));
+          if (titleHasKeyword) {
+            // Ensure this item wasn't explicitly tagged for a DIFFERENT chapter
+            const tagMatch = bodyLower.match(/\[chapter:\s*([^\]]+)\]/);
+            if (!tagMatch || tagMatch[1].trim() === lowerChap) {
+              // Also verify subject aligns when subject is specified on the item
+              const subKey = (sub?.searchTerm || sub?.title?.split(" (")[0] || "").toLowerCase();
+              if (!subjLower || !subKey || subjLower.includes(subKey) || subKey.includes(subjLower)) {
+                return true;
+              }
+            }
+          }
+        }
+
+        return false;
+      });
+    }
+
+    function openChapterResourcesModal(sub, chapter, matches) {
+      const existing = el("readerModal");
+      if (existing) existing.remove();
+
+      const modal = document.createElement("div");
+      modal.id = "readerModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span class="tag">${escapeHtml(sub.title.split(' (')[0])} • ${matches.length} FILES</span>
+            <button class="ghost" id="closeModalBtn">Close ✕</button>
+          </div>
+          <h2 style="margin:12px 0 6px;">${escapeHtml(chapter)}</h2>
+          <p class="small">Select a PDF or note below to open:</p>
+          <div style="margin-top:12px;">
+            ${matches.map(m => `
+              <div class="contentitem">
+                <div>
+                  <b>${escapeHtml(m.title)}</b>
+                  <div class="small">${escapeHtml(m.exam)} • ${escapeHtml(m.type.toUpperCase())}</div>
+                </div>
+                <button type="button" data-modal-open="${m.id}">Open PDF →</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      el("closeModalBtn").addEventListener("click", () => modal.remove());
+      modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+      modal.querySelectorAll("button[data-modal-open]").forEach(b => {
+        b.addEventListener("click", () => {
+          modal.remove();
+          openContent(b.dataset.modalOpen);
+        });
+      });
+    }
+
+    function openChapterEmptyModal(sub, chapter) {
+      const existing = el("readerModal");
+      if (existing) existing.remove();
+
+      const modal = document.createElement("div");
+      modal.id = "readerModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span class="tag">${escapeHtml(sub.title.split(' (')[0])}</span>
+            <button class="ghost" id="closeModalBtn">Close ✕</button>
+          </div>
+          <h2 style="margin:12px 0 6px;">${escapeHtml(chapter)}</h2>
+          <div class="notice">No PDF has been uploaded for this specific chapter yet.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button type="button" id="btnModalAskAI">✨ Study with ExamDesk AI Now</button>
+            <button type="button" class="secondary" id="btnModalAllLib">Browse All ${escapeHtml(sub.title.split(' (')[0])} Files</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      el("closeModalBtn").addEventListener("click", () => modal.remove());
+      modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+      el("btnModalAskAI").addEventListener("click", () => {
+        modal.remove();
+        go("ai");
+        askExamDeskAI(`Give me a crisp, high-yield SSC & Railway revision summary, key rules/formulas, and 3 exam MCQs for the chapter: "${chapter}" (${sub.title}).`);
+      });
+      el("btnModalAllLib").addEventListener("click", () => {
+        modal.remove();
+        openFilteredLibrary({
+          type: sub.filterType || "",
+          search: sub.searchTerm || "",
+          pillId: sub.id
+        });
+      });
+    }
+
+    function openSubjectSection(subId) {
+      const sub = EXAM_SUBJECTS.find(s => s.id === subId);
+      if (!sub) return;
+      renderSubjectSyllabus(sub);
+      go("subjectView");
+    }
+
+    function renderSubjectSyllabus(sub, activeSecIdx = 0) {
+      const host = el("subjectSyllabusContainer");
+      if (!host) return;
+
+      const sections = sub.sections || [];
+      const safeIdx = Math.min(Math.max(0, activeSecIdx), Math.max(0, sections.length - 1));
+      const activeSec = sections[safeIdx];
+      const totalChapters = sections.reduce((acc, sec) => acc + sec.chapters.length, 0);
+
+      /* Top horizontal pill bar to switch directly between all 9 subjects without going back */
+      const subjectSwitcherHtml = `
+        <div class="subject-switcher-bar" id="topSubjectSwitcher">
+          <button type="button" class="subj-tab-btn" id="btnBackFromSyllabus">← Home</button>
+          ${EXAM_SUBJECTS.map(s => `
+            <button type="button" class="subj-tab-btn ${s.id === sub.id ? 'active' : ''}" data-switch-sub="${s.id}">
+              ${s.icon} ${escapeHtml(s.title.split(' (')[0])}
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      /* Section Tabs right at the top (e.g., Section A | Section B | Section C) */
+      const sectionTabsHtml = `
+        <div class="section-tabs-bar" id="sectionTabsBar">
+          ${sections.map((sec, idx) => {
+            const shortLabel = sec.name.replace(/^Section\s+[A-Z]:\s*/i, "");
+            return `
+              <button type="button" class="sec-tab-btn ${idx === safeIdx ? 'active' : ''}" data-sec-idx="${idx}">
+                ${escapeHtml(shortLabel)} (${sec.chapters.length})
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      const activeSectionHtml = activeSec ? `
+        <div class="syllabus-section-card">
+          <div class="syllabus-section-head">
+            <h3>${escapeHtml(activeSec.name)}</h3>
+            <span class="tag">${activeSec.chapters.length} Chapters</span>
+          </div>
+          <div class="chapter-list">
+            ${activeSec.chapters.map((chap, cIdx) => `
+              <div class="chapter-item">
+                <div class="chapter-title-wrap">
+                  <span class="chapter-num">${cIdx + 1}</span>
+                  <span class="chapter-name">${escapeHtml(chap)}${
+                    findItemsForChapter(sub, chap).length > 0
+                      ? '<span class="chapter-badge-ready">✓ PDF Ready</span>'
+                      : ''
+                  }</span>
+                </div>
+                <div class="chapter-btns">
+                  <button type="button" class="secondary" data-chap-notes="${escapeHtml(chap)}" data-sub-id="${sub.id}">Notes</button>
+                  <button type="button" data-chap-ai="${escapeHtml(chap)}" data-sub-title="${escapeHtml(sub.title)}">✨ AI</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      host.innerHTML = `
+        ${subjectSwitcherHtml}
+        <div class="syllabus-hero compact">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="icon" style="width:44px;height:44px;font-size:20px;background:${sub.bg};color:${sub.color}">${sub.icon}</div>
+            <div>
+              <span class="tag">${escapeHtml(sub.badge)} • ${totalChapters} CHAPTERS</span>
+              <h2>${escapeHtml(sub.title)}</h2>
+            </div>
+          </div>
+          <div class="syllabus-actions">
+            <button type="button" id="btnSubAllNotes">📖 ${escapeHtml(sub.title.split(' (')[0])} Notes & PDFs</button>
+            <button type="button" class="secondary" id="btnSubPractice">🧩 Mock Tests</button>
+          </div>
+        </div>
+        ${sectionTabsHtml}
+        ${activeSectionHtml}
+      `;
+
+      el("btnBackFromSyllabus").addEventListener("click", () => go("home"));
+
+      /* Switch to another subject directly from top bar */
+      host.querySelectorAll("button[data-switch-sub]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nextSub = EXAM_SUBJECTS.find(s => s.id === btn.dataset.switchSub);
+          if (nextSub) renderSubjectSyllabus(nextSub, 0);
+        });
+      });
+
+      /* Switch between Section A / B / C / D tabs instantly at the top */
+      host.querySelectorAll("button[data-sec-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          renderSubjectSyllabus(sub, Number(btn.dataset.secIdx));
+        });
+      });
+
+      el("btnSubAllNotes").addEventListener("click", () => {
+        if (sub.action === "practice") {
+          go("practice");
+        } else {
+          openFilteredLibrary({
+            type: sub.filterType || "",
+            search: sub.searchTerm || "",
+            pillId: sub.id
+          });
+        }
+      });
+
+      el("btnSubPractice").addEventListener("click", () => go("practice"));
+
+      host.querySelectorAll("button[data-chap-notes]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const chapter = btn.dataset.chapNotes;
+          if (sub.action === "practice") {
+            go("practice");
+            return;
+          }
+          if (!session) {
+            go("account");
+            msg("authNotice", "Please sign in to open chapter PDFs and notes.");
+            return;
+          }
+          if (!items.length && db) {
+            const { data } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
+            items = data || [];
+          }
+          const matches = findItemsForChapter(sub, chapter);
+          if (matches.length === 1) {
+            openContent(matches[0].id);
+          } else if (matches.length > 1) {
+            openChapterResourcesModal(sub, chapter, matches);
+          } else {
+            openChapterEmptyModal(sub, chapter);
+          }
+        });
+      });
+
+      host.querySelectorAll("button[data-chap-ai]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const chapter = btn.dataset.chapAi;
+          const subjTitle = btn.dataset.subTitle;
+          go("ai");
+          askExamDeskAI(`Give me a crisp, high-yield SSC & Railway revision summary, key rules/formulas, and 3 exam MCQs for the chapter: "${chapter}" (${subjTitle}).`);
+        });
+      });
+    }
+
+    function bindCardClick(id, handler) {
+      const card = el(id);
+      if (!card) return;
+      card.addEventListener('click', handler);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handler();
+        }
+      });
+    }
+
+    function bindEvents() {
+      el('brandHome').addEventListener('click', () => go('home'));
+      el('themeToggle').addEventListener('click', toggleTheme);
+
+      document.querySelectorAll('#nav button[data-page]').forEach(b => {
+        b.addEventListener('click', () => go(b.dataset.page === 'account' && session ? 'dashboard' : b.dataset.page));
+      });
+
+      el('btnHeroLibrary').addEventListener('click', () => openFilteredLibrary());
+      el('btnHeroAI').addEventListener('click', () => go('ai'));
+
+      /* 4 Quick-Action Cards on Home */
+      bindCardClick('cardQuickLibrary', () => openFilteredLibrary());
+      bindCardClick('cardQuickPractice', () => go('practice'));
+      bindCardClick('cardQuickAI', () => go('ai'));
+      bindCardClick('cardQuickAccuracy', () => go(session ? 'dashboard' : 'account'));
+
+      /* 9 Dedicated Subject Section Cards on Home */
+      el('subjectsHubGrid').querySelectorAll('.subject-card[data-sub-id]').forEach(card => {
+        const subId = card.dataset.subId;
+        card.addEventListener('click', () => openSubjectSection(subId));
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openSubjectSection(subId);
+          }
+        });
+      });
+
+      /* Subject Pills inside Study Library */
+      el('librarySubjectPills').querySelectorAll('button[data-pill-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pillId = btn.dataset.pillSub;
+          if (pillId === "all") {
+            openFilteredLibrary({ pillId: "all" });
+          } else {
+            const sub = EXAM_SUBJECTS.find(s => s.id === pillId);
+            if (sub) {
+              openFilteredLibrary({
+                type: sub.filterType || "",
+                search: sub.searchTerm || "",
+                pillId: sub.id
+              });
+            }
+          }
+        });
+      });
+
+
+
+      /* AI Chat Events */
+      el('btnClearChat').addEventListener('click', resetChatWelcome);
+
+      el('aiPromptChips').querySelectorAll('button[data-prompt]').forEach(btn => {
+        btn.addEventListener('click', () => askExamDeskAI(btn.dataset.prompt));
+      });
+
+      el('aiChatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        askExamDeskAI(el('aiUserInput').value);
+      });
+
+      el('aiUserInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          askExamDeskAI(el('aiUserInput').value);
+        }
+      });
+
+      el('btnResetFilters').addEventListener('click', () => {
+        openFilteredLibrary({ pillId: 'all' });
+      });
+
+      el('loginTab').addEventListener('click', () => setAuthMode('login'));
+      el('signupTab').addEventListener('click', () => setAuthMode('signup'));
+
+      el('authForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!db) return msg('authNotice', 'Connect Supabase first.');
+        const email = el('email').value.trim();
+        const password = el('password').value;
+        try {
+          const r = authMode === 'login'
+            ? await db.auth.signInWithPassword({ email, password })
+            : await db.auth.signUp({ email, password });
+          if (r.error) throw r.error;
+          msg('authNotice', authMode === 'login' ? 'Signed in successfully.' : 'Account created. Check your email if confirmation is enabled.', true);
+          if (r.data.session) {
+            session = r.data.session;
+            await refreshUser();
+            go('dashboard');
+          }
+        } catch (err) {
+          msg('authNotice', err.message);
+        }
+      });
+
+      el('btnSignOut').addEventListener('click', signOut);
+      el('btnDashLibrary').addEventListener('click', () => openFilteredLibrary());
+      el('btnDashPractice').addEventListener('click', () => go('practice'));
+      el('btnDashAdmin').addEventListener('click', () => go('admin'));
+      el('btnBackDash').addEventListener('click', () => go('dashboard'));
+
+      ['searchContent', 'filterExam', 'filterType'].forEach(id => {
+        el(id).addEventListener('input', renderContent);
+      });
+
+      el('cType').addEventListener('change', updateQuizBuilderVisibility);
+      el('addQuestionBtn').addEventListener('click', addQuizQuestion);
+      el('btnLoadStudents').addEventListener('click', loadStudents);
+
+      el('contentForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!session || profile?.role !== 'admin') return msg('adminNotice', 'Admin access required.');
+        const title = el('cTitle').value.trim();
+        const type = el('cType').value;
+        let body = el('cBody').value;
+        const file = el('cFile').files[0];
+        let file_path = null;
+
+        if (!title) return msg('adminNotice', 'Please enter a title.');
+        if (['mcq', 'mock_test'].includes(type)) {
+          if (!quizQuestions.length) return msg('adminNotice', 'Add at least one question before saving.');
+          body = JSON.stringify(quizQuestions);
+        }
+
+        try {
+          if (file) {
+            if (file.type !== 'application/pdf') throw Error('Please select a PDF file.');
+            const path = `${session.user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            const up = await db.storage.from(BUCKET).upload(path, file, { contentType: 'application/pdf' });
+            if (up.error) throw up.error;
+            file_path = path;
+          }
+          const chosenChap = el('cChapterSelect')?.value;
+          const chapPrefix = (chosenChap && chosenChap !== '__custom__' && !['mcq', 'mock_test'].includes(type))
+            ? `[Chapter: ${chosenChap}] `
+            : '';
+          const r = await db.from('content').insert({
+            title,
+            exam: el('cExam').value,
+            type,
+            subject: el('cSubject').value,
+            body: chapPrefix + body,
+            file_path,
+            published: el('cPublish').checked,
+            created_by: session.user.id
+          });
+          if (r.error) throw r.error;
+          el('contentForm').reset(); if(el('singleFileLabel')) el('singleFileLabel').textContent = 'Tap here to choose a PDF file'; populateAdminSections();
+          quizQuestions = [];
+          renderQuestionPreview();
+          initAdminSelectors();
+      updateQuizBuilderVisibility();
+          msg('adminNotice', 'Content saved successfully.', true);
+          await loadAdminList();
+        } catch (err) {
+          msg('adminNotice', err.message);
+        }
+      });
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      el('authTitle').textContent = mode === 'login' ? 'Welcome back' : 'Create your ExamDesk account';
+      el('authSubmit').textContent = mode === 'login' ? 'Sign in' : 'Create account';
+      el('loginTab').className = mode === 'login' ? '' : 'secondary';
+      el('signupTab').className = mode === 'signup' ? '' : 'secondary';
+      el('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+    }
+
+    async function refreshUser() {
+      if (!db) return;
+      const { data } = await db.auth.getSession();
+      session = data.session;
+      if (session) {
+        const { data: p } = await db.from('profiles').select('role,full_name').eq('id', session.user.id).maybeSingle();
+        profile = p || { role: 'student' };
+        el('accountNav').textContent = 'Dashboard';
+        el('userEmail').textContent = session.user.email || '';
+        el('adminCard').classList.toggle('hidden', profile.role !== 'admin');
+        renderProgressBanner();
+        const { data: pubData } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
+        if (pubData) items = pubData;
+      } else {
+        profile = null;
+        el('accountNav').textContent = 'Sign in';
+        el('adminCard').classList.add('hidden');
+        renderProgressBanner();
+      }
+    }
+
+    async function signOut() {
+      await db?.auth.signOut();
+      session = null;
+      profile = null;
+      renderProgressBanner();
+      await refreshUser();
+      go('home');
+    }
+
+    function gate(id) {
+      const host = el(id);
+      host.replaceChildren();
+      if (!session) {
+        const box = document.createElement('div');
+        box.className = 'notice';
+        box.append('Please ');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'secondary';
+        button.textContent = 'sign in';
+        button.addEventListener('click', () => go('account'));
+        box.append(button, document.createTextNode(' to access study content.'));
+        host.append(box);
+      }
+    }
+
+    async function loadLibrary() {
+      gate('libraryGate');
+      el('libraryContent').classList.toggle('hidden', !session);
+      if (!session || !db) return;
+      const { data, error } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
+      if (error) {
+        el('contentList').textContent = error.message;
+        return;
+      }
+      items = data || [];
+      renderContent();
+    }
+
+    function renderContent() {
+      const q = (el('searchContent').value || '').toLowerCase();
+      const exam = el('filterExam').value;
+      const type = el('filterType').value;
+      const filtered = items.filter(x =>
+        (!exam || x.exam === exam || x.exam === 'Both') &&
+        (!type || x.type === type) &&
+        [x.title, x.subject, x.body].join(' ').toLowerCase().includes(q)
+      );
+
+      const hintEl = el('libraryCountHint');
+      if (hintEl) {
+        hintEl.textContent = q || exam || type
+          ? `Showing ${filtered.length} matching resource${filtered.length === 1 ? '' : 's'}.`
+          : 'Choose a resource to open and study.';
+      }
+
+      const listEl = el('contentList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty">No matching resources found for this subject yet. Tap Reset to view all materials.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(x => `
+        <div class="contentitem">
+          <div>
+            <span class="tag">${escapeHtml(x.exam)} • ${escapeHtml(x.type.replace('_', ' '))}</span>
+            <h3>${escapeHtml(x.title)}</h3>
+            <div class="small">${escapeHtml(x.subject || 'General')}</div>
+            <p>${escapeHtml((x.body || '').slice(0, 170))}</p>
+          </div>
+          <div><button class="secondary" data-open-id="${x.id}">Open</button></div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('button[data-open-id]').forEach(btn => {
+        btn.addEventListener('click', () => openContent(btn.dataset.openId));
+      });
+    }
+
+    async function openContent(id) {
+      const x = items.find(a => a.id === id);
+      if (!x) return;
+      if (x.file_path) {
+        const { data, error } = await db.storage.from(BUCKET).createSignedUrl(x.file_path, 300);
+        if (error) return openReaderModal("Error", "Notice", error.message);
+        recordNoteRead();
+        window.open(data.signedUrl, '_blank');
+      } else if (['mcq', 'mock_test'].includes(x.type)) {
+        go('practice');
+        renderQuiz(x);
+      } else {
+        openReaderModal(x.title, `${x.exam} • ${x.subject || 'Study Notes'}`, x.body);
+      }
+    }
+
+    async function loadPractice() {
+      gate('practiceGate');
+      el('practiceList').classList.toggle('hidden', !session);
+      if (!session || !db) return;
+      const { data, error } = await db.from('content').select('*').eq('published', true).in('type', ['mcq', 'mock_test']).order('created_at', { ascending: false });
+      const listEl = el('practiceList');
+      if (error) {
+        listEl.textContent = error.message;
+        return;
+      }
+      window.practiceItems = data || [];
+      if (!data?.length) {
+        listEl.innerHTML = '<div class="empty">No tests published yet.</div>';
+        return;
+      }
+      listEl.innerHTML = data.map(x => `
+        <div class="contentitem">
+          <div>
+            <span class="tag">${escapeHtml(x.exam)} • ${escapeHtml(x.type.replace('_', ' '))}</span>
+            <h3>${escapeHtml(x.title)}</h3>
+            <div class="small">${escapeHtml(x.subject || 'Practice')}</div>
+          </div>
+          <button class="secondary" data-quiz-id="${x.id}">Start test</button>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('button[data-quiz-id]').forEach(btn => {
+        btn.addEventListener('click', () => renderQuizById(btn.dataset.quizId));
+      });
+    }
+
+    function renderQuizById(id) {
+      const x = (window.practiceItems || []).find(a => a.id === id);
+      if (x) renderQuiz(x);
+    }
+
+    function renderQuiz(x) {
+      stopQuizTimer();
+      let qs;
+      try {
+        qs = JSON.parse(x.body || '[]');
+      } catch (e) {
+        return openReaderModal("Quiz Error", "Notice", "Quiz content is not valid.");
+      }
+      if (!Array.isArray(qs) || !qs.length) {
+        return openReaderModal("Quiz Error", "Notice", "No questions in this test.");
+      }
+
+      let secondsLeft = qs.length * 45;
+      let submitted = false;
+
+      const listEl = el('practiceList');
+      let html = `
+        <div class="quiz-topbar">
+          <div>
+            <strong style="font-size:17px;">${escapeHtml(x.title)}</strong>
+            <div class="small">${qs.length} Questions • Exam Mode</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="timer-badge" id="quizTimer">--:--</span>
+            <button class="ghost" id="btnExitQuiz">Exit</button>
+          </div>
+        </div>
+      `;
+
+      qs.forEach((q, i) => {
+        html += `
+          <div class="card" style="margin:12px 0" id="qCard${i}">
+            <b>${i + 1}. ${escapeHtml(q.q)}</b>
+            ${(q.options || []).map((o, j) => `
+              <label class="quizopt" id="optLabel_${i}_${j}">
+                <input type="radio" name="q${i}" value="${j}">
+                <span>${escapeHtml(o)}</span>
+              </label>
+            `).join('')}
+            <div class="small" id="ex${i}" style="margin-top:8px;font-weight:600;"></div>
+          </div>
+        `;
+      });
+
+      html += `
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px;">
+          <button id="btnSubmitQuiz">Submit answers</button>
+          <button class="secondary hidden" id="btnBackTests">Back to all tests</button>
+        </div>
+        <div id="scoreBox" style="margin-top:16px;"></div>
+      `;
+      listEl.innerHTML = html;
+
+      const formatTime = sec => {
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `⏱️ ${m}:${s}`;
+      };
+
+      const timerEl = el('quizTimer');
+      timerEl.textContent = formatTime(secondsLeft);
+
+      const submitQuiz = () => {
+        if (submitted) return;
+        submitted = true;
+        stopQuizTimer();
+
+        let s = 0;
+        qs.forEach((q, i) => {
+          const chosen = document.querySelector(`input[name=q${i}]:checked`);
+          const chosenVal = chosen ? Number(chosen.value) : -1;
+          const correctVal = Number(q.answer);
+          const ok = chosenVal === correctVal;
+          if (ok) s++;
+
+          document.querySelectorAll(`input[name=q${i}]`).forEach(inp => inp.disabled = true);
+          const correctLabel = el(`optLabel_${i}_${correctVal}`);
+          if (correctLabel) correctLabel.classList.add('correct-opt');
+          if (!ok && chosenVal >= 0) {
+            const wrongLabel = el(`optLabel_${i}_${chosenVal}`);
+            if (wrongLabel) wrongLabel.classList.add('wrong-opt');
+          }
+
+          el('ex' + i).textContent = (ok ? '✅ Correct. ' : '❌ Incorrect. ') + (q.explanation || '');
+        });
+
+        recordTestResult(x.title, s, qs.length);
+        const pct = Math.round((s / qs.length) * 100);
+        el('scoreBox').innerHTML = `
+          <div class="notice success">
+            <strong style="font-size:17px;">Your Score: ${s} / ${qs.length} (${pct}%)</strong>
+            <div class="small" style="margin-top:4px;">Result saved to your Study Progress tracker.</div>
+          </div>
+        `;
+        el('btnSubmitQuiz').classList.add('hidden');
+        el('btnBackTests').classList.remove('hidden');
+      };
+
+      quizTimerInterval = setInterval(() => {
+        secondsLeft--;
+        timerEl.textContent = formatTime(Math.max(0, secondsLeft));
+        if (secondsLeft <= 30) timerEl.classList.add('low');
+        if (secondsLeft <= 0) submitQuiz();
+      }, 1000);
+
+      el('btnSubmitQuiz').addEventListener('click', submitQuiz);
+      el('btnExitQuiz').addEventListener('click', () => { stopQuizTimer(); loadPractice(); });
+      el('btnBackTests').addEventListener('click', () => { stopQuizTimer(); loadPractice(); });
+    }
+
+
+    /* ---------------- ADMIN SMART CASCADING & BULK PDF UPLOADER ---------------- */
+    let bulkPdfQueue = [];
+    let allAdminItems = [];
+
+    function initAdminSelectors() {
+      const subSel = el("cSubject");
+      const bulkSubSel = el("bulkDefaultSubject");
+      if (!subSel) return;
+
+      const subjectOptions = EXAM_SUBJECTS.filter(s => !s.action).map(s =>
+        `<option value="${escapeHtml(s.searchTerm || s.title.split(' (')[0])}" data-sub-id="${s.id}">${s.icon} ${escapeHtml(s.title)}</option>`
+      ).join("");
+
+      subSel.innerHTML = subjectOptions;
+      if (bulkSubSel) bulkSubSel.innerHTML = subjectOptions;
+
+      populateAdminSections();
+
+      subSel.addEventListener("change", populateAdminSections);
+      el("cSectionSelect").addEventListener("change", populateAdminChapters);
+      el("cChapterSelect").addEventListener("change", () => {
+        const chap = el("cChapterSelect").value;
+        if (chap && chap !== "__custom__") {
+          el("cTitle").value = chap;
+        }
+      });
+
+      /* Single PDF Dropzone */
+      const dropZone = el("singleDropZone");
+      const fileInput = el("cFile");
+      dropZone.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", () => {
+        const f = fileInput.files[0];
+        if (f) {
+          el("singleFileLabel").textContent = `Selected: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+          if (!el("cTitle").value.trim()) {
+            el("cTitle").value = f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
+          }
+        } else {
+          el("singleFileLabel").textContent = "Tap here to choose a PDF file";
+        }
+      });
+
+      /* Admin Mode Tabs */
+      el("adminModeTabs").querySelectorAll("button[data-admin-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.adminTab;
+          el("adminModeTabs").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+          el("adminTabSingle").classList.toggle("hidden", tab !== "single");
+          el("adminTabBulk").classList.toggle("hidden", tab !== "bulk");
+          el("adminTabManage").classList.toggle("hidden", tab !== "manage");
+          if (tab === "manage") loadAdminList();
+        });
+      });
+
+      /* Bulk Multi-PDF Uploader Events */
+      const bulkDrop = el("bulkDropZone");
+      const bulkInput = el("bulkFilesInput");
+      bulkDrop.addEventListener("click", () => bulkInput.click());
+      bulkInput.addEventListener("change", () => {
+        const files = Array.from(bulkInput.files || []).filter(f => f.type === "application/pdf");
+        const defSubj = el("bulkDefaultSubject").value;
+        const defExam = el("bulkDefaultExam").value;
+        const defType = el("bulkDefaultType").value;
+
+        files.forEach(file => {
+          const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/\(\d+\)/g, "").replace(/[_-]+/g, " ").trim();
+          const detected = autoDetectSubjectAndChapter(cleanTitle, defSubj);
+          bulkPdfQueue.push({
+            file,
+            title: detected.chapter || cleanTitle,
+            subject: detected.subjectVal,
+            chapter: detected.chapter || "",
+            exam: defExam,
+            type: detected.suggestedType || defType,
+            autoMatched: Boolean(detected.chapter),
+            status: "pending"
+          });
+        });
+        bulkInput.value = "";
+        renderBulkQueue();
+      });
+
+      el("btnClearBulk").addEventListener("click", () => {
+        bulkPdfQueue = [];
+        renderBulkQueue();
+      });
+
+      el("btnUploadAllBulk").addEventListener("click", processBulkUpload);
+      el("adminSearchInput")?.addEventListener("input", renderAdminListFiltered);
+    }
+
+    function autoDetectSubjectAndChapter(filenameText, fallbackSubjectVal) {
+      const normFile = filenameText.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+      const fileWords = new Set(normFile.split(/\s+/).filter(w => w.length >= 3 && !["ssc", "railway", "rrb", "notes", "pdf", "exam", "exams", "competitive", "chapter", "part", "mcq", "important"].includes(w)));
+
+      let bestScore = 0;
+      let bestSubjVal = fallbackSubjectVal;
+      let bestChapter = "";
+      let bestType = "";
+
+      for (const sub of EXAM_SUBJECTS.filter(s => !s.action)) {
+        const subjVal = sub.searchTerm || sub.title.split(" (")[0];
+        for (const sec of (sub.sections || [])) {
+          for (const chap of sec.chapters) {
+            const normChap = chap.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+            const chapWords = normChap.split(/\s+/).filter(w => w.length >= 3 && !["and", "the", "for", "with"].includes(w));
+            let score = 0;
+            for (const cw of chapWords) {
+              if (fileWords.has(cw)) score += 3;
+              else if (normFile.includes(cw)) score += 2;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              bestSubjVal = subjVal;
+              bestChapter = chap;
+              bestType = sub.filterType || "pdf";
+            }
+          }
+        }
+      }
+
+      if (bestScore >= 3) {
+        return { subjectVal: bestSubjVal, chapter: bestChapter, suggestedType: bestType };
+      }
+      return { subjectVal: fallbackSubjectVal, chapter: "", suggestedType: "" };
+    }
+
+    function getChaptersForSubjectVal(subjVal) {
+      const subObj = EXAM_SUBJECTS.find(s => (s.searchTerm || s.title.split(" (")[0]) === subjVal);
+      if (!subObj) return [];
+      return (subObj.sections || []).flatMap(sec => sec.chapters);
+    }
+
+    function populateAdminSections() {
+      const subSel = el("cSubject");
+      const secSel = el("cSectionSelect");
+      const selectedOpt = subSel.options[subSel.selectedIndex];
+      const subId = selectedOpt ? selectedOpt.dataset.subId : "maths";
+      const subObj = EXAM_SUBJECTS.find(s => s.id === subId);
+
+      if (!subObj || !subObj.sections) {
+        secSel.innerHTML = `<option value="">General</option>`;
+        populateAdminChapters();
+        return;
+      }
+
+      secSel.innerHTML = subObj.sections.map((sec, idx) =>
+        `<option value="${idx}">${escapeHtml(sec.name)}</option>`
+      ).join("");
+
+      populateAdminChapters();
+    }
+
+    function populateAdminChapters() {
+      const subSel = el("cSubject");
+      const secSel = el("cSectionSelect");
+      const chapSel = el("cChapterSelect");
+      const selectedOpt = subSel.options[subSel.selectedIndex];
+      const subId = selectedOpt ? selectedOpt.dataset.subId : "maths";
+      const subObj = EXAM_SUBJECTS.find(s => s.id === subId);
+      const secIdx = Number(secSel.value || 0);
+      const secObj = subObj?.sections?.[secIdx];
+
+      const chapters = secObj?.chapters || [];
+      chapSel.innerHTML =
+        `<option value="__custom__">-- Custom / Full Subject Note --</option>` +
+        chapters.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    }
+
+    function renderBulkQueue() {
+      const host = el("bulkQueueContainer");
+      const actions = el("bulkUploadActions");
+      if (!bulkPdfQueue.length) {
+        host.innerHTML = "";
+        actions.classList.add("hidden");
+        return;
+      }
+      actions.classList.remove("hidden");
+
+      const subjOptions = EXAM_SUBJECTS.filter(s => !s.action).map(s => {
+        const val = s.searchTerm || s.title.split(' (')[0];
+        return `<option value="${escapeHtml(val)}">${s.icon} ${escapeHtml(s.title.split(' (')[0])}</option>`;
+      }).join("");
+
+      host.innerHTML = `<h4>Queued PDFs: ${bulkPdfQueue.length}</h4>` + bulkPdfQueue.map((item, idx) => {
+        const chaps = getChaptersForSubjectVal(item.subject);
+        const chapOptions = `<option value="">-- General / All Chapters --</option>` +
+          chaps.map(c => `<option value="${escapeHtml(c)}" ${item.chapter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join("");
+
+        return `
+          <div class="bulk-queue-item">
+            <div class="bulk-queue-top">
+              <div class="small" style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
+                📄 <b>${escapeHtml(item.file.name)}</b> (${(item.file.size / 1024 / 1024).toFixed(2)} MB)
+                ${item.autoMatched ? '<span class="chapter-badge-ready">Auto-Matched</span>' : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex:none;">
+                <b class="small">${item.status === 'done' ? '✅ Uploaded' : item.status === 'uploading' ? '⏳...' : item.status === 'error' ? '❌ Failed' : 'Ready'}</b>
+                <button type="button" class="danger" data-bulk-remove="${idx}" style="padding:5px 10px;font-size:12px;">✕</button>
+              </div>
+            </div>
+            <div class="field" style="margin:2px 0;">
+              <label class="small">Display Title</label>
+              <input type="text" value="${escapeHtml(item.title)}" data-bulk-title="${idx}" placeholder="Chapter Title">
+            </div>
+            <div class="bulk-queue-row">
+              <div class="field" style="margin:0;">
+                <label class="small">1. Subject</label>
+                <select data-bulk-subj="${idx}">${subjOptions}</select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label class="small">2. Exact Chapter</label>
+                <select data-bulk-chap="${idx}">${chapOptions}</select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      bulkPdfQueue.forEach((item, idx) => {
+        const sEl = host.querySelector(`select[data-bulk-subj="${idx}"]`);
+        if (sEl) sEl.value = item.subject;
+      });
+
+      host.querySelectorAll("input[data-bulk-title]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          bulkPdfQueue[Number(inp.dataset.bulkTitle)].title = inp.value;
+        });
+      });
+      host.querySelectorAll("select[data-bulk-subj]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const i = Number(sel.dataset.bulkSubj);
+          bulkPdfQueue[i].subject = sel.value;
+          bulkPdfQueue[i].chapter = "";
+          renderBulkQueue();
+        });
+      });
+      host.querySelectorAll("select[data-bulk-chap]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const i = Number(sel.dataset.bulkChap);
+          bulkPdfQueue[i].chapter = sel.value;
+          if (sel.value) bulkPdfQueue[i].title = sel.value;
+          renderBulkQueue();
+        });
+      });
+      host.querySelectorAll("button[data-bulk-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          bulkPdfQueue.splice(Number(btn.dataset.bulkRemove), 1);
+          renderBulkQueue();
+        });
+      });
+    }
+
+    async function processBulkUpload() {
+      if (!session || profile?.role !== "admin") return msg("bulkNotice", "Admin access required.");
+      const pending = bulkPdfQueue.filter(x => x.status !== "done");
+      if (!pending.length) return msg("bulkNotice", "All queued PDFs are already uploaded.", true);
+
+      const btn = el("btnUploadAllBulk");
+      btn.disabled = true;
+      let successCount = 0;
+
+      for (let i = 0; i < bulkPdfQueue.length; i++) {
+        const item = bulkPdfQueue[i];
+        if (item.status === "done") continue;
+        item.status = "uploading";
+        renderBulkQueue();
+
+        try {
+          const safeName = item.file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const path = `${session.user.id}/${Date.now()}-${i}-${safeName}`;
+          const up = await db.storage.from(BUCKET).upload(path, item.file, { contentType: "application/pdf" });
+          if (up.error) throw up.error;
+
+          const chapterTag = item.chapter ? `[Chapter: ${item.chapter}] ` : "";
+          const ins = await db.from("content").insert({
+            title: item.title.trim() || safeName,
+            exam: item.exam,
+            type: item.type,
+            subject: item.subject,
+            body: `${chapterTag}${item.subject} — ${item.title.trim()} PDF Study Notes`,
+            file_path: path,
+            published: true,
+            created_by: session.user.id
+          });
+          if (ins.error) throw ins.error;
+
+          item.status = "done";
+          successCount++;
+        } catch (err) {
+          item.status = "error";
+        }
+        renderBulkQueue();
+      }
+
+      btn.disabled = false;
+      msg("bulkNotice", `Uploaded ${successCount} of ${pending.length} PDFs successfully!`, successCount > 0);
+      await loadAdminList();
+    }
+
+    function updateQuizBuilderVisibility() {
+      const isQuiz = ['mcq', 'mock_test'].includes(el('cType').value);
+      el('quizBuilder').classList.toggle('hidden', !isQuiz);
+      el('normalBodyField').classList.toggle('hidden', isQuiz);
+      const pdfBox = el('pdfUploadField');
+      if (pdfBox) pdfBox.classList.toggle('hidden', isQuiz);
+      if (!isQuiz) {
+        quizQuestions = [];
+        renderQuestionPreview();
+      }
+    }
+
+    function clearQuestionInputs() {
+      ['qbQuestion', 'qbOption0', 'qbOption1', 'qbOption2', 'qbOption3', 'qbExplanation'].forEach(id => el(id).value = '');
+      el('qbAnswer').value = '0';
+    }
+
+    function addQuizQuestion() {
+      const q = el('qbQuestion').value.trim();
+      const options = [0, 1, 2, 3].map(i => el('qbOption' + i).value.trim());
+      const answer = Number(el('qbAnswer').value);
+      const explanation = el('qbExplanation').value.trim();
+
+      if (!q) return msg('quizBuilderNotice', 'Please enter the question.');
+      if (options.some(x => !x)) return msg('quizBuilderNotice', 'Please fill all four options.');
+
+      quizQuestions.push({ q, options, answer, explanation });
+      clearQuestionInputs();
+      renderQuestionPreview();
+      msg('quizBuilderNotice', `Question ${quizQuestions.length} added.`, true);
+    }
+
+    function removeQuizQuestion(index) {
+      quizQuestions.splice(index, 1);
+      renderQuestionPreview();
+    }
+
+    function renderQuestionPreview() {
+      const host = el('questionPreview');
+      if (!quizQuestions.length) {
+        host.innerHTML = '<p class="small">No questions added yet.</p>';
+        return;
+      }
+      host.innerHTML = `<h4>Questions added: ${quizQuestions.length}</h4>` + quizQuestions.map((q, i) => `
+        <div class="quiz-question">
+          <div class="quiz-question-head">
+            <b>${i + 1}. ${escapeHtml(q.q)}</b>
+            <button type="button" class="danger" data-remove-idx="${i}">Remove</button>
+          </div>
+          <div class="small">A. ${escapeHtml(q.options[0])} · B. ${escapeHtml(q.options[1])} · C. ${escapeHtml(q.options[2])} · D. ${escapeHtml(q.options[3])}</div>
+          <div class="small">Correct: ${'ABCD'[q.answer]}${q.explanation ? ' · Explanation: ' + escapeHtml(q.explanation) : ''}</div>
+        </div>
+      `).join('');
+
+      host.querySelectorAll('button[data-remove-idx]').forEach(btn => {
+        btn.addEventListener('click', () => removeQuizQuestion(Number(btn.dataset.removeIdx)));
+      });
+    }
+
+    async function loadAdmin() {
+      el('adminPanel').classList.toggle('hidden', !session || profile?.role !== 'admin');
+      el('adminGate').classList.toggle('hidden', !!session && profile?.role === 'admin');
+      if (session && profile?.role === 'admin') await loadAdminList();
+    }
+
+    async function loadAdminList() {
+      const { data, error } = await db.from('content').select('*').order('created_at', { ascending: false });
+      const listEl = el('adminList');
+      if (error) {
+        listEl.textContent = error.message;
+        return;
+      }
+      allAdminItems = data || [];
+      items = allAdminItems.filter(x => x.published);
+      renderSyllabusCoverage();
+      renderAdminListFiltered();
+    }
+
+    function renderSyllabusCoverage() {
+      const covEl = el("syllabusCoverageGrid");
+      if (!covEl) return;
+
+      covEl.innerHTML = EXAM_SUBJECTS.filter(s => !s.action).map(sub => {
+        const totalChaps = (sub.sections || []).reduce((a, sec) => a + sec.chapters.length, 0);
+        const key = (sub.searchTerm || sub.title.split(' (')[0]).toLowerCase();
+        const uploadedCount = allAdminItems.filter(item =>
+          [item.subject, item.title, item.type].join(" ").toLowerCase().includes(key) ||
+          (sub.filterType && item.type === sub.filterType)
+        ).length;
+        const pct = totalChaps > 0 ? Math.min(100, Math.round((uploadedCount / totalChaps) * 100)) : 0;
+
+        return `
+          <div class="cov-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b style="font-size:13px;">${sub.icon} ${escapeHtml(sub.title.split(' (')[0])}</b>
+              <span class="small">${uploadedCount}/${totalChaps}</span>
+            </div>
+            <div class="cov-bar"><div class="cov-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminListFiltered() {
+      const listEl = el("adminList");
+      if (!listEl) return;
+      const q = (el("adminSearchInput")?.value || "").toLowerCase();
+      const filtered = allAdminItems.filter(x =>
+        [x.title, x.subject, x.exam, x.type].join(" ").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty">No matching content found.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(x => `
+        <div class="contentitem">
+          <div>
+            <b>${escapeHtml(x.title)}</b>
+            <div class="small">${escapeHtml(x.subject || 'General')} • ${escapeHtml(x.exam)} • ${escapeHtml(x.type.toUpperCase())} • ${x.published ? '✅ Published' : '📝 Draft'}</div>
+          </div>
+          <button class="danger" data-delete-id="${x.id}">Delete</button>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('button[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', () => deleteContent(btn.dataset.deleteId));
+      });
+    }
+
+    async function deleteContent(id) {
+      if (!confirm('Delete this content?')) return;
+      const r = await db.from('content').delete().eq('id', id);
+      if (r.error) openReaderModal("Error", "Notice", r.error.message);
+      else loadAdminList();
+    }
+
+    async function loadStudents() {
+      if (profile?.role !== 'admin') return;
+      const { data, error } = await db.from('profiles').select('id,full_name,role,created_at').order('created_at', { ascending: false });
+      const listEl = el('studentList');
+      if (error) {
+        listEl.textContent = error.message;
+        return;
+      }
+      listEl.innerHTML = (data || []).map(p => `
+        <div class="contentitem">
+          <div>
+            <b>${escapeHtml(p.full_name || 'Student')}</b>
+            <div class="small">${escapeHtml(p.role)} • ${escapeHtml(p.id)}</div>
+          </div>
+        </div>
+      `).join('') || 'No student profiles found.';
+    }
+
+    /* Bootstrap */
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      mountApp();
+      updateThemeIcon();
+      if (db) {
+        db.auth.onAuthStateChange(() => { refreshUser(); });
+        refreshUser();
+      } else {
+        el('authNotice').innerHTML = '<div class="notice">Website preview is ready. Authentication and uploads activate when Supabase is configured.</div>';
+      }
+      initAdminSelectors();
+      updateQuizBuilderVisibility();
+    });
+  </script>
+</body>
+</html>
