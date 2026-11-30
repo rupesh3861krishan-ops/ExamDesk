@@ -2017,6 +2017,10 @@
                   <button class="secondary" id="signupTab">Create account</button>
                 </div>
                 <form id="authForm">
+                  <div class="field hidden" id="fullNameField">
+                    <label for="fullName">Full name</label>
+                    <input id="fullName" type="text" placeholder="Enter your full name" autocomplete="name">
+                  </div>
                   <div class="field">
                     <label for="email">Email address</label>
                     <input id="email" type="email" autocomplete="email" required>
@@ -2874,13 +2878,21 @@
       el('authForm').addEventListener('submit', async e => {
         e.preventDefault();
         if (!db) return msg('authNotice', 'Connect Supabase first.');
+        const fullName = (el('fullName')?.value || '').trim();
         const email = el('email').value.trim();
         const password = el('password').value;
         try {
           const r = authMode === 'login'
             ? await db.auth.signInWithPassword({ email, password })
-            : await db.auth.signUp({ email, password });
+            : await db.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: fullName } }
+              });
           if (r.error) throw r.error;
+          if (authMode === 'signup' && r.data?.user && fullName) {
+            await db.from('profiles').update({ full_name: fullName, email }).eq('id', r.data.user.id);
+          }
           msg('authNotice', authMode === 'login' ? 'Signed in successfully.' : 'Account created. Check your email if confirmation is enabled.', true);
           if (r.data.session) {
             session = r.data.session;
@@ -2959,6 +2971,9 @@
 
     function setAuthMode(mode) {
       authMode = mode;
+      const isSignup = mode === 'signup';
+      el('fullNameField').classList.toggle('hidden', !isSignup);
+      el('fullName').required = isSignup;
       el('authTitle').textContent = mode === 'login' ? 'Welcome back' : 'Create your ExamDesk account';
       el('authSubmit').textContent = mode === 'login' ? 'Sign in' : 'Create account';
       el('loginTab').className = mode === 'login' ? '' : 'secondary';
@@ -2971,8 +2986,16 @@
       const { data } = await db.auth.getSession();
       session = data.session;
       if (session) {
-        const { data: p } = await db.from('profiles').select('role,full_name').eq('id', session.user.id).maybeSingle();
+        const { data: p } = await db.from('profiles').select('role,full_name,email').eq('id', session.user.id).maybeSingle();
         profile = p || { role: 'student' };
+        const metaName = (session.user.user_metadata?.full_name || '').trim();
+        const userEmail = session.user.email || '';
+        if (p && ((!p.email && userEmail) || (!p.full_name && metaName))) {
+          const patch = {};
+          if (!p.email && userEmail) patch.email = userEmail;
+          if (!p.full_name && metaName) patch.full_name = metaName;
+          await db.from('profiles').update(patch).eq('id', session.user.id);
+        }
         el('accountNav').textContent = 'Dashboard';
         el('userEmail').textContent = session.user.email || '';
         el('adminCard').classList.toggle('hidden', profile.role !== 'admin');
@@ -3670,20 +3693,25 @@
 
     async function loadStudents() {
       if (profile?.role !== 'admin') return;
-      const { data, error } = await db.from('profiles').select('id,full_name,role,created_at').order('created_at', { ascending: false });
+      const { data, error } = await db.from('profiles').select('full_name,email,created_at').order('created_at', { ascending: false });
       const listEl = el('studentList');
       if (error) {
         listEl.textContent = error.message;
         return;
       }
-      listEl.innerHTML = (data || []).map(p => `
-        <div class="contentitem">
-          <div>
-            <b>${escapeHtml(p.full_name || 'Student')}</b>
-            <div class="small">${escapeHtml(p.role)} • ${escapeHtml(p.id)}</div>
+      listEl.innerHTML = (data || []).map(p => {
+        const joined = p.created_at
+          ? new Date(p.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+          : '—';
+        return `
+          <div class="contentitem">
+            <div>
+              <b>${escapeHtml(p.full_name || 'Student')}</b>
+              <div class="small">${escapeHtml(p.email || 'No email')} • Joined ${escapeHtml(joined)}</div>
+            </div>
           </div>
-        </div>
-      `).join('') || 'No student profiles found.';
+        `;
+      }).join('') || 'No student profiles found.';
     }
 
     /* Bootstrap */
