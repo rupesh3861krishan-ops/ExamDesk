@@ -3193,7 +3193,67 @@
     }
 
 
-    let driveSyncedItems = [];
+    const STATIC_DRIVE_CATALOG = [
+      // Section B: Indian Polity & Constitution (16 Chapters)
+      { id: "gd_pol_01", title: "01_Making_of_the_Constitution_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Making of the Constitution", url: "https://drive.google.com/file/d/1IrPXFseKT7dNcmTZVJRYlypRf-Mu2yfP/view?usp=drivesdk" },
+      { id: "gd_pol_02", title: "02_Preamble_and_Sources_of_Constitution_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Preamble & Sources of Constitution", url: "https://drive.google.com/file/d/16dvY5-Rpa6-rcPkRKYr29djjNsFlJI07/view?usp=drivesdk" },
+      { id: "gd_pol_03", title: "03_Union_Territory_and_Citizenship_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Union, Territory & Citizenship", url: "https://drive.google.com/file/d/1ZnWogcClljWxtlCnQlNj6FolbGMe83G8/view?usp=drivesdk" },
+      { id: "gd_pol_04", title: "04_Fundamental_Rights_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Fundamental Rights (Art. 12–35)", url: "https://drive.google.com/file/d/1ZOi3QeMF3TlYs0XC7fGyx_u_UJn_rikW/view?usp=drivesdk" },
+      { id: "gd_pol_05", title: "05_Directive_Principles_DPSP_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Directive Principles (DPSP)", url: "https://drive.google.com/file/d/1E2tNhZEuq0ZA012pXTha0fjflK05MNof/view?usp=drivesdk" },
+      { id: "gd_pol_06", title: "06_Fundamental_Duties_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Fundamental Duties", url: "https://drive.google.com/file/d/1BKLWJoDJj_Tmmm2i8ndE0l9QhSK-_jzn/view?usp=drivesdk" },
+      { id: "gd_pol_07", title: "07_President_and_Vice_President_Notes_PYQs.pdf", subject: "General Awareness", chapter: "President & Vice-President", url: "https://drive.google.com/file/d/1v9FADCTd2tLBgyPrvn8c0sbAT4n-jfv4/view?usp=drivesdk" },
+      { id: "gd_pol_08", title: "08_Prime_Minister_and_Council_of_Ministers_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Prime Minister & Council of Ministers", url: "https://drive.google.com/file/d/1tShsSp3Xg-3YIHZIQt4wtOGajqnyCpUT/view?usp=drivesdk" },
+      { id: "gd_pol_09", title: "09_Parliament_Lok_Sabha_and_Rajya_Sabha_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Parliament (Lok Sabha & Rajya Sabha)", url: "https://drive.google.com/file/d/14cxg_voLKPLhoVbrXbo9LdW3uLi9GPsi/view?usp=drivesdk" },
+      { id: "gd_pol_10", title: "10_Governor_CM_and_State_Legislature_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Governor, CM & State Legislature", url: "https://drive.google.com/file/d/1j_Ybl9NxTmN7dcfAAuSUgT4NwsQ3xmy2/view?usp=drivesdk" },
+      { id: "gd_pol_11", title: "11_Supreme_Court_and_High_Courts_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Supreme Court & High Courts", url: "https://drive.google.com/file/d/1aCprM3gURdlBNDRGCkXaHM2NWXGOmpSt/view?usp=drivesdk" },
+      { id: "gd_pol_12", title: "12_Constitutional_and_Non_Constitutional_Bodies_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Constitutional & Non-Constitutional Bodies", url: "https://drive.google.com/file/d/1nHV5L4IBcBq49cEznFw0wVKFVSvAH-sL/view?usp=drivesdk" },
+      { id: "gd_pol_13", title: "13_Panchayati_Raj_and_Municipalities_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Panchayati Raj & Municipalities", url: "https://drive.google.com/file/d/1wCORPE28dcU5uEEiF7aCXOq_BffL6IzC/view?usp=drivesdk" },
+      { id: "gd_pol_14", title: "14_Emergency_Provisions_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Emergency Provisions", url: "https://drive.google.com/file/d/1iIAAxJmhrRJapmJkfSd20pRSkjXFk0FS/view?usp=drivesdk" },
+      { id: "gd_pol_15", title: "15_Constitutional_Amendments_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Constitutional Amendments", url: "https://drive.google.com/file/d/131usHoxJ5nPufoF79zoVclx9VyB0ec_6/view?usp=drivesdk" },
+      { id: "gd_pol_16", title: "16_Schedules_and_Important_Articles_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Schedules & Important Articles", url: "https://drive.google.com/file/d/1KIdIUZ19XFyYlmNq2p427E7uvIgx1w2z/view?usp=drivesdk" },
+      // Section C: Geography (India & World) (15 Chapters)
+      { id: "gd_geo_01", title: "01_Solar_System_and_Universe_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Solar System & Universe", url: "https://drive.google.com/file/d/1WHpyXkOzDgd56LSFr_55JdhoOFOkrQQa/view?usp=drivesdk" },
+      { id: "gd_geo_02", title: "02_Earth_Interior_Rocks_and_Volcanoes_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Earth Interior, Rocks & Volcanoes", url: "https://drive.google.com/file/d/1yunuHOumeZbmJfUesljDjTJnVtCxhDaZ/view?usp=drivesdk" },
+      { id: "gd_geo_03", title: "03_Earthquakes_and_Landforms_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Earthquakes & Landforms", url: "https://drive.google.com/file/d/1Ggvby97QbJk9PxmiuNuzM756uiAleDI1/view?usp=drivesdk" },
+      { id: "gd_geo_04", title: "04_Atmosphere_and_Winds_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Atmosphere & Winds", url: "https://drive.google.com/file/d/1cJhyktkWR898tIo4z4MH_x2YIE4f-phh/view?usp=drivesdk" },
+      { id: "gd_geo_05", title: "05_Cyclones_and_Ocean_Currents_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Cyclones & Ocean Currents", url: "https://drive.google.com/file/d/1_H8QagTcxb8K-7PSux_B-FuPe-p3dYQ_/view?usp=drivesdk" },
+      { id: "gd_geo_06", title: "06_Physiography_of_India_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Physiography of India", url: "https://drive.google.com/file/d/187C8JAnhJXbJk7PUGplsMq-I-IsbH1mN/view?usp=drivesdk" },
+      { id: "gd_geo_07", title: "07_Himalayas_and_Mountain_Ranges_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Himalayas & Mountain Ranges", url: "https://drive.google.com/file/d/1N2Y3MZ1DjcMUi0RTsDyNtd1XKrT8ouDZ/view?usp=drivesdk" },
+      { id: "gd_geo_08", title: "08_Indian_River_Systems_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Indian River Systems (Drainage)", url: "https://drive.google.com/file/d/1znXk1GTVc-3lVqhDqXFMgewNxGJARH2b/view?usp=drivesdk" },
+      { id: "gd_geo_09", title: "09_Lakes_and_Waterfalls_of_India_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Lakes & Waterfalls of India", url: "https://drive.google.com/file/d/1g6phMGti0KI3mInH72EPoUW-JHMfiY1S/view?usp=drivesdk" },
+      { id: "gd_geo_10", title: "10_Indian_Climate_and_Monsoon_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Indian Climate & Monsoon", url: "https://drive.google.com/file/d/1kkO71-kLEP-mXGHVXJ8wlIAjIPRW0iuJ/view?usp=drivesdk" },
+      { id: "gd_geo_11", title: "11_Soils_of_India_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Soils of India", url: "https://drive.google.com/file/d/1Abzq-pCj6HLiqmGjy6y8vpD2_HSBgskc/view?usp=drivesdk" },
+      { id: "gd_geo_12", title: "12_Natural_Vegetation_and_Forests_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Natural Vegetation & Forests", url: "https://drive.google.com/file/d/1vtgfFNpy4KUgxHJkYG2n5mZbsfzxRTH0/view?usp=drivesdk" },
+      { id: "gd_geo_13", title: "13_Indian_Agriculture_and_Crops_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Indian Agriculture & Crops", url: "https://drive.google.com/file/d/1SmCTIQRSnjzNAR8uaTss2ioXtNpb5ghd/view?usp=drivesdk" },
+      { id: "gd_geo_14", title: "14_Minerals_and_Energy_Resources_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Minerals & Energy Resources", url: "https://drive.google.com/file/d/1pcbR3jbnXa0NbSX-IPeTFDs8H6hF8J2u/view?usp=drivesdk" },
+      { id: "gd_geo_15", title: "15_Industries_and_Transport_in_India_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Industries & Transport in India", url: "https://drive.google.com/file/d/1f3b_gDKdzePkvKCpXyEn7WcnivccPFGd/view?usp=drivesdk" },
+      // Section D: Indian Economy (10 Chapters)
+      { id: "gd_eco_01", title: "01_National_Income_Notes_PYQs.pdf", subject: "General Awareness", chapter: "National Income (GDP, GNP, NNP)", url: "https://drive.google.com/file/d/1hAkDImR-WeoQJAXWqKNhgsgYJcz7sXlO/view?usp=drivesdk" },
+      { id: "gd_eco_02", title: "02_Five_Year_Plans_NITI_Aayog_1991_Reforms_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Five-Year Plans & NITI Aayog", url: "https://drive.google.com/file/d/1rcGdIFMZu6S_LfoCA2m5ylW_1SBqr7HI/view?usp=drivesdk" },
+      { id: "gd_eco_03", title: "03_RBI_Monetary_Policy_Notes_PYQs.pdf", subject: "General Awareness", chapter: "RBI & Monetary Policy", url: "https://drive.google.com/file/d/1PR-sPR3FXlrC_hrFMBfW1C4zbJOHgnoj/view?usp=drivesdk" },
+      { id: "gd_eco_04", title: "04_Banking_System_in_India_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Banking System in India", url: "https://drive.google.com/file/d/1wg4BXVf-eSdGs-pDCCzp3TWfkhoQ_22W/view?usp=drivesdk" },
+      { id: "gd_eco_05", title: "05_Inflation_and_Money_Market_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Inflation & Money Market", url: "https://drive.google.com/file/d/1loq5VRzT5bM_-2eAGtUXy6YiLRSSLKeD/view?usp=drivesdk" },
+      { id: "gd_eco_06", title: "06_Union_Budget_and_Fiscal_Policy_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Union Budget & Fiscal Policy", url: "https://drive.google.com/file/d/1Vr4xUwNMAaUqcvkLOZZeAOndjuZJteSm/view?usp=drivesdk" },
+      { id: "gd_eco_07", title: "07_Taxation_System_and_GST_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Taxation System & GST", url: "https://drive.google.com/file/d/1KoKJH8FKMOEwzjKgAMSyCVTq73wB3gcS/view?usp=drivesdk" },
+      { id: "gd_eco_08", title: "08_Poverty_and_Unemployment_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Poverty & Unemployment", url: "https://drive.google.com/file/d/12_CU3PmFt6hsvcgPSR__8GEQp74Lh66u/view?usp=drivesdk" },
+      { id: "gd_eco_09", title: "09_Government_Welfare_Schemes_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Government Welfare Schemes", url: "https://drive.google.com/file/d/1shPmD1eikNl9faGoVQgzDMLU3s_TZo6u/view?usp=drivesdk" },
+      { id: "gd_eco_10", title: "10_International_Economic_Organizations_Notes_PYQs.pdf", subject: "General Awareness", chapter: "International Economic Organizations (IMF, World Bank, WTO)", url: "https://drive.google.com/file/d/16lNBxT0zOZc_TLtHIdPTrB_St3wMav3e/view?usp=drivesdk" }
+    ];
+
+    function mapDriveRecord(d, idx) {
+      return {
+        id: d.id || `gdrive_${idx}_${(d.chapter || '').replace(/[^a-z0-9]/gi, '')}`,
+        title: d.title || d.chapter || "Chapter PDF",
+        exam: d.exam || "Both",
+        type: "pdf",
+        subject: d.subject || "General Awareness",
+        body: `[Chapter: ${d.chapter || ""}] Google Drive PDF`,
+        file_path: d.url || d.file_path || "",
+        published: true
+      };
+    }
+
+    let driveSyncedItems = STATIC_DRIVE_CATALOG.map(mapDriveRecord);
     let driveSyncFetched = false;
 
     const DRIVE_CACHE_KEY = "examdesk_drive_cache_v1";
@@ -3204,7 +3264,14 @@
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length) {
-          driveSyncedItems = parsed;
+          const seen = new Set();
+          const combined = [];
+          for (const it of [...parsed, ...STATIC_DRIVE_CATALOG.map(mapDriveRecord)]) {
+            const m = String(it.file_path || "").match(/\/d\/([^/?#]+)/);
+            const k = m ? m[1] : String(it.file_path || "").trim();
+            if (k && !seen.has(k)) { seen.add(k); combined.push(it); }
+          }
+          driveSyncedItems = combined;
           return true;
         }
       } catch {}
@@ -3213,27 +3280,30 @@
 
     async function loadDriveSyncedItems(force = false) {
       if (!DRIVE_SYNC_URL) return driveSyncedItems;
-      if (!force && driveSyncedItems.length === 0) hydrateDriveCache();
+      if (!force) hydrateDriveCache();
       if (driveSyncFetched && !force) return driveSyncedItems;
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 12000);
+        const timer = setTimeout(() => ctrl.abort(), 25000);
         const url = force ? `${DRIVE_SYNC_URL}${DRIVE_SYNC_URL.includes('?') ? '&' : '?'}t=${Date.now()}` : DRIVE_SYNC_URL;
         const res = await fetch(url, { signal: ctrl.signal, cache: force ? 'no-store' : 'default' });
         clearTimeout(timer);
         if (!res.ok) return driveSyncedItems;
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          driveSyncedItems = data.map((d, idx) => ({
-            id: d.id || `gdrive_${idx}_${(d.chapter || '').replace(/[^a-z0-9]/gi, '')}`,
-            title: d.title || d.chapter || "Chapter PDF",
-            exam: d.exam || "Both",
-            type: "pdf",
-            subject: d.subject || "",
-            body: `[Chapter: ${d.chapter || ""}] Google Drive PDF`,
-            file_path: d.url || "",
-            published: true
-          })).filter(x => x.file_path);
+        const raw = await res.json();
+        const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.files) ? raw.files : (Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw?.items) ? raw.items : null)));
+        if (Array.isArray(list) && list.length > 0) {
+          const liveItems = list.map(mapDriveRecord).filter(x => x.file_path);
+          const mergedDrive = [];
+          const seenKeys = new Set();
+          for (const it of [...liveItems, ...STATIC_DRIVE_CATALOG.map(mapDriveRecord)]) {
+            const idMatch = String(it.file_path || "").match(/\/d\/([^/?#]+)/);
+            const key = idMatch ? idMatch[1] : String(it.file_path || "").trim();
+            if (key && !seenKeys.has(key)) {
+              seenKeys.add(key);
+              mergedDrive.push(it);
+            }
+          }
+          driveSyncedItems = mergedDrive;
           driveSyncFetched = true;
           try { localStorage.setItem(DRIVE_CACHE_KEY, JSON.stringify(driveSyncedItems)); } catch {}
         }
@@ -3241,13 +3311,32 @@
       return driveSyncedItems;
     }
 
+    function isSupabaseHostedPdf(x) {
+      const fp = String(x?.file_path || "").trim();
+      const body = String(x?.body || "");
+      if (/supabase\.co\/storage/i.test(fp)) return true;
+      if (x?.type === "pdf") {
+        const hasExternalDriveOrHttp = /^https?:\/\//i.test(fp) || /\[PDF_URL:\s*https?:\/\//i.test(body);
+        if (!hasExternalDriveOrHttp) return true;
+      }
+      return false;
+    }
+
     function mergeAllStudyItems(supabaseItems = []) {
-      const merged = [...(supabaseItems || [])];
-      const existingUrls = new Set(merged.map(x => String(x.file_path || "").trim()).filter(Boolean));
-      for (const d of (driveSyncedItems || [])) {
-        if (!existingUrls.has(d.file_path)) {
+      const merged = [...(supabaseItems || [])].filter(x => !isSupabaseHostedPdf(x));
+      const existingKeys = new Set(merged.map(x => {
+        const u = String(x.file_path || "").trim();
+        const m = u.match(/\/d\/([^/?#]+)/);
+        return m ? m[1] : u;
+      }).filter(Boolean));
+      const allDrive = [...(driveSyncedItems || []), ...STATIC_DRIVE_CATALOG.map(mapDriveRecord)];
+      for (const d of allDrive) {
+        const u = String(d.file_path || "").trim();
+        const m = u.match(/\/d\/([^/?#]+)/);
+        const key = m ? m[1] : u;
+        if (key && !existingKeys.has(key)) {
           merged.push(d);
-          existingUrls.add(d.file_path);
+          existingKeys.add(key);
         }
       }
       return merged;
@@ -3257,7 +3346,7 @@
       return String(txt || "")
         .toLowerCase()
         .replace(/^\s*\d+[._\-\s]+/, "")
-        .replace(/_?(notes|pyqs?|pdf|complete|guide)/g, " ")
+        .replace(/_?(notes|pyqs?|pdf|complete|guide)\b/g, " ")
         .replace(/\.pdf$/i, "")
         .replace(/[_&/–—-]+/g, " ")
         .replace(/[^a-z0-9\s]/g, " ")
@@ -4645,12 +4734,10 @@
         ? String(x.file_path).trim()
         : (bodyUrlMatch ? bodyUrlMatch[1].trim() : "");
 
-      if (externalUrl) {
+      if (externalUrl && !/supabase\.co\/storage/i.test(externalUrl)) {
         openPdfViewerModal(x.title, `${x.exam} • ${x.subject || 'PDF Notes'}`, externalUrl);
       } else if (x.file_path) {
-        const { data, error } = await db.storage.from(BUCKET).createSignedUrl(x.file_path, 300);
-        if (error) return openReaderModal("Error", "Notice", error.message);
-        openPdfViewerModal(x.title, `${x.exam} • ${x.subject || 'PDF Notes'}`, data.signedUrl);
+        return openReaderModal("Google Drive Only", "Notice", "Supabase PDF storage is disabled to prevent egress. Please open the Google Drive version of this chapter.");
       } else if (['mcq', 'mock_test'].includes(x.type)) {
         const subObj = EXAM_SUBJECTS.find(s => (s.searchTerm || s.title.split(' (')[0]).toLowerCase() === (x.subject || '').toLowerCase()) || EXAM_SUBJECTS[0];
         openChapterMCQQuiz(subObj, x.title);
@@ -5129,10 +5216,11 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_blocked boolean DEFAULT false;`
       initTheme();
       mountApp();
       updateThemeIcon();
+      hydrateDriveCache();
+      items = mergeAllStudyItems([]);
       if (db) {
         db.auth.onAuthStateChange(() => { refreshUser(); });
         refreshUser();
-        hydrateDriveCache();
         db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
           items = mergeAllStudyItems(data || []);
         });
