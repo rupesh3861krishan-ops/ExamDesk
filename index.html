@@ -67,6 +67,213 @@
 
     .wrap { max-width: 1140px; margin: auto; padding: 0 20px; }
 
+
+    /* Homepage Advanced Search Bar */
+    .home-search-wrap {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .home-search-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .home-search-input-box {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .home-search-input-box input {
+      width: 100%;
+      padding: 12px 38px 12px 38px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14.5px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .home-search-input-box input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .home-search-icon {
+      position: absolute;
+      left: 12px;
+      font-size: 16px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .home-search-clear {
+      position: absolute;
+      right: 8px;
+      background: transparent !important;
+      color: var(--muted) !important;
+      padding: 4px 8px !important;
+      font-size: 13px !important;
+    }
+    .home-search-select {
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
+      min-width: 145px;
+    }
+    .home-search-results {
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: grid;
+      gap: 8px;
+    }
+    .hs-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .hs-item:hover { border-color: var(--blue); }
+
+    /* Chapter Completion Checkbox & Revised State */
+    .chap-check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--line);
+      background: var(--card);
+      color: transparent;
+      display: grid;
+      place-items: center;
+      padding: 0 !important;
+      font-size: 13px;
+      font-weight: 900;
+      flex: none;
+      transition: all 0.15s ease;
+    }
+    .chap-check-btn:hover {
+      border-color: var(--green);
+      background: rgba(5, 150, 105, 0.08);
+      transform: none;
+    }
+    .chap-check-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .chapter-item.completed {
+      border-color: rgba(5, 150, 105, 0.4);
+      background: rgba(5, 150, 105, 0.05);
+    }
+    .chapter-item.completed .chapter-name {
+      color: var(--green);
+    }
+    .chap-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--green);
+      background: rgba(5, 150, 105, 0.14);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .quiz-modal-box {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45);
+    }
+
+
+
+    .q-level-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-right: 6px;
+      vertical-align: middle;
+      text-transform: uppercase;
+    }
+    .q-level-basic { background: rgba(5, 150, 105, 0.14); color: var(--green); }
+    .q-level-intermediate { background: rgba(37, 99, 235, 0.14); color: var(--blue); }
+    .q-level-advance { background: rgba(124, 58, 237, 0.16); color: var(--purple); }
+    body.dark .q-level-advance { color: #c4b5fd; }
+
+    /* Quiz Generation Loading Screen */
+    .quiz-loader-wrap {
+      padding: 24px 12px 14px;
+      text-align: center;
+    }
+    .quiz-spinner {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 4px solid rgba(37, 99, 235, 0.16);
+      border-top-color: var(--blue);
+      border-right-color: var(--purple);
+      animation: examSpin 0.85s linear infinite;
+    }
+    @keyframes examSpin {
+      to { transform: rotate(360deg); }
+    }
+    .quiz-load-bar-bg {
+      width: 100%;
+      max-width: 420px;
+      height: 10px;
+      margin: 14px auto 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .quiz-load-bar-fill {
+      height: 100%;
+      width: 12%;
+      background: linear-gradient(90deg, #2563eb, #7c3aed, #10b981);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .quiz-load-status {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-top: 6px;
+    }
+    body.dark .quiz-load-status { color: #93c5fd; }
+    .quiz-load-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     /* Header & Nav */
     .top {
       background: rgba(15, 23, 42, 0.96);
@@ -1174,42 +1381,63 @@
           {
             name: "Section A: Number System & Simplification",
             chapters: [
-              "Number System, Divisibility & Remainder Theorem",
+              "Number System",
+              "Divisibility Rules",
+              "Remainder Theorem",
+              "Unit Digit & Factors",
               "HCF & LCM",
-              "Simplification, Surds & Indices",
-              "Decimal Fractions & Recurring Decimals"
+              "Simplification & BODMAS",
+              "Surds & Indices",
+              "Decimal Fractions",
+              "Recurring Decimals"
             ]
           },
           {
             name: "Section B: Commercial Arithmetic",
             chapters: [
               "Percentage",
-              "Profit, Loss & Discount",
-              "Simple Interest (SI) & Compound Interest (CI)",
-              "Ratio & Proportion, Partnership & Ages",
+              "Profit & Loss",
+              "Discount",
+              "Simple Interest (SI)",
+              "Compound Interest (CI)",
+              "Ratio & Proportion",
+              "Partnership",
+              "Problems on Ages",
               "Mixture & Alligation",
               "Average",
-              "Time & Work, Pipes & Cisterns",
-              "Time, Speed & Distance (Trains, Boats & Streams)"
+              "Time & Work",
+              "Pipes & Cisterns",
+              "Time, Speed & Distance",
+              "Problems on Trains",
+              "Boats & Streams"
             ]
           },
           {
             name: "Section C: Advance Maths (SSC Tier-1 & Tier-2)",
             chapters: [
-              "Algebra & Linear/Quadratic Equations",
-              "Trigonometry, Heights & Distances",
-              "Geometry (Lines, Triangles, Circles & Polygons)",
-              "Mensuration 2D (Area & Perimeter)",
-              "Mensuration 3D (Prism, Pyramid, Cylinder, Cone, Sphere)",
+              "Algebra",
+              "Linear Equations",
+              "Quadratic Equations",
+              "Trigonometry",
+              "Heights & Distances",
+              "Lines & Angles",
+              "Triangles",
+              "Circles",
+              "Polygons & Quadrilaterals",
+              "Mensuration 2D",
+              "Mensuration 3D",
               "Coordinate Geometry"
             ]
           },
           {
-            name: "Section D: Statistics, Probability & DI (Latest Pattern)",
+            name: "Section D: Statistics, Probability & DI",
             chapters: [
-              "Data Interpretation (Bar, Pie, Line & Table Graphs)",
-              "Statistics (Mean, Median, Mode, Variance & SD)",
-              "Elementary Probability & Permutation-Combination"
+              "Bar Graph & Line Graph DI",
+              "Pie Chart & Table DI",
+              "Mean, Median & Mode",
+              "Variance & Standard Deviation",
+              "Elementary Probability",
+              "Permutation & Combination"
             ]
           }
         ]
@@ -1228,36 +1456,47 @@
           {
             name: "Section A: Verbal & Number Reasoning",
             chapters: [
-              "Analogy & Classification (Odd One Out)",
-              "Number Series, Letter Series & Missing Number",
-              "Coding-Decoding (Latest Pattern)",
+              "Analogy",
+              "Classification (Odd One Out)",
+              "Number Series",
+              "Letter Series",
+              "Missing Number",
+              "Coding-Decoding",
               "Blood Relations",
               "Direction & Distance Sense",
-              "Order, Ranking & Sitting Arrangement",
-              "Mathematical Operations & BODMAS",
+              "Order & Ranking",
+              "Sitting Arrangement",
+              "Mathematical Operations",
               "Dictionary Order & Word Formation"
             ]
           },
           {
-            name: "Section B: Logical & Analytical Reasoning (RRB & Tier-2)",
+            name: "Section B: Logical & Analytical Reasoning",
             chapters: [
-              "Syllogism (Either-Or & Possibility)",
+              "Syllogism",
               "Venn Diagrams",
-              "Statement & Assumptions / Conclusions",
-              "Statement & Arguments / Course of Action",
-              "Cause & Effect, Assertion & Reason",
-              "Data Sufficiency & Inequalities",
-              "Calendar & Clock"
+              "Statement & Assumptions",
+              "Statement & Conclusions",
+              "Statement & Arguments",
+              "Cause & Effect",
+              "Assertion & Reason",
+              "Data Sufficiency",
+              "Inequalities",
+              "Calendar",
+              "Clock"
             ]
           },
           {
             name: "Section C: Non-Verbal & Spatial Reasoning",
             chapters: [
-              "Dice & Cube Cutting",
+              "Dice",
+              "Cube Cutting",
               "Counting of Figures",
-              "Mirror Image & Water Image",
+              "Mirror Image",
+              "Water Image",
               "Paper Folding & Cutting",
-              "Embedded Figures & Figure Completion"
+              "Embedded Figures",
+              "Figure Completion & Series"
             ]
           }
         ]
@@ -1276,34 +1515,44 @@
           {
             name: "Section A: Core Grammar & Usage",
             chapters: [
-              "Noun, Pronoun & Subject-Verb Agreement (Syntax)",
-              "Tenses & Conditional Sentences",
-              "Verb (Finite, Non-Finite, Gerund, Participle)",
-              "Adjective, Adverb & Degree of Comparison",
-              "Prepositions & Fixed Prepositions",
-              "Conjunctions & Articles",
+              "Noun",
+              "Pronoun",
+              "Subject-Verb Agreement (Syntax)",
+              "Tenses",
+              "Conditional Sentences",
+              "Verb (Finite & Non-Finite)",
+              "Adjective",
+              "Adverb",
+              "Degree of Comparison",
+              "Prepositions",
+              "Fixed Prepositions",
+              "Conjunctions",
+              "Articles",
               "Active & Passive Voice",
               "Direct & Indirect Speech (Narration)",
-              "Spot the Error & Sentence Improvement"
+              "Spot the Error",
+              "Sentence Improvement"
             ]
           },
           {
             name: "Section B: Vocabulary Power",
             chapters: [
-              "Synonyms & Antonyms (PYQ Repeated)",
+              "Synonyms",
+              "Antonyms",
               "One-Word Substitution (OWS)",
               "Idioms & Phrases",
-              "Spelling Correction (Misspelt Words)",
-              "Phrasal Verbs & Homonyms"
+              "Spelling Correction",
+              "Phrasal Verbs",
+              "Homonyms & Confusing Words"
             ]
           },
           {
             name: "Section C: Comprehension & Ordering",
             chapters: [
-              "Cloze Test (Grammar + Context Based)",
-              "Reading Comprehension (Editorial & Story Passages)",
-              "Para Jumbles (PQRS Sentence Rearrangement)",
-              "Fill in the Blanks (Single & Double Fillers)"
+              "Cloze Test",
+              "Reading Comprehension",
+              "Para Jumbles (PQRS)",
+              "Fill in the Blanks"
             ]
           }
         ]
@@ -1322,46 +1571,80 @@
           {
             name: "Section A: Indian History",
             chapters: [
-              "Indus Valley Civilization & Vedic Age",
-              "Buddhism, Jainism & Mahajanapadas",
-              "Mauryan & Gupta Empires",
-              "Delhi Sultanate & Mughal Empire",
-              "Bhakti & Sufi Movements, Vijayanagara Empire",
-              "Advent of Europeans & 1857 Revolt",
-              "Indian National Movement (1885–1947) & Gandhian Era",
-              "Governor-Generals, Viceroys & Social Reforms"
+              "Indus Valley Civilization",
+              "Vedic Age",
+              "Buddhism",
+              "Jainism",
+              "Mahajanapadas & Magadha",
+              "Mauryan Empire",
+              "Post-Mauryan & Sangam Age",
+              "Gupta Empire",
+              "Post-Gupta & South Indian Dynasties",
+              "Delhi Sultanate",
+              "Mughal Empire",
+              "Bhakti & Sufi Movements",
+              "Vijayanagara & Maratha Empire",
+              "Advent of Europeans",
+              "Revolt of 1857",
+              "Socio-Religious Reform Movements",
+              "Indian National Movement (1885–1919)",
+              "Gandhian Era (1919–1947)",
+              "Governor-Generals & Viceroys"
             ]
           },
           {
             name: "Section B: Indian Polity & Constitution",
             chapters: [
-              "Making of Constitution, Preamble & Sources",
-              "Fundamental Rights (Art. 12–35), DPSP & Duties",
-              "President, Vice-President, PM & Council of Ministers",
-              "Parliament (Lok Sabha & Rajya Sabha) & State Legislature",
-              "Supreme Court, High Courts & Constitutional Bodies",
-              "Panchayati Raj, Municipalities & Emergency Provisions",
-              "Important Constitutional Amendments & Schedules"
+              "Making of the Constitution",
+              "Preamble & Sources of Constitution",
+              "Union, Territory & Citizenship",
+              "Fundamental Rights (Art. 12–35)",
+              "Directive Principles (DPSP)",
+              "Fundamental Duties",
+              "President & Vice-President",
+              "Prime Minister & Council of Ministers",
+              "Parliament (Lok Sabha & Rajya Sabha)",
+              "Governor, CM & State Legislature",
+              "Supreme Court & High Courts",
+              "Constitutional & Non-Constitutional Bodies",
+              "Panchayati Raj & Municipalities",
+              "Emergency Provisions",
+              "Constitutional Amendments",
+              "Schedules & Important Articles"
             ]
           },
           {
             name: "Section C: Geography (India & World)",
             chapters: [
-              "Solar System, Earth Interior, Rocks & Earthquakes",
-              "Atmosphere, Winds, Cyclones & Ocean Currents",
-              "Physiography of India (Himalayas, Plains, Plateaus, Islands)",
-              "Indian River Systems (Drainage), Lakes & Waterfalls",
-              "Indian Climate, Monsoon, Soils & Natural Vegetation",
-              "Agriculture, Minerals, Industries & Transport"
+              "Solar System & Universe",
+              "Earth Interior, Rocks & Volcanoes",
+              "Earthquakes & Landforms",
+              "Atmosphere & Winds",
+              "Cyclones & Ocean Currents",
+              "Physiography of India",
+              "Himalayas & Mountain Ranges",
+              "Indian River Systems (Drainage)",
+              "Lakes & Waterfalls of India",
+              "Indian Climate & Monsoon",
+              "Soils of India",
+              "Natural Vegetation & Forests",
+              "Indian Agriculture & Crops",
+              "Minerals & Energy Resources",
+              "Industries & Transport in India"
             ]
           },
           {
             name: "Section D: Indian Economy",
             chapters: [
-              "National Income (GDP, GNP, NNP) & Five-Year Plans",
-              "RBI, Monetary Policy, Banking & Inflation",
-              "Union Budget, Fiscal Policy & Taxation (GST)",
-              "Poverty, Unemployment & Government Welfare Schemes",
+              "National Income (GDP, GNP, NNP)",
+              "Five-Year Plans & NITI Aayog",
+              "RBI & Monetary Policy",
+              "Banking System in India",
+              "Inflation & Money Market",
+              "Union Budget & Fiscal Policy",
+              "Taxation System & GST",
+              "Poverty & Unemployment",
+              "Government Welfare Schemes",
               "International Economic Organizations (IMF, World Bank, WTO)"
             ]
           }
@@ -1381,36 +1664,59 @@
           {
             name: "Section A: Physics",
             chapters: [
-              "Units, Measurements & Scientific Instruments",
-              "Motion, Force, Laws of Motion & Gravitation",
-              "Work, Energy, Power & Friction",
-              "Light (Reflection, Refraction, Mirrors, Lenses & Human Eye)",
-              "Sound Waves & Characteristics",
-              "Heat, Temperature & Thermodynamics",
-              "Electricity, Magnetism & Domestic Circuits"
+              "Units & Measurements",
+              "Scientific Instruments",
+              "Motion & Laws of Motion",
+              "Force & Friction",
+              "Gravitation",
+              "Work, Energy & Power",
+              "Properties of Matter & Pressure",
+              "Light: Reflection & Mirrors",
+              "Light: Refraction & Lenses",
+              "Human Eye & Optical Phenomena",
+              "Sound Waves",
+              "Heat & Thermodynamics",
+              "Electricity & Circuits",
+              "Magnetism & Electromagnetism"
             ]
           },
           {
             name: "Section B: Chemistry",
             chapters: [
-              "Matter, Atomic Structure & Radioactivity",
-              "Periodic Table & Chemical Bonding",
-              "Acids, Bases, Salts & pH Scale",
-              "Metals, Non-Metals, Alloys & Ores",
-              "Carbon & Its Compounds, Polymers & Fuels",
-              "Chemistry in Everyday Life (Soaps, Fertilizers, Glass)"
+              "States of Matter",
+              "Atomic Structure",
+              "Radioactivity & Nuclear Chemistry",
+              "Periodic Table",
+              "Chemical Bonding & Reactions",
+              "Acids, Bases & Salts",
+              "pH Scale & Indicators",
+              "Metals & Metallurgy",
+              "Non-Metals",
+              "Alloys & Ores",
+              "Carbon & Its Compounds",
+              "Polymers, Plastics & Fuels",
+              "Chemistry in Everyday Life"
             ]
           },
           {
             name: "Section C: Biology & Environment",
             chapters: [
-              "Cell Structure, Cell Division & Tissues",
-              "Plant Kingdom, Photosynthesis & Plant Hormones",
+              "Cell Structure & Organelles",
+              "Cell Division (Mitosis & Meiosis)",
+              "Plant & Animal Tissues",
+              "Plant Kingdom",
+              "Photosynthesis & Plant Hormones",
               "Animal Kingdom Classification",
-              "Human Digestive, Respiratory & Circulatory Systems",
-              "Nervous System, Endocrine Glands & Excretory System",
-              "Vitamins, Nutrition & Human Diseases (Bacterial, Viral, Protozoan)",
-              "Genetics, Ecology & Environmental Pollution"
+              "Human Digestive System",
+              "Human Respiratory System",
+              "Human Circulatory System & Blood",
+              "Human Nervous System",
+              "Endocrine Glands & Hormones",
+              "Human Excretory & Skeletal System",
+              "Vitamins & Nutrition",
+              "Human Diseases (Bacterial, Viral, Protozoan)",
+              "Genetics & Evolution",
+              "Ecology & Environmental Pollution"
             ]
           }
         ]
@@ -1429,30 +1735,44 @@
           {
             name: "Section A: Art, Culture & Heritage",
             chapters: [
-              "Classical & Folk Dances of Indian States",
-              "Classical Music, Gharanas & Famous Musicians/Instruments",
-              "Fairs, Festivals & Harvest Celebrations",
-              "Famous Temples, Caves, Forts & UNESCO World Heritage Sites",
-              "Indian Paintings, Martial Arts & GI Tags"
+              "Classical Dances of India",
+              "Folk Dances of Indian States",
+              "Classical Music & Gharanas",
+              "Famous Musicians & Musical Instruments",
+              "Fairs & Festivals of India",
+              "Famous Temples of India",
+              "Caves, Forts & Monuments",
+              "UNESCO World Heritage Sites in India",
+              "Indian Paintings & Handicrafts",
+              "Martial Arts & GI Tags"
             ]
           },
           {
             name: "Section B: Geography & Ecology Static",
             chapters: [
-              "National Parks, Wildlife Sanctuaries & Biosphere Reserves",
-              "Tiger Reserves, Elephant Reserves & Ramsar Wetlands",
-              "Major Dams, River Valley Projects & Cities on River Banks",
-              "Mountain Passes, Waterfalls, Ports & Nuclear Power Plants"
+              "National Parks of India",
+              "Wildlife Sanctuaries & Biosphere Reserves",
+              "Tiger Reserves & Elephant Reserves",
+              "Ramsar Wetlands in India",
+              "Major Dams & River Valley Projects",
+              "Indian Cities on River Banks",
+              "Mountain Passes of India",
+              "Major Ports & Airports",
+              "Nuclear & Thermal Power Plants"
             ]
           },
           {
             name: "Section C: Awards, Books, Sports & Organizations",
             chapters: [
-              "Bharat Ratna, Padma Awards, Nobel & Literary Awards",
-              "Famous Books & Authors (Historical & Modern)",
-              "Sports Cups, Trophies, Terminology & Stadiums",
-              "UN Agencies, International Headquarters & Summits",
-              "Census 2011 Highlights & First in India / World"
+              "Bharat Ratna & Padma Awards",
+              "Nobel Prize & International Awards",
+              "Literary & Film Awards",
+              "Famous Books & Authors",
+              "Sports Cups & Trophies",
+              "Sports Terminology & Stadiums",
+              "UN Agencies & International Headquarters",
+              "Census 2011 Highlights",
+              "First in India & World"
             ]
           }
         ]
@@ -1471,28 +1791,35 @@
           {
             name: "Section A: National & Governance",
             chapters: [
-              "Latest Appointments (Constitutional, PSU, Armed Forces)",
-              "Central & State Government Schemes & Portals",
-              "Union Budget & Economic Survey Highlights",
-              "Supreme Court Landmark Judgments & New Bills/Acts"
+              "Latest Constitutional & PSU Appointments",
+              "Armed Forces & Chief Appointments",
+              "Central Government Schemes",
+              "State Government Schemes & Portals",
+              "Union Budget Highlights",
+              "Economic Survey Highlights",
+              "New Bills, Acts & Supreme Court Judgments"
             ]
           },
           {
             name: "Section B: International, Defence & Science",
             chapters: [
-              "International Summits (G20, BRICS, SCO, QUAD, COP)",
+              "International Summits (G20, BRICS, SCO, QUAD)",
               "Global Indices & India's Rankings",
-              "ISRO Space Missions, DRDO Tests & Military Exercises",
-              "World Leaders, Currencies & Capitals in News"
+              "ISRO Space Missions",
+              "DRDO Missile & Defence Tests",
+              "Joint Military Exercises",
+              "World Leaders, Currencies & Capitals"
             ]
           },
           {
             name: "Section C: Sports & Honours",
             chapters: [
-              "Olympics, Asian Games, Commonwealth & World Cups",
-              "Cricket, Badminton, Chess, Tennis & Athletics Winners",
-              "National Film Awards, Oscars & Sports Honours (Khel Ratna)",
-              "Important Days & Latest Themes"
+              "Olympics, Asian & Commonwealth Games",
+              "Cricket Tournaments & Winners",
+              "Badminton, Chess & Tennis Winners",
+              "National Sports Awards (Khel Ratna & Arjuna)",
+              "National Film Awards & Oscars",
+              "Important Days & Themes"
             ]
           }
         ]
@@ -1511,61 +1838,37 @@
           {
             name: "Section A: Computer Basics & Architecture",
             chapters: [
-              "History, Generations & Types of Computers",
-              "CPU Architecture, Motherboards, Buses & Ports",
-              "Input & Output Devices",
-              "Computer Memory (Primary, Secondary, Cache, Registers)",
-              "Number System (Binary, Octal, Decimal, Hexadecimal)"
+              "History & Generations of Computers",
+              "Types of Computers",
+              "CPU Architecture & Motherboards",
+              "Input Devices",
+              "Output Devices",
+              "Computer Memory (Primary & Secondary)",
+              "Cache Memory & Registers",
+              "Computer Number System (Binary, Octal, Hex)"
             ]
           },
           {
-            name: "Section B: Software & MS Office (High Weightage)",
+            name: "Section B: Software & MS Office",
             chapters: [
-              "Operating Systems (Windows, Linux, macOS, Android)",
-              "MS Word (Shortcuts, Formatting & Mail Merge)",
-              "MS Excel (Formulas, Functions, Cell Referencing & Charts)",
-              "MS PowerPoint (Slide Views, Transitions & Shortcuts)",
-              "DBMS Basics & File Extensions"
+              "Operating Systems",
+              "MS Word & Shortcuts",
+              "MS Excel Formulas & Functions",
+              "MS PowerPoint",
+              "DBMS Basics",
+              "File Extensions & Software Types"
             ]
           },
           {
             name: "Section C: Internet, Networking & Cyber Security",
             chapters: [
-              "Computer Networks (LAN, MAN, WAN) & Topologies",
-              "OSI Model (7 Layers), TCP/IP & Networking Devices",
-              "Internet Protocols (HTTP, HTTPS, FTP, SMTP, DNS, IP)",
-              "Web Browsers, Search Engines & Email Basics",
-              "Cyber Security (Malware, Virus, Ransomware, Firewall, Encryption)"
-            ]
-          }
-        ]
-      },
-      {
-        id: "pyq",
-        title: "Previous Year Papers & Mocks",
-        badge: "TCS PATTERN",
-        desc: "Shift-wise SSC & Railway PYQs with timer & solutions.",
-        icon: "🎯",
-        bg: "rgba(220, 38, 38, 0.14)",
-        color: "#dc2626",
-        action: "practice",
-        sections: [
-          {
-            name: "Section A: SSC Exam PYQs",
-            chapters: [
-              "SSC CGL Tier-1 & Tier-2 Shift Papers",
-              "SSC CHSL (10+2) Tier-1 & Tier-2 Papers",
-              "SSC MTS & Havaldar Shift Papers",
-              "SSC GD Constable & CPO SI Papers"
-            ]
-          },
-          {
-            name: "Section B: Railway (RRB) Exam PYQs",
-            chapters: [
-              "RRB NTPC CBT-1 & CBT-2 Papers",
-              "RRB Group D (Level-1) Shift Papers",
-              "RRB ALP & Technician CBT-1 & CBT-2 Papers",
-              "RPF Constable & Sub-Inspector Papers"
+              "Computer Networks (LAN, MAN, WAN)",
+              "Network Topologies & Devices",
+              "OSI Model (7 Layers) & TCP/IP",
+              "Internet Protocols (HTTP, HTTPS, FTP, DNS)",
+              "Web Browsers, Search Engines & Email",
+              "Computer Viruses & Malware",
+              "Cyber Security, Firewall & Encryption"
             ]
           }
         ]
@@ -1684,8 +1987,32 @@
         streakDays: 1,
         bestStreak: 1,
         lastActiveDate: getTodayISO(),
+        completedChapters: [],
         history: []
       };
+    }
+
+    function getChapterKey(subId, chapterName) {
+      return `${subId}::${chapterName.toLowerCase().trim()}`;
+    }
+
+    function isChapterCompleted(subId, chapterName) {
+      const stats = getStats();
+      return Array.isArray(stats.completedChapters) && stats.completedChapters.includes(getChapterKey(subId, chapterName));
+    }
+
+    function toggleChapterCompleted(subId, chapterName) {
+      const stats = getStats();
+      if (!Array.isArray(stats.completedChapters)) stats.completedChapters = [];
+      const key = getChapterKey(subId, chapterName);
+      const idx = stats.completedChapters.indexOf(key);
+      if (idx >= 0) {
+        stats.completedChapters.splice(idx, 1);
+      } else {
+        stats.completedChapters.push(key);
+      }
+      saveStats(stats);
+      return idx < 0;
     }
 
     function getStats() {
@@ -1721,18 +2048,20 @@
       renderProgressBanner();
     }
 
-    function recordTestResult(title, score, total) {
+    function recordTestResult(title, score, total, subId = "", chapter = "") {
       const stats = getStats();
       stats.testsCompleted += 1;
       stats.totalCorrect += score;
       stats.totalAttempted += total;
       stats.history.unshift({
         title,
+        subId,
+        chapter,
         score,
         total,
         date: new Date().toLocaleDateString()
       });
-      stats.history = stats.history.slice(0, 10);
+      stats.history = stats.history.slice(0, 50);
       saveStats(stats);
     }
 
@@ -1803,7 +2132,7 @@
     function mountApp() {
       const subjectCardsHtml = EXAM_SUBJECTS.map(sub => {
         const chapCount = (sub.sections || []).reduce((acc, s) => acc + s.chapters.length, 0);
-        const ctaLabel = sub.action === "practice" ? "Start Mocks" : "Explore Syllabus";
+        const ctaLabel = "Explore Chapters & Quiz";
         return `
         <div class="subject-card" style="--card-accent:${sub.color};" data-sub-id="${sub.id}" role="button" tabindex="0">
           <div class="subject-top-row">
@@ -1837,7 +2166,7 @@
             <nav class="navlinks" id="nav">
               <button class="active" data-page="home">Home</button>
               <button data-page="library">Study Library</button>
-              <button data-page="practice">Practice</button>
+              <button data-page="progress">Study Progress</button>
               <button data-page="ai" class="ai-nav-btn">✨ Ask AI</button>
               <button data-page="account" id="accountNav">Sign in</button>
               <button class="theme-btn" id="themeToggle" title="Toggle Dark/Light Mode">🌙</button>
@@ -1874,10 +2203,10 @@
                   <b>Study resources</b>
                   <small>Notes & PDFs →</small>
                 </div>
-                <div class="quick" id="cardQuickPractice" role="button" tabindex="0">
-                  <div class="icon" style="background:rgba(16,185,129,0.15);color:var(--green)">🧩</div>
-                  <b>Practice zone</b>
-                  <small>Timed MCQs & mocks →</small>
+                <div class="quick" id="cardQuickSubjects" role="button" tabindex="0">
+                  <div class="icon" style="background:rgba(16,185,129,0.15);color:var(--green)">📚</div>
+                  <b>Chapter Syllabus</b>
+                  <small>Notes & 10-MCQ Quizzes →</small>
                 </div>
                 <div class="quick" id="cardQuickAI" role="button" tabindex="0">
                   <div class="icon" style="background:rgba(124,58,237,0.15);color:#7c3aed">✨</div>
@@ -1886,32 +2215,33 @@
                 </div>
                 <div class="quick" id="cardQuickAccuracy" role="button" tabindex="0">
                   <div class="icon" style="background:rgba(245,158,11,0.15);color:var(--amber)">🚀</div>
-                  <b>Track accuracy</b>
-                  <small>Live score analytics →</small>
+                  <b>Study progress</b>
+                  <small>Chapters, XP & accuracy →</small>
                 </div>
               </div>
-
-              <div id="homeTrackerContainer"></div>
             </div>
 
 
-
-            <!-- COMPLETE SUBJECT-WISE SYLLABUS SECTIONS -->
-            <div class="wrap section">
-              <div class="sectionhead">
-                <div>
-                  <div class="section-kicker">SUBJECT-WISE PREPARATION</div>
-                  <h2>All SSC & Railway Subjects</h2>
-                  <div class="muted">Tap any subject section below to open its dedicated notes, PDFs, and practice tests.</div>
-                </div>
-              </div>
-              <div class="subjects-grid" id="subjectsHubGrid">
-                ${subjectCardsHtml}
-              </div>
-            </div>
 
             <div class="wrap section">
               <div class="quote"><b>Keep this in mind</b><br>“Consistency beats intensity. A little progress every day adds up.”</div>
+            </div>
+          </section>
+
+          <!-- SUBJECT CHAPTER & SYLLABUS EXPLORER -->
+          
+          <!-- STUDY PROGRESS SECTION -->
+          <section id="progress" class="page hidden">
+            <div class="wrap section">
+              <div class="sectionhead">
+                <div>
+                  <div class="section-kicker">ANALYTICS & CHAPTER COMPLETION</div>
+                  <h2>Study Progress</h2>
+                  <div class="muted">Track your XP rank, daily streak, chapter completion across subjects, and recent quiz scores.</div>
+                </div>
+                <button type="button" class="ghost" id="btnBackHomeFromProgress">← Back to Home</button>
+              </div>
+              <div id="progressPageContainer"></div>
             </div>
           </section>
 
@@ -1935,17 +2265,10 @@
                   <button type="button" class="ghost" id="btnClearChat">Clear Chat</button>
                 </div>
 
-                <div class="chat-chips" id="aiPromptChips">
-                  <button type="button" data-prompt="Give me Fundamental Rights (Articles 12-35) with a creative memory trick for SSC.">📜 Polity: Memory Trick</button>
-                  <button type="button" data-prompt="Solve step-by-step: A train 150m long passes a pole in 15s and another train of same length in opposite direction in 12s. Find speed of second train in km/h.">🚆 Maths: Train Problem</button>
-                  <button type="button" data-prompt="Give 5 crisp Static GK MCQs for RRB NTPC & SSC CHSL with 1-line explanations.">🎯 5 Rapid GK MCQs</button>
-                  <button type="button" data-prompt="Explain OSI Model 7 layers with a funny memory sentence for SSC CGL Computer section.">💻 Computer: OSI Layers</button>
-                </div>
-
                 <div class="chat-box" id="aiChatBox"></div>
 
                 <form class="chat-input-row" id="aiChatForm">
-                  <textarea id="aiUserInput" placeholder="Ask any question (Maths, Reasoning, English, GA, GS, Static GK, CA, Computer)..." rows="1"></textarea>
+                  <textarea id="aiUserInput" placeholder="Ask anything" aria-label="Ask anything" rows="1"></textarea>
                   <button type="submit" id="btnSendAI">Send ↑</button>
                 </form>
               </div>
@@ -1960,50 +2283,18 @@
                 <h2>Study Library</h2>
                 <p class="muted">Browse by exam, content type, or tap a subject pill below.</p>
                 <div class="library-tools">
-                  <input id="searchContent" placeholder="Search notes, subjects or topics..." aria-label="Search study materials">
-                  <select id="filterExam" aria-label="Filter by exam">
-                    <option value="">All exams</option>
-                    <option>SSC</option>
-                    <option>Railway</option>
-                    <option>Both</option>
-                  </select>
-                  <select id="filterType" aria-label="Filter by content type">
-                    <option value="">All content</option>
-                    <option value="pdf">PDFs</option>
-                    <option value="notes">Notes</option>
-                    <option value="current_affairs">Current Affairs</option>
-                    <option value="static_gk">Static GK</option>
-                  </select>
-                  <button type="button" class="ghost" id="btnResetFilters">Reset</button>
+                  <input id="searchContent" placeholder="Search any subject, section, chapter, or uploaded PDF..." aria-label="Search study materials">
                 </div>
-                <div class="subject-pills-bar" id="librarySubjectPills">
-                  ${librarySubjectPillsHtml}
-                </div>
+                <div id="librarySearchResults" class="home-search-results hidden"></div>
               </div>
               <div id="libraryGate"></div>
-              <div id="libraryContent" class="hidden">
-                <div class="sectionhead">
-                  <div>
-                    <div class="section-kicker">FRESH FROM EXAMDESK</div>
-                    <h2>Available study materials</h2>
-                    <div class="muted" id="libraryCountHint">Choose a resource to open and study.</div>
-                  </div>
-                </div>
-                <div id="contentList" class="card"></div>
+              <div class="subjects-grid" id="subjectsHubGrid" style="margin-bottom:28px;">
+                ${subjectCardsHtml}
               </div>
             </div>
           </section>
 
-          <!-- PRACTICE -->
-          <section id="practice" class="page hidden">
-            <div class="wrap section">
-              <div class="section-kicker">TEST YOURSELF</div>
-              <h2>Practice zone</h2>
-              <p class="muted">Topic-wise questions and timed mock tests published by ExamDesk.</p>
-              <div id="practiceGate"></div>
-              <div id="practiceList" class="card hidden"></div>
-            </div>
-          </section>
+
 
           <!-- ACCOUNT -->
           <section id="account" class="page hidden">
@@ -2047,27 +2338,83 @@
                 </div>
                 <button class="ghost" id="btnSignOut">Sign out</button>
               </div>
-              <div id="dashTrackerContainer" style="margin-bottom:20px;"></div>
+
               <div class="grid">
                 <div class="card">
-                  <h3>Study Library</h3>
-                  <p>Find your published study material.</p>
-                  <button class="secondary" id="btnDashLibrary">Open library</button>
+                  <span class="tag" id="dashRoleBadge">STUDENT PROFILE</span>
+                  <h3 id="dashStudentName" style="margin-top:10px;">Aspirant</h3>
+                  <p class="small" id="dashAccountMeta">Signed in to ExamDesk</p>
+                  <div class="field" style="margin-top:12px;">
+                    <label for="dashTargetExam">Target Exam</label>
+                    <select id="dashTargetExam">
+                      <option value="SSC & Railway (Both)">SSC & Railway (Both)</option>
+                      <option value="SSC CGL">SSC CGL</option>
+                      <option value="SSC CHSL">SSC CHSL</option>
+                      <option value="SSC MTS / GD">SSC MTS / GD</option>
+                      <option value="RRB NTPC">RRB NTPC</option>
+                      <option value="RRB Group D / ALP">RRB Group D / ALP</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="dashDailyGoal">Daily Study Target</label>
+                    <select id="dashDailyGoal">
+                      <option value="30 mins / day">30 mins / day</option>
+                      <option value="1 hour / day">1 hour / day</option>
+                      <option value="2 hours / day">2 hours / day</option>
+                      <option value="4+ hours / day">4+ hours / day</option>
+                      <option value="__custom__">Custom target...</option>
+                    </select>
+                  </div>
+                  <div id="dashCustomGoalWrap" class="field hidden" style="margin-top:8px;">
+                    <label for="dashCustomGoalInput">Custom Daily Target</label>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <input id="dashCustomGoalInput" type="text" placeholder="e.g. 3 hrs + 50 MCQs / day" style="flex:1;">
+                      <button type="button" class="secondary" id="btnSaveCustomGoal" style="padding:10px 14px;">Save</button>
+                    </div>
+                    <span class="small" id="dashCustomGoalStatus"></span>
+                  </div>
                 </div>
+
                 <div class="card">
-                  <h3>Practice</h3>
-                  <p>Attempt available MCQs and timed mock tests.</p>
-                  <button class="secondary" id="btnDashPractice">Open practice</button>
+                  <span class="tag">EXAM COUNTDOWN</span>
+                  <h3 style="margin-top:10px;">Target Exam Date</h3>
+                  <p class="small">Set your upcoming exam date to stay on schedule.</p>
+                  <div class="field">
+                    <label for="dashExamDate">Exam Date</label>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <input id="dashExamDate" type="date" style="flex:1;">
+                      <button type="button" class="ghost" id="btnResetExamDate" style="padding:10px 13px;white-space:nowrap;">Reset</button>
+                    </div>
+                  </div>
+                  <div id="dashCountdownBox" class="notice success" style="margin-top:10px;">Select an exam date above to track days left.</div>
                 </div>
-                <div class="card" id="adminCard">
-                  <h3>Admin tools</h3>
+
+                <div class="card">
+                  <span class="tag">QUICK REVISION</span>
+                  <h3 style="margin-top:10px;">Personal Study Notes</h3>
+                  <p class="small">Save weak topics, formulas, or reminders for quick review.</p>
+                  <div class="field">
+                    <textarea id="dashQuickNotes" rows="4" placeholder="e.g. Revise Article 14-32, Trigonometry identities, Mensuration 3D formulas..."></textarea>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <button type="button" class="secondary" id="btnSaveDashNotes">Save Notes</button>
+                    <span class="small" id="dashSaveStatus"></span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <span class="tag">INSTANT HELP</span>
+                  <h3 style="margin-top:10px;">Ask AI Tutor</h3>
+                  <p>Get step-by-step solutions for any Maths, Reasoning, GK, or English doubt.</p>
+                  <button type="button" class="secondary" id="btnDashAskAI">✨ Open AI Tutor</button>
+                </div>
+
+                <div class="card hidden" id="adminCard">
+                  <span class="tag">ADMINISTRATION</span>
+                  <h3 style="margin-top:10px;">Admin tools</h3>
                   <p>Manage content and student access.</p>
                   <button id="btnDashAdmin">Open admin</button>
                 </div>
-              </div>
-              <div class="card" style="margin-top:18px;">
-                <h3>Recent Test History</h3>
-                <div id="testHistoryList"></div>
               </div>
             </div>
           </section>
@@ -2235,18 +2582,21 @@
                   <div id="bulkNotice"></div>
                 </div>
 
-                <!-- TAB 3: SYLLABUS COVERAGE & MANAGE CONTENT -->
+                <!-- TAB 3: SUBJECT CONTENT MANAGER (EDIT & DELETE) -->
                 <div id="adminTabManage" class="hidden">
                   <div class="card">
-                    <h3>📊 Syllabus PDF Coverage</h3>
-                    <p class="small">Track how many chapters have uploaded PDFs/notes across each subject.</p>
-                    <div id="syllabusCoverageGrid" class="coverage-grid"></div>
+                    <h3>Select a Subject to Edit or Delete Content</h3>
+                    <p class="small">Tap any subject below to manage its published or draft files and quizzes.</p>
+                    <div id="adminSubjectSelectorGrid" class="coverage-grid"></div>
                   </div>
 
-                  <div class="card" style="margin-top:16px">
+                  <div class="card hidden" id="adminSelectedSubjectBox" style="margin-top:16px">
                     <div class="sectionhead" style="margin-bottom:10px;">
-                      <h3>Published & Draft Content</h3>
-                      <input id="adminSearchInput" placeholder="Filter uploaded items..." style="max-width:240px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);">
+                      <div>
+                        <h3 id="adminSelectedSubjectTitle">Subject Content</h3>
+                        <div class="small" id="adminSelectedSubjectMeta"></div>
+                      </div>
+                      <button type="button" class="ghost" id="btnClearAdminSubject">All Subjects</button>
                     </div>
                     <div id="adminList"></div>
                   </div>
@@ -2283,12 +2633,7 @@
       chatHistory = [];
       const box = el("aiChatBox");
       if (!box) return;
-      box.innerHTML = `
-        <div class="chat-msg ai">
-          <div class="msg-meta">✨ ExamDesk AI Tutor</div>
-          Drop any SSC or Railway doubt below—you'll get a **clean, step-by-step solution** with a **creative memory trick or fast exam shortcut**!
-        </div>
-      `;
+      box.innerHTML = "";
     }
 
     function appendChatBubble(role, text, isTemp = false) {
@@ -2305,81 +2650,148 @@
       return div;
     }
 
-    async function askExamDeskAI(promptText) {
+    function buildChapterAIRequest(sub, chapter) {
+      const subId = sub?.id || "";
+      const subShort = (sub?.title || "Exam").split(" (")[0];
+      const display = `Explain: ${chapter} (${subShort})`;
+      let focus = `Give a clear, exam-focused explanation of "${chapter}" (${subShort}) with key facts and memory tricks.`;
+      if (subId === "maths") {
+        focus = `Explain "${chapter}" (${subShort}) clearly for SSC & Railway exams: core concepts, essential formulas, 10-second shortcuts, and 1 solved example.`;
+      } else if (subId === "reasoning") {
+        focus = `Explain "${chapter}" (${subShort}) clearly for SSC & Railway exams: pattern-recognition rules, quick solving tricks, common traps, and 1 solved example.`;
+      } else if (subId === "english") {
+        focus = `Explain "${chapter}" (${subShort}) clearly for SSC exams: core rules, common error traps/exceptions, and crisp examples.`;
+      } else if (subId === "ga" || subId === "static_gk" || subId === "ca") {
+        focus = `Summarize "${chapter}" (${subShort}) for SSC & Railway exams: most important exam facts, key names/dates/articles, and easy memory hooks.`;
+      } else if (subId === "gs") {
+        focus = `Explain "${chapter}" (${subShort}) for Railway & SSC exams: core scientific concepts, key laws/units/examples, and high-yield exam points.`;
+      } else if (subId === "computer") {
+        focus = `Explain "${chapter}" (${subShort}) for SSC & Railway exams: clear definitions, key shortcuts/protocols/layers, and high-yield exam points.`;
+      }
+      return { display, prompt: focus };
+    }
+
+    async function askExamDeskAI(promptText, isRetry = false, displayLabel = "") {
       const text = (promptText || "").trim();
       if (!text) return;
 
-      appendChatBubble("user", text);
-      el("aiUserInput").value = "";
+      if (!isRetry) {
+        appendChatBubble("user", displayLabel || text);
+        if (el("aiUserInput")) el("aiUserInput").value = "";
+        chatHistory.push({ role: "user", content: text });
+      }
 
       const sendBtn = el("btnSendAI");
-      sendBtn.disabled = true;
-      appendChatBubble("ai", "Solving...", true);
+      if (sendBtn) sendBtn.disabled = true;
+
+      el("aiTypingIndicator")?.remove();
+      const typingBubble = appendChatBubble("ai", "Thinking...", true);
+
+      let elapsedSec = 0;
+      const thinkingTimer = setInterval(() => {
+        elapsedSec += 1;
+        const ind = el("aiTypingIndicator");
+        if (!ind) return clearInterval(thinkingTimer);
+        const statusDiv = ind.children[1];
+        if (statusDiv) {
+          statusDiv.textContent = elapsedSec < 6
+            ? `Thinking... (${elapsedSec}s)`
+            : `Generating answer... (${elapsedSec}s)`;
+        }
+      }, 1000);
 
       const systemPrompt = [
-        "You are ExamDesk AI, a crystal-clear, creative study mentor for Indian competitive exams (SSC CGL, CHSL, MTS, GD, RRB NTPC, Group D, ALP).",
-        "CRITICAL FORMATTING & ACCURACY RULES:",
-        "1. NEVER use LaTeX syntax like \\(, \\), \\frac{}, \\text{}, \\boxed{}, or \\times. Write all maths in clean, plain Unicode text using ÷, ×, =, and parentheses, e.g., '15 × (18 / 5) = 54 km/h'.",
-        "2. VERIFY EVERY STEP BEFORE STATING THE FINAL ANSWER: Solve the maths step-by-step first so your final answer matches your calculation 100%.",
-        "3. STRUCTURE LIKE CHATGPT AT ITS BEST:",
-        "   - **Step-by-Step Solution:** Numbered, clean lines (1., 2., 3.) with zero clutter.",
-        "   - **Final Answer:** Clear, bold final value.",
-        "   - **Exam Hack / Memory Hook:** One creative shortcut or mnemonic to solve it in 10 seconds.",
-        "4. No robotic filler greetings."
+        "You are ExamDesk AI, a precise, helpful study tutor for Indian competitive exams (SSC CGL, CHSL, MTS, GD, RRB NTPC, Group D, ALP).",
+        "STRICT ACCURACY & RELEVANCE RULES:",
+        "1. Answer ONLY and DIRECTLY what the student asked. Do NOT change the topic, do NOT add unrelated MCQs unless the student asked for MCQs, and do NOT give generic study advice.",
+        "2. For Maths or Reasoning questions: solve step-by-step in clean numbered steps, double-check arithmetic, and state the **Final Answer** clearly.",
+        "3. For GK, History, Polity, Geography, Economy, Science, English, or Computer questions: give a clear, accurate, concise explanation directly answering the question.",
+        "4. NEVER use LaTeX syntax like \\(, \\), \\frac{}, \\text{}, \\boxed{}, or \\times. Use plain readable Unicode symbols (÷, ×, =, √, ², etc.).",
+        "5. Skip filler greetings and get straight to the answer."
       ].join("\n");
-
-      chatHistory.push({ role: "user", content: text });
 
       const messagesPayload = [
         { role: "system", content: systemPrompt },
-        ...chatHistory.slice(-8)
+        ...chatHistory.slice(-6)
       ];
 
-      try {
-        const response = await fetch("https://text.pollinations.ai/openai", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "openai",
-            messages: messagesPayload,
-            temperature: 0.3,
-            seed: Math.floor(Math.random() * 100000)
-          })
-        });
-
-        if (!response.ok) {
-          throw new Error("Primary AI server busy, switching to backup...");
+      const isBadResponse = (out) => {
+        if (!out || out.length < 4) return true;
+        const head = out.slice(0, 120).toLowerCase();
+        if (head.includes("<!doctype") || head.includes("<html") || /\b(502|503|504)\s+(bad gateway|service unavailable|gateway)/i.test(head)) {
+          return true;
         }
+        return false;
+      };
 
-        const data = await response.json();
-        const reply = data?.choices?.[0]?.message?.content?.trim();
-        if (!reply) throw new Error("Empty reply");
+      const aiProviders = [
+        async (signal) => {
+          const res = await fetch("https://text.pollinations.ai/openai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal,
+            body: JSON.stringify({
+              model: "openai",
+              messages: messagesPayload,
+              temperature: 0.4,
+              seed: Math.floor(Math.random() * 100000)
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          return (data?.choices?.[0]?.message?.content || "").trim();
+        },
+        async (signal) => {
+          const seed = Math.floor(Math.random() * 100000);
+          const compact = `${systemPrompt}\n\nStudent Question: ${text}`;
+          const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(compact)}?seed=${seed}&model=openai`, { signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return (await res.text()).trim();
+        }
+      ];
 
-        el("aiTypingIndicator")?.remove();
-        chatHistory.push({ role: "assistant", content: reply });
-        appendChatBubble("ai", reply);
-        recordAIDoubt();
-      } catch (primaryErr) {
+      let reply = "";
+      for (const provider of aiProviders) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
         try {
-          const fallbackPrompt = encodeURIComponent(`${systemPrompt}\n\nQuestion: ${text}`);
-          const fallbackRes = await fetch(`https://text.pollinations.ai/${fallbackPrompt}`);
-          if (!fallbackRes.ok) throw new Error("Network issue while contacting AI.");
-          const fallbackText = (await fallbackRes.text()).trim();
-          el("aiTypingIndicator")?.remove();
-          chatHistory.push({ role: "assistant", content: fallbackText });
-          appendChatBubble("ai", fallbackText);
-          recordAIDoubt();
-        } catch (fallbackErr) {
-          el("aiTypingIndicator")?.remove();
-          chatHistory.pop();
-          appendChatBubble(
-            "ai",
-            "⚠️ Could not reach the AI service right now. Please check your internet connection and tap **Send** again."
-          );
+          const out = await provider(controller.signal);
+          clearTimeout(timer);
+          if (!isBadResponse(out)) {
+            reply = out;
+            break;
+          }
+        } catch {
+          clearTimeout(timer);
         }
-      } finally {
-        sendBtn.disabled = false;
       }
+
+      clearInterval(thinkingTimer);
+      el("aiTypingIndicator")?.remove();
+
+      if (!reply) {
+        const box = el("aiChatBox");
+        const errDiv = document.createElement("div");
+        errDiv.className = "chat-msg ai";
+        errDiv.innerHTML = `
+          <div class="msg-meta">✨ ExamDesk AI Tutor</div>
+          <div>Could not reach the AI server right now. Please check your internet connection and try again.</div>
+          <div style="margin-top:8px;"><button type="button" class="secondary" style="padding:6px 12px;font-size:12.5px;">🔄 Retry</button></div>
+        `;
+        errDiv.querySelector("button").addEventListener("click", () => {
+          errDiv.remove();
+          askExamDeskAI(text, true);
+        });
+        box.appendChild(errDiv);
+        box.scrollTop = box.scrollHeight;
+        if (sendBtn) sendBtn.disabled = false;
+        return;
+      }
+
+      chatHistory.push({ role: "assistant", content: reply });
+      appendChatBubble("ai", reply);
+      recordAIDoubt();
+      if (sendBtn) sendBtn.disabled = false;
     }
 
     /* ---------------- CREATIVE GAMIFIED PROGRESS BANNER ---------------- */
@@ -2452,23 +2864,249 @@
         </div>
       `;
 
-      if (el("homeTrackerContainer")) el("homeTrackerContainer").innerHTML = bannerHtml;
-      if (el("dashTrackerContainer")) el("dashTrackerContainer").innerHTML = bannerHtml;
+      const totalAllChapters = EXAM_SUBJECTS.reduce(
+        (sum, s) => sum + (s.sections || []).reduce((a, sec) => a + sec.chapters.length, 0),
+        0
+      );
+      const completedChapterCount = Array.isArray(stats.completedChapters) ? stats.completedChapters.length : 0;
+      const chapPct = totalAllChapters > 0 ? Math.min(100, Math.round((completedChapterCount / totalAllChapters) * 100)) : 0;
 
-      const histEl = el("testHistoryList");
-      if (histEl) {
-        histEl.innerHTML = stats.history.length
-          ? stats.history.map(h => `
-              <div class="contentitem">
-                <div>
-                  <b>${escapeHtml(h.title)}</b>
-                  <div class="small">Completed on ${escapeHtml(h.date)}</div>
+      const subjectBreakdownHtml = `
+        <div class="card" style="margin-top:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;">Subject-Wise Chapter Completion</h3>
+              <div class="small">Overall progress: ${completedChapterCount} / ${totalAllChapters} chapters (${chapPct}%)</div>
+            </div>
+            <span class="chap-progress-pill">✓ ${completedChapterCount} Completed</span>
+          </div>
+          <div class="coverage-grid">
+            ${EXAM_SUBJECTS.map(sub => {
+              const sTotal = (sub.sections || []).reduce((a, sec) => a + sec.chapters.length, 0);
+              const sDone = (sub.sections || []).reduce(
+                (a, sec) => a + sec.chapters.filter(ch => isChapterCompleted(sub.id, ch)).length,
+                0
+              );
+              const sPct = sTotal > 0 ? Math.min(100, Math.round((sDone / sTotal) * 100)) : 0;
+              return `
+                <div class="cov-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <b style="font-size:13px;">${sub.icon} ${escapeHtml(sub.title.split(' (')[0])}</b>
+                    <span class="small">${sDone}/${sTotal}</span>
+                  </div>
+                  <div class="cov-bar"><div class="cov-fill" style="width:${sPct}%;"></div></div>
                 </div>
-                <span class="tag">${h.score} / ${h.total}</span>
-              </div>
-            `).join("")
-          : '<div class="small">No tests attempted yet. Head to Practice to take your first test!</div>';
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      const resolveHistorySubjectAndChapter = (h) => {
+        if (h.subId && h.chapter) {
+          const foundSub = EXAM_SUBJECTS.find(s => s.id === h.subId);
+          if (foundSub) return { sub: foundSub, chapter: h.chapter };
+        }
+        const m = String(h.title || "").match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+        if (m) {
+          const chapName = m[1].trim();
+          const subLabel = m[2].trim().toLowerCase();
+          const foundSub = EXAM_SUBJECTS.find(s =>
+            s.title.toLowerCase().includes(subLabel) ||
+            s.title.split(" (")[0].toLowerCase() === subLabel
+          );
+          if (foundSub) return { sub: foundSub, chapter: chapName };
+        }
+        return { sub: null, chapter: h.chapter || h.title || "Chapter Quiz" };
+      };
+
+      const groupedBySubject = new Map();
+      for (const h of (stats.history || [])) {
+        const resolved = resolveHistorySubjectAndChapter(h);
+        const groupId = resolved.sub ? resolved.sub.id : "other";
+        if (!groupedBySubject.has(groupId)) {
+          groupedBySubject.set(groupId, { sub: resolved.sub, entries: [] });
+        }
+        groupedBySubject.get(groupId).entries.push({ ...h, resolvedChapter: resolved.chapter });
       }
+
+      let attemptedSectionsHtml = "";
+      if (!stats.history.length) {
+        attemptedSectionsHtml = `
+          <div class="card" style="margin-top:18px;">
+            <h3>Attempted Chapter Quizzes</h3>
+            <div class="small">No chapter quizzes attempted yet. Open any subject in Study Library to take a 10-MCQ quiz.</div>
+          </div>
+        `;
+      } else {
+        const orderedGroups = [];
+        for (const s of EXAM_SUBJECTS) {
+          if (groupedBySubject.has(s.id)) orderedGroups.push({ id: s.id, ...groupedBySubject.get(s.id) });
+        }
+        if (groupedBySubject.has("other")) {
+          orderedGroups.push({ id: "other", ...groupedBySubject.get("other") });
+        }
+
+        // Deduplicate attempts per chapter within each subject
+        orderedGroups.forEach(grp => {
+          const chapMap = new Map();
+          for (const item of grp.entries) {
+            const key = item.resolvedChapter.toLowerCase().trim();
+            if (!chapMap.has(key)) {
+              chapMap.set(key, {
+                chapter: item.resolvedChapter,
+                latestScore: item.score,
+                bestScore: item.score,
+                total: item.total,
+                lastDate: item.date,
+                attempts: 1
+              });
+            } else {
+              const rec = chapMap.get(key);
+              rec.attempts += 1;
+              if (item.score > rec.bestScore) rec.bestScore = item.score;
+            }
+          }
+          grp.chapters = Array.from(chapMap.values());
+        });
+
+        if (!window._activeProgressSubId || !orderedGroups.some(g => g.id === window._activeProgressSubId)) {
+          window._activeProgressSubId = orderedGroups[0].id;
+        }
+        const activeGroup = orderedGroups.find(g => g.id === window._activeProgressSubId) || orderedGroups[0];
+
+        const tabsHtml = `
+          <div class="subject-switcher-bar" style="margin-top:18px;margin-bottom:6px;">
+            ${orderedGroups.map(grp => {
+              const label = grp.sub ? `${grp.sub.icon} ${grp.sub.title.split(" (")[0]}` : "📚 Other";
+              return `
+                <button type="button" class="subj-tab-btn ${grp.id === activeGroup.id ? "active" : ""}" data-prog-sub-tab="${escapeHtml(grp.id)}">
+                  ${escapeHtml(label)} (${grp.chapters.length})
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        const cardsGridHtml = activeGroup.chapters.map(ch => {
+          const pct = ch.total > 0 ? Math.round((ch.latestScore / ch.total) * 100) : 0;
+          const canReattempt = Boolean(activeGroup.sub && ch.chapter);
+          return `
+            <div class="card" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                  <span class="tag">${ch.attempts} Attempt${ch.attempts === 1 ? "" : "s"}</span>
+                  <span class="small">${escapeHtml(ch.lastDate)}</span>
+                </div>
+                <h3 style="margin:4px 0;font-size:15.5px;">${escapeHtml(ch.chapter)}</h3>
+                <div class="small">Latest: <b>${ch.latestScore}/${ch.total}</b> (${pct}%) • Best: <b>${ch.bestScore}/${ch.total}</b></div>
+              </div>
+              ${canReattempt ? `<button type="button" class="secondary" style="width:100%;padding:9px 12px;font-size:13px;" data-reattempt-sub="${escapeHtml(activeGroup.sub.id)}" data-reattempt-chap="${escapeHtml(ch.chapter)}">🔄 Reattempt</button>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        const activeTitle = activeGroup.sub ? `${activeGroup.sub.icon} ${activeGroup.sub.title}` : "📚 Other Quizzes";
+        attemptedSectionsHtml = `
+          <div style="margin-top:20px;">
+            <h3 style="margin:0 0 6px;">Attempted Chapter Quizzes by Subject</h3>
+            <div class="small">Select a subject tab to view attempted chapters and reattempt.</div>
+            ${tabsHtml}
+            <div class="syllabus-section-card" style="margin-top:8px;">
+              <div class="syllabus-section-head">
+                <h3>${escapeHtml(activeTitle)}</h3>
+                <span class="tag">${activeGroup.chapters.length} Chapter${activeGroup.chapters.length === 1 ? "" : "s"}</span>
+              </div>
+              <div class="chapter-list">${cardsGridHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const fullProgressPageHtml = bannerHtml + subjectBreakdownHtml + attemptedSectionsHtml;
+      const progressHost = el("progressPageContainer");
+      if (progressHost) {
+        progressHost.innerHTML = fullProgressPageHtml;
+        progressHost.querySelectorAll("button[data-prog-sub-tab]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            window._activeProgressSubId = btn.dataset.progSubTab;
+            renderProgressBanner();
+          });
+        });
+        progressHost.querySelectorAll("button[data-reattempt-sub]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const targetSub = EXAM_SUBJECTS.find(s => s.id === btn.dataset.reattemptSub);
+            if (targetSub) openChapterMCQQuiz(targetSub, btn.dataset.reattemptChap);
+          });
+        });
+      }
+
+      renderStudentDashboardTools();
+    }
+
+    function getDashPrefsKey() {
+      return `examdesk_dash_prefs_${getActiveUserKey()}`;
+    }
+
+    function loadDashPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(getDashPrefsKey()) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveDashPrefs(patch) {
+      const next = { ...loadDashPrefs(), ...patch };
+      localStorage.setItem(getDashPrefsKey(), JSON.stringify(next));
+      return next;
+    }
+
+    function updateCountdownDisplay(dateStr) {
+      const box = el("dashCountdownBox");
+      if (!box) return;
+      if (!dateStr) {
+        box.className = "notice";
+        box.textContent = "Select an exam date above to track days left.";
+        return;
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + "T00:00:00");
+      const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      box.className = "notice success";
+      if (diffDays > 0) {
+        box.innerHTML = `<strong>${diffDays} Day${diffDays === 1 ? "" : "s"} Left</strong> until your target exam (${escapeHtml(dateStr)}).`;
+      } else if (diffDays === 0) {
+        box.innerHTML = `<strong>Exam Day is Today!</strong> Stay calm and give your best.`;
+      } else {
+        box.className = "notice";
+        box.textContent = `Selected date (${dateStr}) has passed. Pick your next upcoming exam date.`;
+      }
+    }
+
+    function renderStudentDashboardTools() {
+      const prefs = loadDashPrefs();
+      const nameEl = el("dashStudentName");
+      const metaEl = el("dashAccountMeta");
+      const roleEl = el("dashRoleBadge");
+      const fullName = (profile?.full_name || session?.user?.user_metadata?.full_name || "").trim();
+      if (nameEl) nameEl.textContent = fullName || (session?.user?.email ? session.user.email.split("@")[0] : "Student");
+      if (metaEl) metaEl.textContent = session?.user?.email ? `Account: ${session.user.email}` : "Guest session";
+      if (roleEl) roleEl.textContent = profile?.role === "admin" ? "ADMIN ACCOUNT" : "STUDENT PROFILE";
+
+      if (el("dashTargetExam") && prefs.targetExam) el("dashTargetExam").value = prefs.targetExam;
+      if (el("dashDailyGoal")) {
+        el("dashDailyGoal").value = prefs.dailyGoal || "30 mins / day";
+        const isCustom = el("dashDailyGoal").value === "__custom__";
+        el("dashCustomGoalWrap")?.classList.toggle("hidden", !isCustom);
+        if (el("dashCustomGoalInput")) el("dashCustomGoalInput").value = prefs.customDailyGoal || "";
+      }
+      if (el("dashExamDate")) {
+        el("dashExamDate").value = prefs.examDate || "";
+        updateCountdownDisplay(prefs.examDate || "");
+      }
+      if (el("dashQuickNotes")) el("dashQuickNotes").value = prefs.quickNotes || "";
     }
 
     function stopQuizTimer() {
@@ -2484,21 +3122,27 @@
       el(page)?.classList.remove('hidden');
       document.querySelectorAll('#nav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
       if (page === 'library') loadLibrary();
-      if (page === 'practice') loadPractice();
+      if (page === 'progress') renderProgressBanner();
       if (page === 'admin') loadAdmin();
       if (page === 'dashboard') renderProgressBanner();
+      if (page === 'ai') {
+        const input = el('aiUserInput');
+        if (input) {
+          input.focus({ preventScroll: false });
+          input.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+        return;
+      }
       window.scrollTo(0, 0);
     }
 
-    function openFilteredLibrary({ exam = "", type = "", search = "", pillId = "all" } = {}) {
+    function openFilteredLibrary(opts = {}) {
       go('library');
-      el('filterExam').value = exam;
-      el('filterType').value = type;
-      el('searchContent').value = search;
-      document.querySelectorAll('#librarySubjectPills button').forEach(b => {
-        b.classList.toggle('active-pill', b.dataset.pillSub === pillId);
-      });
-      renderContent();
+      const searchEl = el('searchContent');
+      if (searchEl && opts && typeof opts.search === 'string') {
+        searchEl.value = opts.search;
+        runLibraryAdvancedSearch();
+      }
     }
 
 
@@ -2619,7 +3263,8 @@
       el("btnModalAskAI").addEventListener("click", () => {
         modal.remove();
         go("ai");
-        askExamDeskAI(`Give me a crisp, high-yield SSC & Railway revision summary, key rules/formulas, and 3 exam MCQs for the chapter: "${chapter}" (${sub.title}).`);
+        const req = buildChapterAIRequest(sub, chapter);
+        askExamDeskAI(req.prompt, false, req.display);
       });
       el("btnModalAllLib").addEventListener("click", () => {
         modal.remove();
@@ -2646,8 +3291,11 @@
       const safeIdx = Math.min(Math.max(0, activeSecIdx), Math.max(0, sections.length - 1));
       const activeSec = sections[safeIdx];
       const totalChapters = sections.reduce((acc, sec) => acc + sec.chapters.length, 0);
+      const completedCount = sections.reduce(
+        (acc, sec) => acc + sec.chapters.filter(ch => isChapterCompleted(sub.id, ch)).length,
+        0
+      );
 
-      /* Top horizontal pill bar to switch directly between all 9 subjects without going back */
       const subjectSwitcherHtml = `
         <div class="subject-switcher-bar" id="topSubjectSwitcher">
           <button type="button" class="subj-tab-btn" id="btnBackFromSyllabus">← Home</button>
@@ -2659,7 +3307,6 @@
         </div>
       `;
 
-      /* Section Tabs right at the top (e.g., Section A | Section B | Section C) */
       const sectionTabsHtml = `
         <div class="section-tabs-bar" id="sectionTabsBar">
           ${sections.map((sec, idx) => {
@@ -2680,22 +3327,28 @@
             <span class="tag">${activeSec.chapters.length} Chapters</span>
           </div>
           <div class="chapter-list">
-            ${activeSec.chapters.map((chap, cIdx) => `
-              <div class="chapter-item">
+            ${activeSec.chapters.map((chap, cIdx) => {
+              const done = isChapterCompleted(sub.id, chap);
+              const pdfCount = findItemsForChapter(sub, chap).filter(m => !['mcq', 'mock_test'].includes(m.type)).length;
+              return `
+              <div class="chapter-item ${done ? 'completed' : ''}">
                 <div class="chapter-title-wrap">
+                  <button type="button" class="chap-check-btn ${done ? 'checked' : ''}" data-chap-check="${escapeHtml(chap)}" title="Mark chapter as completed">${done ? '✓' : ''}</button>
                   <span class="chapter-num">${cIdx + 1}</span>
                   <span class="chapter-name">${escapeHtml(chap)}${
-                    findItemsForChapter(sub, chap).length > 0
-                      ? '<span class="chapter-badge-ready">✓ PDF Ready</span>'
+                    pdfCount > 0
+                      ? `<span class="chapter-badge-ready">✓ ${pdfCount} PDF</span>`
                       : ''
                   }</span>
                 </div>
                 <div class="chapter-btns">
                   <button type="button" class="secondary" data-chap-notes="${escapeHtml(chap)}" data-sub-id="${sub.id}">Notes</button>
+                  <button type="button" style="background:var(--green);" data-chap-quiz="${escapeHtml(chap)}">🧩 Quiz</button>
                   <button type="button" data-chap-ai="${escapeHtml(chap)}" data-sub-title="${escapeHtml(sub.title)}">✨ AI</button>
                 </div>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </div>
       ` : "";
@@ -2703,16 +3356,18 @@
       host.innerHTML = `
         ${subjectSwitcherHtml}
         <div class="syllabus-hero compact">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div class="icon" style="width:44px;height:44px;font-size:20px;background:${sub.bg};color:${sub.color}">${sub.icon}</div>
-            <div>
-              <span class="tag">${escapeHtml(sub.badge)} • ${totalChapters} CHAPTERS</span>
-              <h2>${escapeHtml(sub.title)}</h2>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="icon" style="width:44px;height:44px;font-size:20px;background:${sub.bg};color:${sub.color}">${sub.icon}</div>
+              <div>
+                <span class="tag">${escapeHtml(sub.badge)} • ${totalChapters} CHAPTERS</span>
+                <h2>${escapeHtml(sub.title)}</h2>
+              </div>
             </div>
+            <span class="chap-progress-pill" id="subjectCompletionPill">✓ ${completedCount} / ${totalChapters} Completed</span>
           </div>
           <div class="syllabus-actions">
             <button type="button" id="btnSubAllNotes">📖 ${escapeHtml(sub.title.split(' (')[0])} Notes & PDFs</button>
-            <button type="button" class="secondary" id="btnSubPractice">🧩 Mock Tests</button>
           </div>
         </div>
         ${sectionTabsHtml}
@@ -2721,7 +3376,6 @@
 
       el("btnBackFromSyllabus").addEventListener("click", () => go("home"));
 
-      /* Switch to another subject directly from top bar */
       host.querySelectorAll("button[data-switch-sub]").forEach(btn => {
         btn.addEventListener("click", () => {
           const nextSub = EXAM_SUBJECTS.find(s => s.id === btn.dataset.switchSub);
@@ -2729,7 +3383,6 @@
         });
       });
 
-      /* Switch between Section A / B / C / D tabs instantly at the top */
       host.querySelectorAll("button[data-sec-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
           renderSubjectSyllabus(sub, Number(btn.dataset.secIdx));
@@ -2737,26 +3390,24 @@
       });
 
       el("btnSubAllNotes").addEventListener("click", () => {
-        if (sub.action === "practice") {
-          go("practice");
-        } else {
-          openFilteredLibrary({
-            type: sub.filterType || "",
-            search: sub.searchTerm || "",
-            pillId: sub.id
-          });
-        }
+        openFilteredLibrary({
+          type: sub.filterType || "",
+          search: sub.searchTerm || "",
+          pillId: sub.id
+        });
       });
 
-      el("btnSubPractice").addEventListener("click", () => go("practice"));
+      host.querySelectorAll("button[data-chap-check]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const chapter = btn.dataset.chapCheck;
+          toggleChapterCompleted(sub.id, chapter);
+          renderSubjectSyllabus(sub, safeIdx);
+        });
+      });
 
       host.querySelectorAll("button[data-chap-notes]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const chapter = btn.dataset.chapNotes;
-          if (sub.action === "practice") {
-            go("practice");
-            return;
-          }
           if (!session) {
             go("account");
             msg("authNotice", "Please sign in to open chapter PDFs and notes.");
@@ -2766,7 +3417,7 @@
             const { data } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
             items = data || [];
           }
-          const matches = findItemsForChapter(sub, chapter);
+          const matches = findItemsForChapter(sub, chapter).filter(m => !['mcq', 'mock_test'].includes(m.type));
           if (matches.length === 1) {
             openContent(matches[0].id);
           } else if (matches.length > 1) {
@@ -2777,12 +3428,671 @@
         });
       });
 
+      host.querySelectorAll("button[data-chap-quiz]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const chapter = btn.dataset.chapQuiz;
+          openChapterMCQQuiz(sub, chapter);
+        });
+      });
+
       host.querySelectorAll("button[data-chap-ai]").forEach(btn => {
         btn.addEventListener("click", () => {
           const chapter = btn.dataset.chapAi;
-          const subjTitle = btn.dataset.subTitle;
           go("ai");
-          askExamDeskAI(`Give me a crisp, high-yield SSC & Railway revision summary, key rules/formulas, and 3 exam MCQs for the chapter: "${chapter}" (${subjTitle}).`);
+          const req = buildChapterAIRequest(sub, chapter);
+          askExamDeskAI(req.prompt, false, req.display);
+        });
+      });
+    }
+
+    /* ---------------- DYNAMIC 10-QUESTION CHAPTER MCQ QUIZ ENGINE ---------------- */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeLevelTag(rawLevel, fallbackIdx = 0) {
+      const lv = String(rawLevel || "").toLowerCase().trim();
+      if (lv.startsWith("adv") || lv.startsWith("hard") || lv.startsWith("tier-2") || lv.startsWith("tier 2")) {
+        return "Advance";
+      }
+      if (lv.startsWith("int") || lv.startsWith("med") || lv.startsWith("mod")) {
+        return "Intermediate";
+      }
+      if (lv.startsWith("bas") || lv.startsWith("easy")) {
+        return "Basic";
+      }
+      const cycle = ["Basic", "Intermediate", "Advance"];
+      return cycle[fallbackIdx % cycle.length];
+    }
+
+    function parseAnswerIndex(rawAnswer, options) {
+      if (typeof rawAnswer === "number" && Number.isInteger(rawAnswer) && rawAnswer >= 0 && rawAnswer < options.length) {
+        return rawAnswer;
+      }
+      const s = String(rawAnswer ?? "").trim();
+      if (/^[0-3]$/.test(s)) return Number(s);
+      const letterMatch = s.match(/^(?:option\s*)?([a-d])(?:[).:\s]|$)/i);
+      if (letterMatch) {
+        const idx = letterMatch[1].toUpperCase().charCodeAt(0) - 65;
+        if (idx >= 0 && idx < options.length) return idx;
+      }
+      const lowerAns = s.toLowerCase();
+      const textIdx = options.findIndex(o => String(o).trim().toLowerCase() === lowerAns);
+      return textIdx >= 0 ? textIdx : 0;
+    }
+
+    function normalizeQuizQuestion(rawQ, fallbackIdx = 0) {
+      if (!rawQ || !Array.isArray(rawQ.options) || rawQ.options.length < 4) return null;
+      const cleanOpts = rawQ.options.slice(0, 4).map(o => String(o ?? "").trim());
+      if (cleanOpts.some(o => !o)) return null;
+      const correctIdx = parseAnswerIndex(rawQ.answer, cleanOpts);
+      const indexed = cleanOpts.map((text, idx) => ({ text, isCorrect: idx === correctIdx }));
+      const shuffled = shuffleArray(indexed);
+      const newAnswer = shuffled.findIndex(o => o.isCorrect);
+      return {
+        q: String(rawQ.q || "").trim(),
+        options: shuffled.map(o => o.text),
+        answer: newAnswer >= 0 ? newAnswer : 0,
+        level: normalizeLevelTag(rawQ.level, fallbackIdx),
+        explanation: String(rawQ.explanation || "").trim()
+      };
+    }
+
+    /* ---------------- NON-REPEATING PER-USER CHAPTER QUIZ ENGINE ---------------- */
+    function normalizeQuestionTextKey(qText) {
+      return String(qText || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getSeenQuestionsKey(subId, chapter) {
+      return `examdesk_seen_qs_${getActiveUserKey()}_${subId}::${chapter.toLowerCase().trim()}`;
+    }
+
+    function getSeenQuestionHashes(subId, chapter) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(getSeenQuestionsKey(subId, chapter)) || "[]");
+        return new Set(Array.isArray(raw) ? raw : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markQuestionsAsSeen(subId, chapter, questionList) {
+      try {
+        const key = getSeenQuestionsKey(subId, chapter);
+        const existing = getSeenQuestionHashes(subId, chapter);
+        for (const item of (questionList || [])) {
+          const h = normalizeQuestionTextKey(item?.q);
+          if (h) existing.add(h);
+        }
+        // Keep up to 500 seen question signatures for this user + chapter
+        const trimmed = Array.from(existing).slice(-500);
+        localStorage.setItem(key, JSON.stringify(trimmed));
+      } catch {}
+    }
+
+    function resetSeenQuestionsForChapter(subId, chapter) {
+      try {
+        localStorage.removeItem(getSeenQuestionsKey(subId, chapter));
+      } catch {}
+    }
+
+    function getChapterQuizCacheKey(subId, chapter) {
+      return `examdesk_qcache_v5_${subId}::${chapter.toLowerCase().trim()}`;
+    }
+
+    function saveChapterQuizCache(subId, chapter, newQs) {
+      try {
+        const key = getChapterQuizCacheKey(subId, chapter);
+        const existing = JSON.parse(localStorage.getItem(key) || "[]");
+        const seen = new Set(existing.map(x => normalizeQuestionTextKey(x?.q)));
+        for (const item of (newQs || [])) {
+          const norm = normalizeQuestionTextKey(item?.q);
+          if (norm && !seen.has(norm)) {
+            seen.add(norm);
+            existing.push(item);
+          }
+        }
+        localStorage.setItem(key, JSON.stringify(existing.slice(-150)));
+      } catch {}
+    }
+
+    function loadChapterQuizCache(subId, chapter) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(getChapterQuizCacheKey(subId, chapter)) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function extractJsonQuestionsArray(rawText) {
+      let cleaned = String(rawText || "").trim();
+      cleaned = cleaned.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+      const startArr = cleaned.indexOf("[");
+      const endArr = cleaned.lastIndexOf("]");
+      if (startArr === -1 || endArr === -1 || endArr <= startArr) return [];
+      const slice = cleaned.slice(startArr, endArr + 1);
+      try {
+        const parsed = JSON.parse(slice);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        const recovered = [];
+        const objMatches = slice.match(/\{[^{}]*"q"\s*:\s*"[^"]+"[^{}]*"options"\s*:\s*\[[^\]]+\][^{}]*\}/g) || [];
+        for (const m of objMatches) {
+          try {
+            const obj = JSON.parse(m);
+            if (obj && obj.q && Array.isArray(obj.options)) recovered.push(obj);
+          } catch {}
+        }
+        return recovered;
+      }
+    }
+
+    const QUIZ_FOCUS_ANGLES = [
+      "direct formula & numerical problem solving",
+      "previous year shift-style conceptual trap & exception",
+      "statement-based & assertion-reason exam question",
+      "shortcut, ratio, unit-conversion & comparative question",
+      "high-weightage exam fact, date, article, rule or application"
+    ];
+
+    /* ---------------- 100% AI-GENERATED NON-REPEATING CHAPTER QUIZ ENGINE ---------------- */
+    function isQuestionRelevantToChapter(qObj, chapterName, subTitle) {
+      if (!qObj || !qObj.q || !Array.isArray(qObj.options) || qObj.options.length < 4) return false;
+      const qStr = String(qObj.q).trim();
+      if (qStr.length < 10) return false;
+      const qLower = qStr.toLowerCase();
+
+      const cleanOpts = qObj.options.slice(0, 4).map(o => String(o ?? "").trim());
+      if (cleanOpts.some(o => !o) || new Set(cleanOpts.map(o => o.toLowerCase())).size < 4) return false;
+
+      // Reject generic meta/study-advice questions that are NOT real exam questions
+      const metaPhrases = [
+        "what is the primary focus when solving",
+        "which approach works best for",
+        "which approach works best when",
+        "in higher-difficulty (ssc tier-2",
+        "when revising",
+        "how can a student reduce calculation or reading time",
+        "suppose a tricky question",
+        "what is the fastest way to check accuracy",
+        "when two cases or sub-parts appear",
+        "during exam revision",
+        "what is the main goal of taking a 10-mcq quiz",
+        "after submitting a quiz on",
+        "what helps you improve fastest",
+        "under a timer, how should you verify",
+        "why is reading every word of the question vital",
+        "what should be checked first",
+        "core rule or principle tested in standard exam questions",
+        "directly associated with studying"
+      ];
+      if (metaPhrases.some(mp => qLower.includes(mp))) return false;
+
+      return true;
+    }
+
+    async function fetchQuizBatchWithTimeout(sub, chapter, count, seed, avoidList = [], angleHint = "", timeoutMs = 45000, externalSignal = null) {
+      const avoidSample = avoidList.slice(-20).map(t => t.slice(0, 70)).join(" | ");
+      const compactPrompt = [
+        `Generate ${count} UNIQUE, REAL Indian competitive exam MCQs (SSC CGL, CHSL, MTS, GD, RRB NTPC, Group D) strictly on the chapter "${chapter}" of subject "${sub.title}".`,
+        angleHint ? `Focus angle: ${angleHint}.` : "",
+        `STRICT RULES:`,
+        `1. EVERY question MUST be strictly from the chapter "${chapter}" ONLY — do NOT mix questions from any other chapter or subject.`,
+        `2. Include a clear progression: ~4 Basic, ~3 Intermediate, ~3 Advance level exam questions.`,
+        `3. Every question MUST be an actual exam question (real calculation, grammar/vocab, or factual/conceptual question) with 4 distinct options.`,
+        `4. NEVER write meta-questions about how to study, revise, or take quizzes.`,
+        `5. Write clean plain text (no LaTeX like \\frac or \\boxed).`,
+        avoidSample ? `6. DO NOT repeat or paraphrase any of these previously asked questions: [${avoidSample}].` : "",
+        `Randomization Seed: ${seed}.`,
+        `Reply ONLY with a valid JSON array:`,
+        `[{"q":"...","options":["opt1","opt2","opt3","opt4"],"answer":0,"level":"Basic|Intermediate|Advance","explanation":"concise 1-line solution"}]`
+      ].filter(Boolean).join(" ");
+
+      const endpoints = [
+        async (signal) => {
+          const res = await fetch("https://text.pollinations.ai/openai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal,
+            body: JSON.stringify({
+              model: "openai",
+              messages: [
+                {
+                  role: "system",
+                  content: `You are an expert SSC & Railway exam paper setter. Generate real exam MCQs strictly on the chapter "${chapter}" (${sub.title}). Never mix questions from other chapters or subjects, and never repeat previously asked questions. Output ONLY a valid JSON array.`
+                },
+                { role: "user", content: compactPrompt }
+              ],
+              temperature: 0.85,
+              seed
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          return data?.choices?.[0]?.message?.content || "";
+        },
+        async (signal) => {
+          const url = `https://text.pollinations.ai/${encodeURIComponent(compactPrompt)}?seed=${seed}&model=openai`;
+          const res = await fetch(url, { signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.text();
+        }
+      ];
+
+      for (const callFn of endpoints) {
+        if (externalSignal?.aborted) return [];
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const onExternalAbort = () => controller.abort();
+        if (externalSignal) externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+        try {
+          const raw = await callFn(controller.signal);
+          clearTimeout(timer);
+          if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
+          const parsed = extractJsonQuestionsArray(raw)
+            .filter(qItem => isQuestionRelevantToChapter(qItem, chapter, sub.title))
+            .map((qItem, idx) => normalizeQuizQuestion(qItem, idx))
+            .filter(Boolean);
+          if (parsed.length > 0) {
+            return parsed;
+          }
+        } catch {
+          clearTimeout(timer);
+          if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
+        }
+      }
+      return [];
+    }
+
+    function sortQuestionsByLevel(deck) {
+      const rank = { Basic: 0, Intermediate: 1, Advance: 2 };
+      return deck.slice().sort((a, b) => (rank[a.level] ?? 1) - (rank[b.level] ?? 1));
+    }
+
+    async function openChapterMCQQuiz(sub, chapter) {
+      stopQuizTimer();
+      const existing = el("readerModal");
+      if (existing) existing.remove();
+
+      let cancelled = false;
+      let loadTimer = null;
+      const abortCtrl = new AbortController();
+
+      const modal = document.createElement("div");
+      modal.id = "readerModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="quiz-modal-box" id="chapterQuizModalBody">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span class="tag">${escapeHtml(sub.title.split(' (')[0])} • ${escapeHtml(chapter)}</span>
+            <button class="ghost" id="closeQuizModalBtn">Cancel ✕</button>
+          </div>
+          <h2 style="margin:10px 0 2px;">🧩 ${escapeHtml(chapter)}</h2>
+          <div class="quiz-loader-wrap">
+            <div class="quiz-spinner"></div>
+            <div class="quiz-load-status" id="quizLoadStatus">AI is generating 10 fresh "${escapeHtml(chapter)}" MCQs... (8%)</div>
+            <div class="quiz-load-bar-bg">
+              <div class="quiz-load-bar-fill" id="quizLoadBarFill" style="width:8%;"></div>
+            </div>
+            <div class="quiz-load-sub" id="quizLoadSub">Creating Basic → Intermediate → Advance exam questions (please wait while AI prepares your test)</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      const closeModal = () => {
+        cancelled = true;
+        abortCtrl.abort();
+        if (loadTimer) clearInterval(loadTimer);
+        stopQuizTimer();
+        modal.remove();
+      };
+      el("closeQuizModalBtn").addEventListener("click", closeModal);
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+      const updateLoader = (pct, statusText, subText) => {
+        if (cancelled) return;
+        const bar = el("quizLoadBarFill");
+        const st = el("quizLoadStatus");
+        const sb = el("quizLoadSub");
+        if (bar) bar.style.width = `${Math.min(96, pct)}%`;
+        if (st && statusText) st.textContent = `${statusText} (${Math.min(96, Math.round(pct))}%)`;
+        if (sb && subText) sb.textContent = subText;
+      };
+
+      let visualPct = 8;
+      let elapsedSec = 0;
+      loadTimer = setInterval(() => {
+        if (cancelled) return clearInterval(loadTimer);
+        elapsedSec += 1;
+        if (visualPct < 90) {
+          visualPct += visualPct < 55 ? 3.5 : 1.2;
+        }
+        const subMsg = elapsedSec < 6
+          ? `Generating Basic → Intermediate → Advance questions for "${chapter}"...`
+          : elapsedSec < 15
+            ? `AI is crafting 10 unseen "${chapter}" exam questions (${elapsedSec}s)...`
+            : `Still working with AI to finalize unique "${chapter}" questions (${elapsedSec}s)...`;
+        updateLoader(visualPct, `AI generating "${chapter}" quiz...`, subMsg);
+      }, 1000);
+
+      const seenHashes = getSeenQuestionHashes(sub.id, chapter);
+      const selectedDeck = [];
+      const deckHashes = new Set();
+
+      const tryAddUniqueQuestion = (qObj, idx = 0) => {
+        if (selectedDeck.length >= 10 || !qObj) return false;
+        const norm = normalizeQuizQuestion(qObj, idx);
+        if (!norm) return false;
+        const h = normalizeQuestionTextKey(norm.q);
+        if (!h || seenHashes.has(h) || deckHashes.has(h)) return false;
+        deckHashes.add(h);
+        selectedDeck.push(norm);
+        return true;
+      };
+
+      /* 1. Optional admin-uploaded MCQs for this specific chapter in Supabase */
+      try {
+        if (!items.length && db) {
+          const { data } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
+          items = data || [];
+        }
+        const uploadedQuizzes = findItemsForChapter(sub, chapter).filter(m => ['mcq', 'mock_test'].includes(m.type));
+        for (const qItem of uploadedQuizzes) {
+          try {
+            const parsed = JSON.parse(qItem.body || "[]");
+            if (Array.isArray(parsed)) {
+              shuffleArray(parsed).forEach((rawQ, idx) => tryAddUniqueQuestion(rawQ, idx));
+            }
+          } catch {}
+        }
+      } catch {}
+
+      if (cancelled) return;
+
+      /* 2. Live AI generation — wait patiently and retry up to 3 attempts until 10 unseen chapter questions are ready */
+      const avoidList = Array.from(seenHashes).slice(-20);
+      for (let attempt = 1; attempt <= 3 && selectedDeck.length < 10 && !cancelled; attempt++) {
+        const needed = 10 - selectedDeck.length;
+        const askCount = Math.max(needed + 3, 12);
+        const seed = Math.floor(Math.random() * 10000000) + attempt * 97;
+        const angleHint = QUIZ_FOCUS_ANGLES[(attempt - 1 + Math.floor(Math.random() * QUIZ_FOCUS_ANGLES.length)) % QUIZ_FOCUS_ANGLES.length];
+
+        if (attempt > 1) {
+          updateLoader(
+            Math.max(visualPct, 60 + attempt * 10),
+            `AI generated ${selectedDeck.length}/10 unique questions, fetching remaining ${needed}...`,
+            `Ensuring 100% unseen "${chapter}" questions (attempt ${attempt}/3)`
+          );
+        }
+
+        const currentAvoid = [...avoidList, ...selectedDeck.map(x => x.q)];
+        const liveBatch = await fetchQuizBatchWithTimeout(sub, chapter, askCount, seed, currentAvoid, angleHint, 45000, abortCtrl.signal);
+        if (!cancelled && liveBatch.length > 0) {
+          liveBatch.forEach((lq, idx) => tryAddUniqueQuestion(lq, idx));
+        }
+      }
+
+      clearInterval(loadTimer);
+      if (cancelled) return;
+
+      if (selectedDeck.length === 0) {
+        const host = el("chapterQuizModalBody");
+        if (host) {
+          host.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <span class="tag">${escapeHtml(sub.title.split(' (')[0])} • ${escapeHtml(chapter)}</span>
+              <button class="ghost" id="closeRetryModalBtn">Close ✕</button>
+            </div>
+            <h2 style="margin:12px 0 6px;">🧩 ${escapeHtml(chapter)}</h2>
+            <div class="notice">AI took longer than expected or your internet connection interrupted the request. Please tap Retry to generate your 10 fresh "${escapeHtml(chapter)}" questions.</div>
+            <div style="display:flex;gap:10px;margin-top:14px;">
+              <button type="button" id="btnRetryAIQuiz">🔄 Retry AI Quiz</button>
+              <button type="button" class="ghost" id="btnCancelAIQuiz">Cancel</button>
+            </div>
+          `;
+          el("closeRetryModalBtn").addEventListener("click", closeModal);
+          el("btnCancelAIQuiz").addEventListener("click", closeModal);
+          el("btnRetryAIQuiz").addEventListener("click", () => openChapterMCQQuiz(sub, chapter));
+        }
+        return;
+      }
+
+      const balancedDeck = sortQuestionsByLevel(selectedDeck.slice(0, 10));
+      markQuestionsAsSeen(sub.id, chapter, balancedDeck);
+      renderModalQuizQuestions(sub, chapter, balancedDeck, closeModal);
+    }
+
+    function renderModalQuizQuestions(sub, chapter, qs, closeModal) {
+      const host = el("chapterQuizModalBody");
+      if (!host) return;
+
+      let secondsLeft = qs.length * 45;
+      let submitted = false;
+
+      let html = `
+        <div class="quiz-topbar" style="position:static;margin-bottom:14px;">
+          <div>
+            <strong style="font-size:16.5px;">🧩 ${escapeHtml(chapter)}</strong>
+            <div class="small">${escapeHtml(sub.title.split(' (')[0])} • ${qs.length} Questions</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="timer-badge" id="quizTimer">--:--</span>
+            <button type="button" class="ghost" id="btnCloseModalQuizTop">Close ✕</button>
+          </div>
+        </div>
+      `;
+
+      qs.forEach((q, i) => {
+        html += `
+          <div class="card" style="margin:10px 0;padding:16px;" id="mQCard${i}">
+            <div style="margin-bottom:6px;"><span class="q-level-badge q-level-${(q.level || 'basic').toLowerCase()}">${escapeHtml(q.level || 'Basic')}</span></div>
+            <b>${i + 1}. ${escapeHtml(cleanMathNotation(q.q))}</b>
+            ${(q.options || []).map((o, j) => `
+              <label class="quizopt" id="mOptLabel_${i}_${j}">
+                <input type="radio" name="mq${i}" value="${j}">
+                <span>${escapeHtml(cleanMathNotation(o))}</span>
+              </label>
+            `).join("")}
+            <div class="small" id="mex${i}" style="margin-top:8px;font-weight:600;"></div>
+          </div>
+        `;
+      });
+
+      html += `
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;">
+          <button type="button" id="btnSubmitModalQuiz">Submit Answers</button>
+          <button type="button" class="secondary hidden" id="btnNewSetModalQuiz">🔄 New 10 Questions</button>
+          <button type="button" class="ghost hidden" id="btnDoneModalQuiz">Done</button>
+        </div>
+        <div id="modalScoreBox" style="margin-top:14px;"></div>
+      `;
+
+      host.innerHTML = html;
+
+      const formatTime = sec => {
+        const m = Math.floor(sec / 60).toString().padStart(2, "0");
+        const s = (sec % 60).toString().padStart(2, "0");
+        return `⏱️ ${m}:${s}`;
+      };
+
+      const timerEl = el("quizTimer");
+      timerEl.textContent = formatTime(secondsLeft);
+
+      const submitModalQuiz = () => {
+        if (submitted) return;
+        submitted = true;
+        stopQuizTimer();
+
+        let score = 0;
+        qs.forEach((q, i) => {
+          const chosen = host.querySelector(`input[name=mq${i}]:checked`);
+          const chosenVal = chosen ? Number(chosen.value) : -1;
+          const correctVal = Number(q.answer);
+          const ok = chosenVal === correctVal;
+          if (ok) score++;
+
+          host.querySelectorAll(`input[name=mq${i}]`).forEach(inp => inp.disabled = true);
+          const correctLabel = el(`mOptLabel_${i}_${correctVal}`);
+          if (correctLabel) correctLabel.classList.add("correct-opt");
+          if (!ok && chosenVal >= 0) {
+            const wrongLabel = el(`mOptLabel_${i}_${chosenVal}`);
+            if (wrongLabel) wrongLabel.classList.add("wrong-opt");
+          }
+
+          el("mex" + i).textContent = (ok ? "✅ Correct. " : "❌ Incorrect. ") + cleanMathNotation(q.explanation || "");
+        });
+
+        recordTestResult(`${chapter} (${sub.title.split(' (')[0]})`, score, qs.length, sub.id, chapter);
+        const pct = Math.round((score / qs.length) * 100);
+        el("modalScoreBox").innerHTML = `
+          <div class="notice success">
+            <strong style="font-size:17px;">Your Score: ${score} / ${qs.length} (${pct}%)</strong>
+            <div class="small" style="margin-top:4px;">XP and accuracy updated in your Study Progress tracker.</div>
+          </div>
+        `;
+        el("btnSubmitModalQuiz").classList.add("hidden");
+        el("btnNewSetModalQuiz").classList.remove("hidden");
+        el("btnDoneModalQuiz").classList.remove("hidden");
+      };
+
+      quizTimerInterval = setInterval(() => {
+        secondsLeft--;
+        if (timerEl) {
+          timerEl.textContent = formatTime(Math.max(0, secondsLeft));
+          if (secondsLeft <= 30) timerEl.classList.add("low");
+        }
+        if (secondsLeft <= 0) submitModalQuiz();
+      }, 1000);
+
+      el("btnCloseModalQuizTop").addEventListener("click", closeModal);
+      el("btnSubmitModalQuiz").addEventListener("click", submitModalQuiz);
+      el("btnDoneModalQuiz").addEventListener("click", closeModal);
+      el("btnNewSetModalQuiz").addEventListener("click", () => openChapterMCQQuiz(sub, chapter));
+    }
+
+    /* ---------------- HOMEPAGE ADVANCED SEARCH ENGINE ---------------- */
+    function runHomeAdvancedSearch() {
+      const inputEl = el("homeSearchInput");
+      const subjFilter = el("homeSearchSubject")?.value || "";
+      const scopeFilter = el("homeSearchScope")?.value || "all";
+      const resBox = el("homeSearchResults");
+      const clearBtn = el("btnClearHomeSearch");
+      if (!inputEl || !resBox) return;
+
+      const rawQ = inputEl.value.trim();
+      const q = rawQ.toLowerCase();
+      if (clearBtn) clearBtn.classList.toggle("hidden", !rawQ && !subjFilter);
+
+      if (!q && !subjFilter) {
+        resBox.classList.add("hidden");
+        resBox.innerHTML = "";
+        return;
+      }
+
+      const chapterMatches = [];
+      if (scopeFilter === "all" || scopeFilter === "chapters") {
+        for (const sub of EXAM_SUBJECTS) {
+          if (subjFilter && sub.id !== subjFilter) continue;
+          (sub.sections || []).forEach((sec, secIdx) => {
+            sec.chapters.forEach(chap => {
+              const hay = `${chap} ${sec.name} ${sub.title}`.toLowerCase();
+              if (!q || hay.includes(q)) {
+                chapterMatches.push({ sub, secIdx, secName: sec.name, chapter: chap });
+              }
+            });
+          });
+        }
+      }
+
+      const pdfMatches = [];
+      if (scopeFilter === "all" || scopeFilter === "pdfs") {
+        const selectedSubObj = EXAM_SUBJECTS.find(s => s.id === subjFilter);
+        const subKey = selectedSubObj
+          ? (selectedSubObj.searchTerm || selectedSubObj.title.split(" (")[0]).toLowerCase()
+          : "";
+        for (const it of (items || [])) {
+          if (['mcq', 'mock_test'].includes(it.type)) continue;
+          const hay = `${it.title || ""} ${it.subject || ""} ${it.body || ""} ${it.exam || ""}`.toLowerCase();
+          if (subKey && !hay.includes(subKey) && !(selectedSubObj?.filterType && it.type === selectedSubObj.filterType)) continue;
+          if (!q || hay.includes(q)) {
+            pdfMatches.push(it);
+          }
+        }
+      }
+
+      resBox.classList.remove("hidden");
+      if (!chapterMatches.length && !pdfMatches.length) {
+        resBox.innerHTML = `<div class="small" style="padding:8px;">No matching chapters or uploaded PDFs found for "${escapeHtml(rawQ)}".</div>`;
+        return;
+      }
+
+      let outHtml = "";
+      chapterMatches.slice(0, 18).forEach(m => {
+        const done = isChapterCompleted(m.sub.id, m.chapter);
+        outHtml += `
+          <div class="hs-item">
+            <div style="min-width:0;">
+              <div class="small">${m.sub.icon} ${escapeHtml(m.sub.title.split(' (')[0])} • ${done ? '✅ Completed' : 'Chapter'}</div>
+              <b>${escapeHtml(m.chapter)}</b>
+            </div>
+            <div style="display:flex;gap:6px;flex:none;">
+              <button type="button" class="secondary" style="padding:6px 10px;font-size:12px;" data-hs-open-sub="${m.sub.id}" data-hs-sec="${m.secIdx}">Open</button>
+              <button type="button" style="background:var(--green);padding:6px 10px;font-size:12px;" data-hs-quiz-sub="${m.sub.id}" data-hs-quiz-chap="${escapeHtml(m.chapter)}">🧩 Quiz</button>
+            </div>
+          </div>
+        `;
+      });
+
+      pdfMatches.slice(0, 10).forEach(it => {
+        outHtml += `
+          <div class="hs-item">
+            <div style="min-width:0;">
+              <div class="small">📄 Uploaded ${escapeHtml(it.type.toUpperCase())} • ${escapeHtml(it.subject || it.exam)}</div>
+              <b>${escapeHtml(it.title)}</b>
+            </div>
+            <button type="button" style="padding:6px 11px;font-size:12px;" data-hs-pdf-id="${it.id}">Open PDF →</button>
+          </div>
+        `;
+      });
+
+      resBox.innerHTML = outHtml;
+
+      resBox.querySelectorAll("button[data-hs-open-sub]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = EXAM_SUBJECTS.find(x => x.id === btn.dataset.hsOpenSub);
+          if (s) {
+            renderSubjectSyllabus(s, Number(btn.dataset.hsSec || 0));
+            go("subjectView");
+          }
+        });
+      });
+
+      resBox.querySelectorAll("button[data-hs-quiz-sub]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = EXAM_SUBJECTS.find(x => x.id === btn.dataset.hsQuizSub);
+          if (s) openChapterMCQQuiz(s, btn.dataset.hsQuizChap);
+        });
+      });
+
+      resBox.querySelectorAll("button[data-hs-pdf-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!session) {
+            go("account");
+            msg("authNotice", "Please sign in to open PDFs and study notes.");
+            return;
+          }
+          openContent(btn.dataset.hsPdfId);
         });
       });
     }
@@ -2812,11 +4122,16 @@
 
       /* 4 Quick-Action Cards on Home */
       bindCardClick('cardQuickLibrary', () => openFilteredLibrary());
-      bindCardClick('cardQuickPractice', () => go('practice'));
+      bindCardClick('cardQuickSubjects', () => {
+        go('library');
+        setTimeout(() => el('subjectsHubGrid')?.scrollIntoView({ behavior: 'smooth' }), 60);
+      });
       bindCardClick('cardQuickAI', () => go('ai'));
-      bindCardClick('cardQuickAccuracy', () => go(session ? 'dashboard' : 'account'));
+      bindCardClick('cardQuickAccuracy', () => go('progress'));
 
-      /* 9 Dedicated Subject Section Cards on Home */
+      el('btnBackHomeFromProgress')?.addEventListener('click', () => go('home'));
+
+      /* Subject Cards inside Study Library */
       el('subjectsHubGrid').querySelectorAll('.subject-card[data-sub-id]').forEach(card => {
         const subId = card.dataset.subId;
         card.addEventListener('click', () => openSubjectSection(subId));
@@ -2828,33 +4143,8 @@
         });
       });
 
-      /* Subject Pills inside Study Library */
-      el('librarySubjectPills').querySelectorAll('button[data-pill-sub]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pillId = btn.dataset.pillSub;
-          if (pillId === "all") {
-            openFilteredLibrary({ pillId: "all" });
-          } else {
-            const sub = EXAM_SUBJECTS.find(s => s.id === pillId);
-            if (sub) {
-              openFilteredLibrary({
-                type: sub.filterType || "",
-                search: sub.searchTerm || "",
-                pillId: sub.id
-              });
-            }
-          }
-        });
-      });
-
-
-
       /* AI Chat Events */
       el('btnClearChat').addEventListener('click', resetChatWelcome);
-
-      el('aiPromptChips').querySelectorAll('button[data-prompt]').forEach(btn => {
-        btn.addEventListener('click', () => askExamDeskAI(btn.dataset.prompt));
-      });
 
       el('aiChatForm').addEventListener('submit', e => {
         e.preventDefault();
@@ -2868,9 +4158,7 @@
         }
       });
 
-      el('btnResetFilters').addEventListener('click', () => {
-        openFilteredLibrary({ pillId: 'all' });
-      });
+      el('searchContent')?.addEventListener('input', runLibraryAdvancedSearch);
 
       el('loginTab').addEventListener('click', () => setAuthMode('login'));
       el('signupTab').addEventListener('click', () => setAuthMode('signup'));
@@ -2905,14 +4193,43 @@
       });
 
       el('btnSignOut').addEventListener('click', signOut);
-      el('btnDashLibrary').addEventListener('click', () => openFilteredLibrary());
-      el('btnDashPractice').addEventListener('click', () => go('practice'));
+      el('btnDashAskAI')?.addEventListener('click', () => go('ai'));
+      el('dashTargetExam')?.addEventListener('change', e => saveDashPrefs({ targetExam: e.target.value }));
+      el('dashDailyGoal')?.addEventListener('change', e => {
+        const val = e.target.value;
+        saveDashPrefs({ dailyGoal: val });
+        el('dashCustomGoalWrap')?.classList.toggle('hidden', val !== '__custom__');
+        if (val === '__custom__') el('dashCustomGoalInput')?.focus();
+      });
+      el('btnSaveCustomGoal')?.addEventListener('click', () => {
+        const customVal = (el('dashCustomGoalInput')?.value || '').trim();
+        saveDashPrefs({ dailyGoal: '__custom__', customDailyGoal: customVal });
+        if (el('dashCustomGoalStatus')) {
+          el('dashCustomGoalStatus').textContent = customVal ? 'Custom target saved ✓' : 'Cleared';
+          setTimeout(() => { if (el('dashCustomGoalStatus')) el('dashCustomGoalStatus').textContent = ''; }, 2000);
+        }
+      });
+      el('dashExamDate')?.addEventListener('change', e => {
+        saveDashPrefs({ examDate: e.target.value });
+        updateCountdownDisplay(e.target.value);
+      });
+      el('btnResetExamDate')?.addEventListener('click', () => {
+        if (el('dashExamDate')) el('dashExamDate').value = '';
+        saveDashPrefs({ examDate: '' });
+        updateCountdownDisplay('');
+      });
+      el('btnSaveDashNotes')?.addEventListener('click', () => {
+        saveDashPrefs({ quickNotes: el('dashQuickNotes')?.value || '' });
+        if (el('dashSaveStatus')) {
+          el('dashSaveStatus').textContent = 'Saved ✓';
+          setTimeout(() => { if (el('dashSaveStatus')) el('dashSaveStatus').textContent = ''; }, 2000);
+        }
+      });
+
       el('btnDashAdmin').addEventListener('click', () => go('admin'));
       el('btnBackDash').addEventListener('click', () => go('dashboard'));
 
-      ['searchContent', 'filterExam', 'filterType'].forEach(id => {
-        el(id).addEventListener('input', renderContent);
-      });
+
 
       el('cType').addEventListener('change', updateQuizBuilderVisibility);
       el('addQuestionBtn').addEventListener('click', addQuizQuestion);
@@ -2959,8 +4276,7 @@
           el('contentForm').reset(); if(el('singleFileLabel')) el('singleFileLabel').textContent = 'Tap here to choose a PDF file'; populateAdminSections();
           quizQuestions = [];
           renderQuestionPreview();
-          initAdminSelectors();
-      updateQuizBuilderVisibility();
+          updateQuizBuilderVisibility();
           msg('adminNotice', 'Content saved successfully.', true);
           await loadAdminList();
         } catch (err) {
@@ -3038,21 +4354,120 @@
 
     async function loadLibrary() {
       gate('libraryGate');
-      el('libraryContent').classList.toggle('hidden', !session);
       if (!session || !db) return;
       const { data, error } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
-      if (error) {
-        el('contentList').textContent = error.message;
-        return;
+      if (!error && data) {
+        items = data;
       }
-      items = data || [];
       renderContent();
     }
 
+
+    function runLibraryAdvancedSearch() {
+      const inputEl = el("searchContent");
+      const resBox = el("librarySearchResults");
+      if (!inputEl || !resBox) return;
+
+      const rawQ = inputEl.value.trim();
+      const q = rawQ.toLowerCase();
+
+      if (!q) {
+        resBox.classList.add("hidden");
+        resBox.innerHTML = "";
+        return;
+      }
+
+      const terms = q.split(/\s+/).filter(Boolean);
+      const matchesAllTerms = (str) => terms.every(t => str.includes(t));
+
+      const chapMatches = [];
+      for (const sub of EXAM_SUBJECTS) {
+        (sub.sections || []).forEach((sec, secIdx) => {
+          sec.chapters.forEach(chap => {
+            const hay = `${chap} ${sec.name} ${sub.title} ${sub.badge}`.toLowerCase();
+            if (matchesAllTerms(hay)) {
+              chapMatches.push({ sub, secIdx, secName: sec.name, chapter: chap });
+            }
+          });
+        });
+      }
+
+      const fileMatches = (items || []).filter(it => {
+        const hay = `${it.title || ""} ${it.subject || ""} ${it.body || ""} ${it.exam || ""} ${it.type || ""}`.toLowerCase();
+        return matchesAllTerms(hay);
+      });
+
+      resBox.classList.remove("hidden");
+      if (!chapMatches.length && !fileMatches.length) {
+        resBox.innerHTML = `<div class="small" style="padding:8px;">No chapters or uploaded materials found for "${escapeHtml(rawQ)}".</div>`;
+        return;
+      }
+
+      let htmlOut = "";
+      chapMatches.slice(0, 20).forEach(m => {
+        const done = isChapterCompleted(m.sub.id, m.chapter);
+        htmlOut += `
+          <div class="hs-item">
+            <div style="min-width:0;">
+              <div class="small">${m.sub.icon} ${escapeHtml(m.sub.title.split(' (')[0])} • ${escapeHtml(m.secName.replace(/^Section\s+[A-Z]:\s*/i, ''))} ${done ? '• ✅ Done' : ''}</div>
+              <b>${escapeHtml(m.chapter)}</b>
+            </div>
+            <div style="display:flex;gap:6px;flex:none;">
+              <button type="button" class="secondary" style="padding:6px 10px;font-size:12px;" data-ls-sub="${m.sub.id}" data-ls-sec="${m.secIdx}">Open</button>
+              <button type="button" style="background:var(--green);padding:6px 10px;font-size:12px;" data-ls-qsub="${m.sub.id}" data-ls-qchap="${escapeHtml(m.chapter)}">🧩 Quiz</button>
+            </div>
+          </div>
+        `;
+      });
+
+      fileMatches.slice(0, 12).forEach(it => {
+        htmlOut += `
+          <div class="hs-item">
+            <div style="min-width:0;">
+              <div class="small">📄 ${escapeHtml((it.type || 'file').toUpperCase())} • ${escapeHtml(it.subject || it.exam || 'General')}</div>
+              <b>${escapeHtml(it.title)}</b>
+            </div>
+            <button type="button" style="padding:6px 11px;font-size:12px;" data-ls-open-id="${it.id}">Open →</button>
+          </div>
+        `;
+      });
+
+      resBox.innerHTML = htmlOut;
+
+      resBox.querySelectorAll("button[data-ls-sub]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = EXAM_SUBJECTS.find(x => x.id === btn.dataset.lsSub);
+          if (s) {
+            renderSubjectSyllabus(s, Number(btn.dataset.lsSec || 0));
+            go("subjectView");
+          }
+        });
+      });
+
+      resBox.querySelectorAll("button[data-ls-qsub]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = EXAM_SUBJECTS.find(x => x.id === btn.dataset.lsQsub);
+          if (s) openChapterMCQQuiz(s, btn.dataset.lsQchap);
+        });
+      });
+
+      resBox.querySelectorAll("button[data-ls-open-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!session) {
+            go("account");
+            msg("authNotice", "Please sign in to open study files.");
+            return;
+          }
+          openContent(btn.dataset.lsOpenId);
+        });
+      });
+    }
+
     function renderContent() {
-      const q = (el('searchContent').value || '').toLowerCase();
-      const exam = el('filterExam').value;
-      const type = el('filterType').value;
+      if (!el('contentList')) return;
+      const q = (el('searchContent')?.value || '').toLowerCase();
+      const exam = el('filterExam')?.value || '';
+      const type = el('filterType')?.value || '';
       const filtered = items.filter(x =>
         (!exam || x.exam === exam || x.exam === 'Both') &&
         (!type || x.type === type) &&
@@ -3098,164 +4513,18 @@
         recordNoteRead();
         window.open(data.signedUrl, '_blank');
       } else if (['mcq', 'mock_test'].includes(x.type)) {
-        go('practice');
-        renderQuiz(x);
+        const subObj = EXAM_SUBJECTS.find(s => (s.searchTerm || s.title.split(' (')[0]).toLowerCase() === (x.subject || '').toLowerCase()) || EXAM_SUBJECTS[0];
+        openChapterMCQQuiz(subObj, x.title);
       } else {
         openReaderModal(x.title, `${x.exam} • ${x.subject || 'Study Notes'}`, x.body);
       }
     }
 
-    async function loadPractice() {
-      gate('practiceGate');
-      el('practiceList').classList.toggle('hidden', !session);
-      if (!session || !db) return;
-      const { data, error } = await db.from('content').select('*').eq('published', true).in('type', ['mcq', 'mock_test']).order('created_at', { ascending: false });
-      const listEl = el('practiceList');
-      if (error) {
-        listEl.textContent = error.message;
-        return;
-      }
-      window.practiceItems = data || [];
-      if (!data?.length) {
-        listEl.innerHTML = '<div class="empty">No tests published yet.</div>';
-        return;
-      }
-      listEl.innerHTML = data.map(x => `
-        <div class="contentitem">
-          <div>
-            <span class="tag">${escapeHtml(x.exam)} • ${escapeHtml(x.type.replace('_', ' '))}</span>
-            <h3>${escapeHtml(x.title)}</h3>
-            <div class="small">${escapeHtml(x.subject || 'Practice')}</div>
-          </div>
-          <button class="secondary" data-quiz-id="${x.id}">Start test</button>
-        </div>
-      `).join('');
-
-      listEl.querySelectorAll('button[data-quiz-id]').forEach(btn => {
-        btn.addEventListener('click', () => renderQuizById(btn.dataset.quizId));
-      });
-    }
-
-    function renderQuizById(id) {
-      const x = (window.practiceItems || []).find(a => a.id === id);
-      if (x) renderQuiz(x);
-    }
-
-    function renderQuiz(x) {
-      stopQuizTimer();
-      let qs;
-      try {
-        qs = JSON.parse(x.body || '[]');
-      } catch (e) {
-        return openReaderModal("Quiz Error", "Notice", "Quiz content is not valid.");
-      }
-      if (!Array.isArray(qs) || !qs.length) {
-        return openReaderModal("Quiz Error", "Notice", "No questions in this test.");
-      }
-
-      let secondsLeft = qs.length * 45;
-      let submitted = false;
-
-      const listEl = el('practiceList');
-      let html = `
-        <div class="quiz-topbar">
-          <div>
-            <strong style="font-size:17px;">${escapeHtml(x.title)}</strong>
-            <div class="small">${qs.length} Questions • Exam Mode</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="timer-badge" id="quizTimer">--:--</span>
-            <button class="ghost" id="btnExitQuiz">Exit</button>
-          </div>
-        </div>
-      `;
-
-      qs.forEach((q, i) => {
-        html += `
-          <div class="card" style="margin:12px 0" id="qCard${i}">
-            <b>${i + 1}. ${escapeHtml(q.q)}</b>
-            ${(q.options || []).map((o, j) => `
-              <label class="quizopt" id="optLabel_${i}_${j}">
-                <input type="radio" name="q${i}" value="${j}">
-                <span>${escapeHtml(o)}</span>
-              </label>
-            `).join('')}
-            <div class="small" id="ex${i}" style="margin-top:8px;font-weight:600;"></div>
-          </div>
-        `;
-      });
-
-      html += `
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px;">
-          <button id="btnSubmitQuiz">Submit answers</button>
-          <button class="secondary hidden" id="btnBackTests">Back to all tests</button>
-        </div>
-        <div id="scoreBox" style="margin-top:16px;"></div>
-      `;
-      listEl.innerHTML = html;
-
-      const formatTime = sec => {
-        const m = Math.floor(sec / 60).toString().padStart(2, '0');
-        const s = (sec % 60).toString().padStart(2, '0');
-        return `⏱️ ${m}:${s}`;
-      };
-
-      const timerEl = el('quizTimer');
-      timerEl.textContent = formatTime(secondsLeft);
-
-      const submitQuiz = () => {
-        if (submitted) return;
-        submitted = true;
-        stopQuizTimer();
-
-        let s = 0;
-        qs.forEach((q, i) => {
-          const chosen = document.querySelector(`input[name=q${i}]:checked`);
-          const chosenVal = chosen ? Number(chosen.value) : -1;
-          const correctVal = Number(q.answer);
-          const ok = chosenVal === correctVal;
-          if (ok) s++;
-
-          document.querySelectorAll(`input[name=q${i}]`).forEach(inp => inp.disabled = true);
-          const correctLabel = el(`optLabel_${i}_${correctVal}`);
-          if (correctLabel) correctLabel.classList.add('correct-opt');
-          if (!ok && chosenVal >= 0) {
-            const wrongLabel = el(`optLabel_${i}_${chosenVal}`);
-            if (wrongLabel) wrongLabel.classList.add('wrong-opt');
-          }
-
-          el('ex' + i).textContent = (ok ? '✅ Correct. ' : '❌ Incorrect. ') + (q.explanation || '');
-        });
-
-        recordTestResult(x.title, s, qs.length);
-        const pct = Math.round((s / qs.length) * 100);
-        el('scoreBox').innerHTML = `
-          <div class="notice success">
-            <strong style="font-size:17px;">Your Score: ${s} / ${qs.length} (${pct}%)</strong>
-            <div class="small" style="margin-top:4px;">Result saved to your Study Progress tracker.</div>
-          </div>
-        `;
-        el('btnSubmitQuiz').classList.add('hidden');
-        el('btnBackTests').classList.remove('hidden');
-      };
-
-      quizTimerInterval = setInterval(() => {
-        secondsLeft--;
-        timerEl.textContent = formatTime(Math.max(0, secondsLeft));
-        if (secondsLeft <= 30) timerEl.classList.add('low');
-        if (secondsLeft <= 0) submitQuiz();
-      }, 1000);
-
-      el('btnSubmitQuiz').addEventListener('click', submitQuiz);
-      el('btnExitQuiz').addEventListener('click', () => { stopQuizTimer(); loadPractice(); });
-      el('btnBackTests').addEventListener('click', () => { stopQuizTimer(); loadPractice(); });
-    }
-
-
     /* ---------------- ADMIN SMART CASCADING & BULK PDF UPLOADER ---------------- */
     let bulkPdfQueue = [];
     let allAdminItems = [];
 
+    let adminSelectorsBound = false;
     function initAdminSelectors() {
       const subSel = el("cSubject");
       const bulkSubSel = el("bulkDefaultSubject");
@@ -3340,8 +4609,16 @@
         renderBulkQueue();
       });
 
-      el("btnUploadAllBulk").addEventListener("click", processBulkUpload);
-      el("adminSearchInput")?.addEventListener("input", renderAdminListFiltered);
+      if (!adminSelectorsBound) {
+        adminSelectorsBound = true;
+        el("btnUploadAllBulk").addEventListener("click", processBulkUpload);
+        el("adminSearchInput")?.addEventListener("input", renderAdminListFiltered);
+        el("btnClearAdminSubject")?.addEventListener("click", () => {
+          selectedAdminSubjectId = null;
+          renderAdminSubjectSelector();
+          renderAdminListFiltered();
+        });
+      }
     }
 
     function autoDetectSubjectAndChapter(filenameText, fallbackSubjectVal) {
@@ -3618,54 +4895,160 @@
       if (session && profile?.role === 'admin') await loadAdminList();
     }
 
+    let selectedAdminSubjectId = null;
+
+    function itemBelongsToSubject(item, sub) {
+      if (!sub) return true;
+      const key = (sub.searchTerm || sub.title.split(' (')[0]).toLowerCase();
+      const hay = [item.subject, item.title, item.body, item.type].join(" ").toLowerCase();
+      return hay.includes(key) || (sub.filterType && item.type === sub.filterType);
+    }
+
     async function loadAdminList() {
       const { data, error } = await db.from('content').select('*').order('created_at', { ascending: false });
-      const listEl = el('adminList');
       if (error) {
-        listEl.textContent = error.message;
+        if (el('adminList')) el('adminList').textContent = error.message;
         return;
       }
       allAdminItems = data || [];
       items = allAdminItems.filter(x => x.published);
-      renderSyllabusCoverage();
+      renderAdminSubjectSelector();
       renderAdminListFiltered();
     }
 
-    function renderSyllabusCoverage() {
-      const covEl = el("syllabusCoverageGrid");
-      if (!covEl) return;
+    function renderAdminSubjectSelector() {
+      const gridEl = el("adminSubjectSelectorGrid");
+      if (!gridEl) return;
 
-      covEl.innerHTML = EXAM_SUBJECTS.filter(s => !s.action).map(sub => {
-        const totalChaps = (sub.sections || []).reduce((a, sec) => a + sec.chapters.length, 0);
-        const key = (sub.searchTerm || sub.title.split(' (')[0]).toLowerCase();
-        const uploadedCount = allAdminItems.filter(item =>
-          [item.subject, item.title, item.type].join(" ").toLowerCase().includes(key) ||
-          (sub.filterType && item.type === sub.filterType)
-        ).length;
-        const pct = totalChaps > 0 ? Math.min(100, Math.round((uploadedCount / totalChaps) * 100)) : 0;
-
+      gridEl.innerHTML = EXAM_SUBJECTS.map(sub => {
+        const subItems = allAdminItems.filter(it => itemBelongsToSubject(it, sub));
+        const isSelected = selectedAdminSubjectId === sub.id;
         return `
-          <div class="cov-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="cov-box" data-admin-sub-card="${sub.id}" role="button" tabindex="0" style="cursor:pointer;${isSelected ? 'border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,0.2);' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <b style="font-size:13px;">${sub.icon} ${escapeHtml(sub.title.split(' (')[0])}</b>
-              <span class="small">${uploadedCount}/${totalChaps}</span>
+              <span class="tag">${subItems.length}</span>
             </div>
-            <div class="cov-bar"><div class="cov-fill" style="width:${pct}%;"></div></div>
+            <div class="small" style="margin-top:6px;">Tap to edit or delete</div>
           </div>
         `;
       }).join("");
+
+      gridEl.querySelectorAll("[data-admin-sub-card]").forEach(card => {
+        const openSub = () => {
+          selectedAdminSubjectId = card.dataset.adminSubCard;
+          renderAdminSubjectSelector();
+          renderAdminListFiltered();
+        };
+        card.addEventListener("click", openSub);
+        card.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSub(); }
+        });
+      });
+
+
+    }
+
+    function openEditContentModal(itemId) {
+      const item = allAdminItems.find(x => String(x.id) === String(itemId));
+      if (!item) return;
+
+      const existing = el("readerModal");
+      if (existing) existing.remove();
+
+      const modal = document.createElement("div");
+      modal.id = "readerModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span class="tag">EDIT CONTENT</span>
+            <button type="button" class="ghost" id="closeEditModalBtn">Close ✕</button>
+          </div>
+          <h2 style="margin:12px 0 6px;">Edit Item</h2>
+          <form id="editContentForm">
+            <div class="field">
+              <label for="editTitleInput">Title</label>
+              <input id="editTitleInput" type="text" value="${escapeHtml(item.title || '')}" required>
+            </div>
+            <div class="grid">
+              <div class="field">
+                <label for="editExamSelect">Exam</label>
+                <select id="editExamSelect">
+                  <option ${item.exam === 'Both' ? 'selected' : ''}>Both</option>
+                  <option ${item.exam === 'SSC' ? 'selected' : ''}>SSC</option>
+                  <option ${item.exam === 'Railway' ? 'selected' : ''}>Railway</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="editStatusSelect">Status</label>
+                <select id="editStatusSelect">
+                  <option value="true" ${item.published ? 'selected' : ''}>Published</option>
+                  <option value="false" ${!item.published ? 'selected' : ''}>Draft</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="editBodyInput">Notes / Chapter Tag / Body</label>
+              <textarea id="editBodyInput" rows="4">${escapeHtml(item.body || '')}</textarea>
+            </div>
+            <div id="editContentNotice"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
+              <button type="button" class="ghost" id="cancelEditBtn">Cancel</button>
+              <button type="submit" id="saveEditBtn">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      const closeEdit = () => modal.remove();
+      el("closeEditModalBtn").addEventListener("click", closeEdit);
+      el("cancelEditBtn").addEventListener("click", closeEdit);
+      modal.addEventListener("click", e => { if (e.target === modal) closeEdit(); });
+
+      el("editContentForm").addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const newTitle = el("editTitleInput").value.trim();
+        if (!newTitle) return msg("editContentNotice", "Title is required.");
+        const saveBtn = el("saveEditBtn");
+        saveBtn.disabled = true;
+        try {
+          const { error } = await db.from("content").update({
+            title: newTitle,
+            exam: el("editExamSelect").value,
+            published: el("editStatusSelect").value === "true",
+            body: el("editBodyInput").value
+          }).eq("id", item.id);
+          if (error) throw error;
+          closeEdit();
+          await loadAdminList();
+        } catch (err) {
+          msg("editContentNotice", err.message);
+          saveBtn.disabled = false;
+        }
+      });
     }
 
     function renderAdminListFiltered() {
+      const boxEl = el("adminSelectedSubjectBox");
       const listEl = el("adminList");
-      if (!listEl) return;
-      const q = (el("adminSearchInput")?.value || "").toLowerCase();
-      const filtered = allAdminItems.filter(x =>
-        [x.title, x.subject, x.exam, x.type].join(" ").toLowerCase().includes(q)
-      );
+      if (!boxEl || !listEl) return;
+
+      if (!selectedAdminSubjectId) {
+        boxEl.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const sub = EXAM_SUBJECTS.find(s => s.id === selectedAdminSubjectId);
+      const filtered = allAdminItems.filter(x => itemBelongsToSubject(x, sub));
+      boxEl.classList.remove("hidden");
+      el("adminSelectedSubjectTitle").textContent = `${sub ? sub.icon + ' ' + sub.title : 'Subject Content'}`;
+      el("adminSelectedSubjectMeta").textContent = `${filtered.length} item${filtered.length === 1 ? '' : 's'} in this subject`;
 
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="empty">No matching content found.</div>';
+        listEl.innerHTML = '<div class="empty">No uploaded items found under this subject yet.</div>';
         return;
       }
 
@@ -3673,12 +5056,18 @@
         <div class="contentitem">
           <div>
             <b>${escapeHtml(x.title)}</b>
-            <div class="small">${escapeHtml(x.subject || 'General')} • ${escapeHtml(x.exam)} • ${escapeHtml(x.type.toUpperCase())} • ${x.published ? '✅ Published' : '📝 Draft'}</div>
+            <div class="small">${escapeHtml(x.subject || 'General')} • ${escapeHtml(x.exam)} • ${escapeHtml((x.type || '').toUpperCase())} • ${x.published ? '✅ Published' : '📝 Draft'}</div>
           </div>
-          <button class="danger" data-delete-id="${x.id}">Delete</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="secondary" data-edit-id="${x.id}">Edit</button>
+            <button type="button" class="danger" data-delete-id="${x.id}">Delete</button>
+          </div>
         </div>
       `).join('');
 
+      listEl.querySelectorAll('button[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', () => openEditContentModal(btn.dataset.editId));
+      });
       listEl.querySelectorAll('button[data-delete-id]').forEach(btn => {
         btn.addEventListener('click', () => deleteContent(btn.dataset.deleteId));
       });
@@ -3722,6 +5111,9 @@
       if (db) {
         db.auth.onAuthStateChange(() => { refreshUser(); });
         refreshUser();
+        db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
+          if (data) items = data;
+        });
       } else {
         el('authNotice').innerHTML = '<div class="notice">Website preview is ready. Authentication and uploads activate when Supabase is configured.</div>';
       }
