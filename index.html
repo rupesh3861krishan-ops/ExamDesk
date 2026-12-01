@@ -2678,14 +2678,13 @@
       if (!isRetry) {
         appendChatBubble("user", displayLabel || text);
         if (el("aiUserInput")) el("aiUserInput").value = "";
-        chatHistory.push({ role: "user", content: text });
       }
 
       const sendBtn = el("btnSendAI");
       if (sendBtn) sendBtn.disabled = true;
 
       el("aiTypingIndicator")?.remove();
-      const typingBubble = appendChatBubble("ai", "Thinking...", true);
+      appendChatBubble("ai", "Thinking...", true);
 
       let elapsedSec = 0;
       const thinkingTimer = setInterval(() => {
@@ -2703,22 +2702,23 @@
       const systemPrompt = [
         "You are ExamDesk AI, a precise, helpful study tutor for Indian competitive exams (SSC CGL, CHSL, MTS, GD, RRB NTPC, Group D, ALP).",
         "STRICT ACCURACY & RELEVANCE RULES:",
-        "1. Answer ONLY and DIRECTLY what the student asked. Do NOT change the topic, do NOT add unrelated MCQs unless the student asked for MCQs, and do NOT give generic study advice.",
+        "1. Answer ONLY and DIRECTLY what the student asked. Do NOT change the topic, do NOT add unrelated MCQs unless asked, and do NOT give generic study advice.",
         "2. For Maths or Reasoning questions: solve step-by-step in clean numbered steps, double-check arithmetic, and state the **Final Answer** clearly.",
         "3. For GK, History, Polity, Geography, Economy, Science, English, or Computer questions: give a clear, accurate, concise explanation directly answering the question.",
-        "4. NEVER use LaTeX syntax like \\(, \\), \\frac{}, \\text{}, \\boxed{}, or \\times. Use plain readable Unicode symbols (÷, ×, =, √, ², etc.).",
+        "4. NEVER use LaTeX syntax like \(, \), \frac{}, \text{}, \boxed{}, or \times. Use plain readable Unicode symbols (÷, ×, =, √, ², etc.).",
         "5. Skip filler greetings and get straight to the answer."
       ].join("\n");
 
       const messagesPayload = [
         { role: "system", content: systemPrompt },
-        ...chatHistory.slice(-6)
+        ...chatHistory.slice(-6),
+        { role: "user", content: text }
       ];
 
       const isBadResponse = (out) => {
         if (!out || out.length < 4) return true;
-        const head = out.slice(0, 120).toLowerCase();
-        if (head.includes("<!doctype") || head.includes("<html") || /\b(502|503|504)\s+(bad gateway|service unavailable|gateway)/i.test(head)) {
+        const head = out.slice(0, 140).toLowerCase();
+        if (head.includes("<!doctype") || head.includes("<html") || /\b(502|503|504|429)\s*(bad gateway|service unavailable|gateway|too many)/i.test(head)) {
           return true;
         }
         return false;
@@ -2743,27 +2743,32 @@
         },
         async (signal) => {
           const seed = Math.floor(Math.random() * 100000);
-          const compact = `${systemPrompt}\n\nStudent Question: ${text}`;
-          const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(compact)}?seed=${seed}&model=openai`, { signal });
+          const shortPrompt = `SSC & Railway Tutor (plain text, no LaTeX): ${text}`;
+          const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(shortPrompt)}?seed=${seed}&model=openai`, { signal });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return (await res.text()).trim();
         }
       ];
 
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
       let reply = "";
-      for (const provider of aiProviders) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 45000);
-        try {
-          const out = await provider(controller.signal);
-          clearTimeout(timer);
-          if (!isBadResponse(out)) {
-            reply = out;
-            break;
+      for (let round = 0; round < 2 && !reply; round++) {
+        for (const provider of aiProviders) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 45000);
+          try {
+            const out = await provider(controller.signal);
+            clearTimeout(timer);
+            if (!isBadResponse(out)) {
+              reply = out;
+              break;
+            }
+          } catch {
+            clearTimeout(timer);
           }
-        } catch {
-          clearTimeout(timer);
+          await sleep(800);
         }
+        if (!reply && round === 0) await sleep(1500);
       }
 
       clearInterval(thinkingTimer);
@@ -2780,7 +2785,7 @@
         `;
         errDiv.querySelector("button").addEventListener("click", () => {
           errDiv.remove();
-          askExamDeskAI(text, true);
+          askExamDeskAI(text, true, displayLabel);
         });
         box.appendChild(errDiv);
         box.scrollTop = box.scrollHeight;
@@ -2788,6 +2793,7 @@
         return;
       }
 
+      chatHistory.push({ role: "user", content: text });
       chatHistory.push({ role: "assistant", content: reply });
       appendChatBubble("ai", reply);
       recordAIDoubt();
@@ -3116,7 +3122,7 @@
       }
     }
 
-    function go(page) {
+    function go(page, autoFocusAI = true) {
       stopQuizTimer();
       document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
       el(page)?.classList.remove('hidden');
@@ -3125,7 +3131,7 @@
       if (page === 'progress') renderProgressBanner();
       if (page === 'admin') loadAdmin();
       if (page === 'dashboard') renderProgressBanner();
-      if (page === 'ai') {
+      if (page === 'ai' && autoFocusAI) {
         const input = el('aiUserInput');
         if (input) {
           input.focus({ preventScroll: false });
@@ -3262,7 +3268,7 @@
       modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
       el("btnModalAskAI").addEventListener("click", () => {
         modal.remove();
-        go("ai");
+        go("ai", false);
         const req = buildChapterAIRequest(sub, chapter);
         askExamDeskAI(req.prompt, false, req.display);
       });
@@ -3438,7 +3444,7 @@
       host.querySelectorAll("button[data-chap-ai]").forEach(btn => {
         btn.addEventListener("click", () => {
           const chapter = btn.dataset.chapAi;
-          go("ai");
+          go("ai", false);
           const req = buildChapterAIRequest(sub, chapter);
           askExamDeskAI(req.prompt, false, req.display);
         });
