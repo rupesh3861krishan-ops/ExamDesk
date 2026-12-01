@@ -1355,6 +1355,7 @@
     const SUPABASE_URL = "https://mvzplvmgbyhqwikygqyj.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_L3lyb5qsS_-NRCF4-0-fBA_fDkaJTTN";
     const BUCKET = "examdesk-pdfs";
+    const DRIVE_SYNC_URL = "https://script.google.com/macros/s/AKfycbyac3lmfOPeUOJS8A5vcxouQodPh1ANyZY5HCf8CmKAYD8mbTOQJUP0ASuY3h7rsR5M/exec";
 
     let db = null;
     let session = null;
@@ -2479,8 +2480,8 @@
               <div class="sectionhead">
                 <div>
                   <div class="eyebrow" style="color:var(--blue)">OWNER AREA</div>
-                  <h2>Admin Content Studio</h2>
-                  <div class="muted">Fast single-chapter upload, bulk multi-PDF uploader & live syllabus coverage.</div>
+                  <h2>Admin Studio</h2>
+                  <div class="muted">Google Drive Auto-Sync, Chapter PDF Coverage & Student Management.</div>
                 </div>
                 <button class="ghost" id="btnBackDash">Back to dashboard</button>
               </div>
@@ -2488,15 +2489,33 @@
               <div id="adminPanel" class="hidden">
 
                 <div class="admin-tabs" id="adminModeTabs">
-                  <button type="button" class="active" data-admin-tab="single">⚡ Quick Chapter Upload</button>
-                  <button type="button" data-admin-tab="bulk">📦 Bulk PDF Uploader</button>
-                  <button type="button" data-admin-tab="manage">📚 Manage & Coverage</button>
+                  <button type="button" class="active" data-admin-tab="drive">☁️ Drive Sync & Coverage</button>
+                  <button type="button" data-admin-tab="single">📝 Add Note / Quiz</button>
+                  <button type="button" data-admin-tab="manage">👥 Students & Content</button>
                 </div>
 
-                <!-- TAB 1: SMART SINGLE UPLOAD -->
-                <div id="adminTabSingle" class="card">
-                  <h3>Add Chapter PDF / Notes / Quiz</h3>
-                  <p class="small">Select Subject → Section → Chapter and the title auto-fills for you.</p>
+                <!-- TAB 1: GOOGLE DRIVE AUTO-SYNC & COVERAGE -->
+                <div id="adminTabDrive" class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <div>
+                      <h3 style="margin:0;">☁️ Google Drive Auto-Sync</h3>
+                      <div class="small" id="adminDriveSyncStatus">Upload PDFs to any chapter folder in Google Drive and they auto-appear in ExamDesk.</div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <a href="https://drive.google.com/drive/folders/1n3jqVRGpgvgMvGypv9oRgQAgqRD6b0iq" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                        <button type="button" class="secondary">Open Drive Folder ↗</button>
+                      </a>
+                      <button type="button" id="btnRefreshDriveSync">🔄 Refresh Sync</button>
+                    </div>
+                  </div>
+
+                  <div id="adminDriveCoverageGrid" class="coverage-grid" style="margin-top:16px;"></div>
+                </div>
+
+                <!-- TAB 2: LIGHTWEIGHT TEXT NOTE / CUSTOM QUIZ CREATOR -->
+                <div id="adminTabSingle" class="card hidden">
+                  <h3>Add Custom Text Note / Chapter Quiz</h3>
+                  <p class="small">Chapter PDFs are synced from Google Drive. Use this tab only for text notes or custom MCQs.</p>
                   <form id="contentForm">
                     <div class="grid">
                       <div class="field">
@@ -2508,14 +2527,14 @@
                         <select id="cSectionSelect"></select>
                       </div>
                       <div class="field">
-                        <label for="cChapterSelect">3. Chapter (Auto-fills Title)</label>
+                        <label for="cChapterSelect">3. Chapter</label>
                         <select id="cChapterSelect"></select>
                       </div>
                     </div>
 
                     <div class="grid">
                       <div class="field">
-                        <label for="cTitle">Title (Editable)</label>
+                        <label for="cTitle">Title</label>
                         <input id="cTitle" required placeholder="Auto-filled from chapter or type custom title">
                       </div>
                       <div class="field">
@@ -2529,7 +2548,6 @@
                       <div class="field">
                         <label for="cType">Content Type</label>
                         <select id="cType">
-                          <option value="pdf">PDF Notes</option>
                           <option value="notes">Text Notes</option>
                           <option value="static_gk">Static GK</option>
                           <option value="current_affairs">Current Affairs</option>
@@ -2539,26 +2557,13 @@
                       </div>
                     </div>
 
-                    <div id="pdfUploadField" class="field">
-                      <label for="cDriveUrl">Google Drive / External PDF Link (Recommended — 0 MB Supabase Storage & Egress)</label>
-                      <input id="cDriveUrl" type="url" placeholder="Paste Google Drive share link (https://drive.google.com/file/d/.../view) or direct PDF URL">
-                      <div class="small" style="margin:6px 0 4px;">— OR upload a PDF file directly to Supabase Storage —</div>
-                      <div class="drop-zone" id="singleDropZone">
-                        <div style="font-size:24px;">📄</div>
-                        <b id="singleFileLabel">Tap here to choose a PDF file</b>
-                        <div class="small">Selecting a PDF also auto-fills the title if empty</div>
-                        <input id="cFile" type="file" accept="application/pdf" style="display:none;">
-                      </div>
-                    </div>
-
                     <div id="normalBodyField" class="field">
-                      <label for="cBody">Short Summary / Notes (Optional for PDFs)</label>
-                      <textarea id="cBody" rows="3" placeholder="Add a quick chapter summary or key points..."></textarea>
+                      <label for="cBody">Notes / Key Points</label>
+                      <textarea id="cBody" rows="4" placeholder="Write chapter summary, key formulas, or revision points..."></textarea>
                     </div>
 
                     <div id="quizBuilder" class="quiz-builder hidden">
-                      <h3>🧩 Build your quiz</h3>
-                      <p class="small">Add questions one by one. Your questions will be saved in the format used by the Practice Zone.</p>
+                      <h3>🧩 Build custom quiz</h3>
                       <div class="field">
                         <label for="qbQuestion">Question</label>
                         <textarea id="qbQuestion" placeholder="Type your question here..." rows="2"></textarea>
@@ -2595,63 +2600,25 @@
                   <div id="adminNotice"></div>
                 </div>
 
-                <!-- TAB 2: BULK MULTI-PDF UPLOADER -->
-                <div id="adminTabBulk" class="card hidden">
-                  <h3>📦 Smart Bulk Multi-PDF Uploader</h3>
-                  <p class="muted">Select multiple PDFs at once—ExamDesk automatically matches each file to its <b>Subject & Exact Chapter</b> from the filename (and you can adjust any dropdown before uploading).</p>
-
-                  <div class="grid">
-                    <div class="field">
-                      <label for="bulkDefaultSubject">Fallback Subject (if not auto-detected)</label>
-                      <select id="bulkDefaultSubject"></select>
-                    </div>
-                    <div class="field">
-                      <label for="bulkDefaultExam">Default Exam</label>
-                      <select id="bulkDefaultExam">
-                        <option>Both</option>
-                        <option>SSC</option>
-                        <option>Railway</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label for="bulkDefaultType">Default Type</label>
-                      <select id="bulkDefaultType">
-                        <option value="pdf">PDF Notes</option>
-                        <option value="static_gk">Static GK</option>
-                        <option value="current_affairs">Current Affairs</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="drop-zone" id="bulkDropZone" style="margin-top:10px;">
-                    <div style="font-size:28px;">📚</div>
-                    <b>Tap to Select Multiple PDF Files</b>
-                    <div class="small">Files are auto-matched to their exact syllabus chapter</div>
-                    <input id="bulkFilesInput" type="file" accept="application/pdf" multiple style="display:none;">
-                  </div>
-
-                  <div id="bulkQueueContainer" style="margin-top:14px;"></div>
-                  <div id="bulkUploadActions" class="hidden" style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                    <button type="button" id="btnUploadAllBulk">🚀 Upload All Selected PDFs</button>
-                    <button type="button" class="ghost" id="btnClearBulk">Clear Queue</button>
-                  </div>
-                  <div id="bulkNotice"></div>
-
-                  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0;">
-                  <h3>🔗 Bulk Import Google Drive PDF Links (Zero Egress)</h3>
-                  <p class="small">Paste one per line in format: <b>Chapter Name | Google Drive Link</b> (auto-matches Subject & Chapter, uses 0 MB Supabase storage).</p>
-                  <div class="field">
-                    <textarea id="bulkDriveLinksInput" rows="4" placeholder="Percentage | https://drive.google.com/file/d/1abc.../view&#10;Indus Valley Civilization | https://drive.google.com/file/d/1xyz.../view"></textarea>
-                  </div>
-                  <button type="button" class="secondary" id="btnImportBulkDrive">🚀 Import & Publish Drive Links</button>
-                  <div id="bulkDriveNotice"></div>
-                </div>
-
-                <!-- TAB 3: SUBJECT CONTENT MANAGER (EDIT & DELETE) -->
+                <!-- TAB 3: STUDENTS & CONTENT MANAGER -->
                 <div id="adminTabManage" class="hidden">
                   <div class="card">
-                    <h3>Select a Subject to Edit or Delete Content</h3>
-                    <p class="small">Tap any subject below to manage its published or draft files and quizzes.</p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                      <div>
+                        <h3 style="margin:0;">Registered Students</h3>
+                        <div class="small" id="studentCountMeta">View and search registered student accounts.</div>
+                      </div>
+                      <button class="secondary" id="btnLoadStudents">Refresh student list</button>
+                    </div>
+                    <div class="field" style="margin-top:10px;">
+                      <input id="adminStudentSearch" type="text" placeholder="Search student by name or email...">
+                    </div>
+                    <div id="studentList"></div>
+                  </div>
+
+                  <div class="card" style="margin-top:16px">
+                    <h3>Manage Content by Subject</h3>
+                    <p class="small">Tap any subject below to inspect synced Drive PDFs or edit/delete Supabase items.</p>
                     <div id="adminSubjectSelectorGrid" class="coverage-grid"></div>
                   </div>
 
@@ -2664,13 +2631,6 @@
                       <button type="button" class="ghost" id="btnClearAdminSubject">All Subjects</button>
                     </div>
                     <div id="adminList"></div>
-                  </div>
-
-                  <div class="card" style="margin-top:16px">
-                    <h3>Registered Students</h3>
-                    <p class="muted">Registered student profiles are shown here only to authorised admins.</p>
-                    <button class="secondary" id="btnLoadStudents">Refresh student list</button>
-                    <div id="studentList"></div>
                   </div>
                 </div>
 
@@ -3217,6 +3177,44 @@
     }
 
 
+    let driveSyncedItems = [];
+    let driveSyncFetched = false;
+
+    async function loadDriveSyncedItems(force = false) {
+      if (!DRIVE_SYNC_URL || (driveSyncFetched && !force)) return driveSyncedItems;
+      try {
+        const res = await fetch(DRIVE_SYNC_URL);
+        if (!res.ok) return driveSyncedItems;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          driveSyncedItems = data.map((d, idx) => ({
+            id: d.id || `gdrive_${idx}_${(d.chapter || '').replace(/[^a-z0-9]/gi, '')}`,
+            title: d.title || d.chapter || "Chapter PDF",
+            exam: d.exam || "Both",
+            type: "pdf",
+            subject: d.subject || "",
+            body: `[Chapter: ${d.chapter || ""}] Google Drive PDF`,
+            file_path: d.url || "",
+            published: true
+          })).filter(x => x.file_path);
+          driveSyncFetched = true;
+        }
+      } catch {}
+      return driveSyncedItems;
+    }
+
+    function mergeAllStudyItems(supabaseItems = []) {
+      const merged = [...(supabaseItems || [])];
+      const existingUrls = new Set(merged.map(x => String(x.file_path || "").trim()).filter(Boolean));
+      for (const d of (driveSyncedItems || [])) {
+        if (!existingUrls.has(d.file_path)) {
+          merged.push(d);
+          existingUrls.add(d.file_path);
+        }
+      }
+      return merged;
+    }
+
     function findItemsForChapter(sub, chapterName) {
       const list = items || [];
       const lowerChap = chapterName.toLowerCase().trim();
@@ -3484,9 +3482,10 @@
             msg("authNotice", "Please sign in to open chapter PDFs and notes.");
             return;
           }
-          if (!items.length && db) {
-            const { data } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
-            items = data || [];
+          if (!items.length) {
+            await loadDriveSyncedItems();
+            const { data } = db ? await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }) : { data: [] };
+            items = mergeAllStudyItems(data || []);
           }
           const matches = findItemsForChapter(sub, chapter).filter(m => !['mcq', 'mock_test'].includes(m.type));
           if (matches.length === 1) {
@@ -4312,8 +4311,6 @@
         const title = el('cTitle').value.trim();
         const type = el('cType').value;
         let body = el('cBody').value;
-        const file = el('cFile').files[0];
-        const driveUrl = (el('cDriveUrl')?.value || '').trim();
         let file_path = null;
 
         if (!title) return msg('adminNotice', 'Please enter a title.');
@@ -4323,16 +4320,6 @@
         }
 
         try {
-          if (driveUrl && !['mcq', 'mock_test'].includes(type)) {
-            if (!/^https?:\/\//i.test(driveUrl)) throw Error('Please enter a valid https:// Google Drive or PDF link.');
-            file_path = driveUrl;
-          } else if (file) {
-            if (file.type !== 'application/pdf') throw Error('Please select a PDF file.');
-            const path = `${session.user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-            const up = await db.storage.from(BUCKET).upload(path, file, { contentType: 'application/pdf' });
-            if (up.error) throw up.error;
-            file_path = path;
-          }
           const chosenChap = el('cChapterSelect')?.value;
           const chapPrefix = (chosenChap && chosenChap !== '__custom__' && !['mcq', 'mock_test'].includes(type))
             ? `[Chapter: ${chosenChap}] `
@@ -4348,7 +4335,7 @@
             created_by: session.user.id
           });
           if (r.error) throw r.error;
-          el('contentForm').reset(); if(el('singleFileLabel')) el('singleFileLabel').textContent = 'Tap here to choose a PDF file'; populateAdminSections();
+          el('contentForm').reset(); populateAdminSections();
           quizQuestions = [];
           renderQuestionPreview();
           updateQuizBuilderVisibility();
@@ -4392,7 +4379,8 @@
         el('adminCard').classList.toggle('hidden', profile.role !== 'admin');
         renderProgressBanner();
         const { data: pubData } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
-        if (pubData) items = pubData;
+        await loadDriveSyncedItems();
+        items = mergeAllStudyItems(pubData || []);
       } else {
         profile = null;
         el('accountNav').textContent = 'Sign in';
@@ -4431,8 +4419,11 @@
       gate('libraryGate');
       if (!session || !db) return;
       const { data, error } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
+      await loadDriveSyncedItems();
       if (!error && data) {
-        items = data;
+        items = mergeAllStudyItems(data);
+      } else if (!items.length) {
+        items = mergeAllStudyItems([]);
       }
       renderContent();
     }
@@ -4601,197 +4592,97 @@
       }
     }
 
-    /* ---------------- ADMIN SMART CASCADING & BULK PDF UPLOADER ---------------- */
-    let bulkPdfQueue = [];
+    /* ---------------- CLEAN DRIVE-FIRST ADMIN STUDIO ---------------- */
     let allAdminItems = [];
-
+    let allAdminStudents = [];
     let adminSelectorsBound = false;
+
+    function renderAdminDriveCoverage() {
+      const statusEl = el("adminDriveSyncStatus");
+      const gridEl = el("adminDriveCoverageGrid");
+      if (!gridEl) return;
+
+      const syncedCount = (driveSyncedItems || []).length;
+      if (statusEl) {
+        statusEl.textContent = DRIVE_SYNC_URL
+          ? `Connected to Google Drive • ${syncedCount} PDF${syncedCount === 1 ? "" : "s"} synced automatically.`
+          : "Waiting for Google Apps Script URL (DRIVE_SYNC_URL) — once connected, Drive PDFs appear here automatically.";
+      }
+
+      gridEl.innerHTML = EXAM_SUBJECTS.map(sub => {
+        const totalChaps = (sub.sections || []).reduce((acc, s) => acc + s.chapters.length, 0);
+        const readyChaps = (sub.sections || []).reduce(
+          (acc, s) => acc + s.chapters.filter(ch => findItemsForChapter(sub, ch).some(m => !['mcq', 'mock_test'].includes(m.type))).length,
+          0
+        );
+        const pct = totalChaps > 0 ? Math.min(100, Math.round((readyChaps / totalChaps) * 100)) : 0;
+        return `
+          <div class="cov-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <b style="font-size:13px;">${sub.icon} ${escapeHtml(sub.title.split(" (")[0])}</b>
+              <span class="small">${readyChaps}/${totalChaps}</span>
+            </div>
+            <div class="cov-bar"><div class="cov-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function initAdminSelectors() {
       const subSel = el("cSubject");
-      const bulkSubSel = el("bulkDefaultSubject");
       if (!subSel) return;
 
       const subjectOptions = EXAM_SUBJECTS.filter(s => !s.action).map(s =>
         `<option value="${escapeHtml(s.searchTerm || s.title.split(' (')[0])}" data-sub-id="${s.id}">${s.icon} ${escapeHtml(s.title)}</option>`
       ).join("");
-
       subSel.innerHTML = subjectOptions;
-      if (bulkSubSel) bulkSubSel.innerHTML = subjectOptions;
-
       populateAdminSections();
-
-      subSel.addEventListener("change", populateAdminSections);
-      el("cSectionSelect").addEventListener("change", populateAdminChapters);
-      el("cChapterSelect").addEventListener("change", () => {
-        const chap = el("cChapterSelect").value;
-        if (chap && chap !== "__custom__") {
-          el("cTitle").value = chap;
-        }
-      });
-
-      /* Single PDF Dropzone */
-      const dropZone = el("singleDropZone");
-      const fileInput = el("cFile");
-      dropZone.addEventListener("click", () => fileInput.click());
-      fileInput.addEventListener("change", () => {
-        const f = fileInput.files[0];
-        if (f) {
-          el("singleFileLabel").textContent = `Selected: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
-          if (!el("cTitle").value.trim()) {
-            el("cTitle").value = f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
-          }
-        } else {
-          el("singleFileLabel").textContent = "Tap here to choose a PDF file";
-        }
-      });
-
-      /* Admin Mode Tabs */
-      el("adminModeTabs").querySelectorAll("button[data-admin-tab]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const tab = btn.dataset.adminTab;
-          el("adminModeTabs").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
-          el("adminTabSingle").classList.toggle("hidden", tab !== "single");
-          el("adminTabBulk").classList.toggle("hidden", tab !== "bulk");
-          el("adminTabManage").classList.toggle("hidden", tab !== "manage");
-          if (tab === "manage") loadAdminList();
-        });
-      });
-
-      /* Bulk Multi-PDF Uploader Events */
-      const bulkDrop = el("bulkDropZone");
-      const bulkInput = el("bulkFilesInput");
-      bulkDrop.addEventListener("click", () => bulkInput.click());
-      bulkInput.addEventListener("change", () => {
-        const files = Array.from(bulkInput.files || []).filter(f => f.type === "application/pdf");
-        const defSubj = el("bulkDefaultSubject").value;
-        const defExam = el("bulkDefaultExam").value;
-        const defType = el("bulkDefaultType").value;
-
-        files.forEach(file => {
-          const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/\(\d+\)/g, "").replace(/[_-]+/g, " ").trim();
-          const detected = autoDetectSubjectAndChapter(cleanTitle, defSubj);
-          bulkPdfQueue.push({
-            file,
-            title: detected.chapter || cleanTitle,
-            subject: detected.subjectVal,
-            chapter: detected.chapter || "",
-            exam: defExam,
-            type: detected.suggestedType || defType,
-            autoMatched: Boolean(detected.chapter),
-            status: "pending"
-          });
-        });
-        bulkInput.value = "";
-        renderBulkQueue();
-      });
-
-      el("btnClearBulk").addEventListener("click", () => {
-        bulkPdfQueue = [];
-        renderBulkQueue();
-      });
 
       if (!adminSelectorsBound) {
         adminSelectorsBound = true;
-        el("btnUploadAllBulk").addEventListener("click", processBulkUpload);
-        el("adminSearchInput")?.addEventListener("input", renderAdminListFiltered);
+        subSel.addEventListener("change", populateAdminSections);
+        el("cSectionSelect")?.addEventListener("change", populateAdminChapters);
+        el("cChapterSelect")?.addEventListener("change", () => {
+          const chap = el("cChapterSelect").value;
+          if (chap && chap !== "__custom__") el("cTitle").value = chap;
+        });
+
+        el("adminModeTabs")?.querySelectorAll("button[data-admin-tab]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.adminTab;
+            el("adminModeTabs").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+            el("adminTabDrive")?.classList.toggle("hidden", tab !== "drive");
+            el("adminTabSingle")?.classList.toggle("hidden", tab !== "single");
+            el("adminTabManage")?.classList.toggle("hidden", tab !== "manage");
+            if (tab === "drive") renderAdminDriveCoverage();
+            if (tab === "manage") { loadAdminList(); loadStudents(); }
+          });
+        });
+
+        el("btnRefreshDriveSync")?.addEventListener("click", async () => {
+          const btn = el("btnRefreshDriveSync");
+          if (btn) btn.disabled = true;
+          await loadDriveSyncedItems(true);
+          items = mergeAllStudyItems(allAdminItems.filter(x => x.published));
+          renderAdminDriveCoverage();
+          if (btn) btn.disabled = false;
+        });
+
         el("btnClearAdminSubject")?.addEventListener("click", () => {
           selectedAdminSubjectId = null;
           renderAdminSubjectSelector();
           renderAdminListFiltered();
         });
-        el("btnImportBulkDrive")?.addEventListener("click", processBulkDriveImport);
+
+        el("adminStudentSearch")?.addEventListener("input", renderStudentListFiltered);
       }
-    }
-
-    async function processBulkDriveImport() {
-      if (!session || profile?.role !== "admin") return msg("bulkDriveNotice", "Admin access required.");
-      const raw = (el("bulkDriveLinksInput")?.value || "").trim();
-      if (!raw) return msg("bulkDriveNotice", "Paste at least one line with Chapter Name | Google Drive URL.");
-
-      const defSubj = el("bulkDefaultSubject")?.value || "Maths";
-      const defExam = el("bulkDefaultExam")?.value || "Both";
-      const defType = el("bulkDefaultType")?.value || "pdf";
-
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const btn = el("btnImportBulkDrive");
-      btn.disabled = true;
-      let okCount = 0;
-
-      for (const line of lines) {
-        const parts = line.split("|").map(x => x.trim());
-        const chapRaw = parts.length >= 2 ? parts[0] : "";
-        const urlRaw = parts.length >= 2 ? parts[1] : parts[0];
-        if (!/^https?:\/\//i.test(urlRaw)) continue;
-
-        const detected = autoDetectSubjectAndChapter(chapRaw || urlRaw, defSubj);
-        const finalTitle = chapRaw || detected.chapter || "Study PDF";
-        const finalChapter = detected.chapter || chapRaw;
-        const chapTag = finalChapter ? `[Chapter: ${finalChapter}] ` : "";
-
-        const ins = await db.from("content").insert({
-          title: finalTitle,
-          exam: defExam,
-          type: detected.suggestedType || defType,
-          subject: detected.subjectVal,
-          body: `${chapTag}${detected.subjectVal} — ${finalTitle} PDF`,
-          file_path: urlRaw,
-          published: true,
-          created_by: session.user.id
-        });
-        if (!ins.error) okCount++;
-      }
-
-      btn.disabled = false;
-      if (okCount > 0 && el("bulkDriveLinksInput")) el("bulkDriveLinksInput").value = "";
-      msg("bulkDriveNotice", `Imported ${okCount} of ${lines.length} Drive PDF links!`, okCount > 0);
-      await loadAdminList();
-    }
-
-    function autoDetectSubjectAndChapter(filenameText, fallbackSubjectVal) {
-      const normFile = filenameText.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
-      const fileWords = new Set(normFile.split(/\s+/).filter(w => w.length >= 3 && !["ssc", "railway", "rrb", "notes", "pdf", "exam", "exams", "competitive", "chapter", "part", "mcq", "important"].includes(w)));
-
-      let bestScore = 0;
-      let bestSubjVal = fallbackSubjectVal;
-      let bestChapter = "";
-      let bestType = "";
-
-      for (const sub of EXAM_SUBJECTS.filter(s => !s.action)) {
-        const subjVal = sub.searchTerm || sub.title.split(" (")[0];
-        for (const sec of (sub.sections || [])) {
-          for (const chap of sec.chapters) {
-            const normChap = chap.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
-            const chapWords = normChap.split(/\s+/).filter(w => w.length >= 3 && !["and", "the", "for", "with"].includes(w));
-            let score = 0;
-            for (const cw of chapWords) {
-              if (fileWords.has(cw)) score += 3;
-              else if (normFile.includes(cw)) score += 2;
-            }
-            if (score > bestScore) {
-              bestScore = score;
-              bestSubjVal = subjVal;
-              bestChapter = chap;
-              bestType = sub.filterType || "pdf";
-            }
-          }
-        }
-      }
-
-      if (bestScore >= 3) {
-        return { subjectVal: bestSubjVal, chapter: bestChapter, suggestedType: bestType };
-      }
-      return { subjectVal: fallbackSubjectVal, chapter: "", suggestedType: "" };
-    }
-
-    function getChaptersForSubjectVal(subjVal) {
-      const subObj = EXAM_SUBJECTS.find(s => (s.searchTerm || s.title.split(" (")[0]) === subjVal);
-      if (!subObj) return [];
-      return (subObj.sections || []).flatMap(sec => sec.chapters);
+      renderAdminDriveCoverage();
     }
 
     function populateAdminSections() {
       const subSel = el("cSubject");
       const secSel = el("cSectionSelect");
+      if (!subSel || !secSel) return;
       const selectedOpt = subSel.options[subSel.selectedIndex];
       const subId = selectedOpt ? selectedOpt.dataset.subId : "maths";
       const subObj = EXAM_SUBJECTS.find(s => s.id === subId);
@@ -4805,7 +4696,6 @@
       secSel.innerHTML = subObj.sections.map((sec, idx) =>
         `<option value="${idx}">${escapeHtml(sec.name)}</option>`
       ).join("");
-
       populateAdminChapters();
     }
 
@@ -4813,147 +4703,16 @@
       const subSel = el("cSubject");
       const secSel = el("cSectionSelect");
       const chapSel = el("cChapterSelect");
+      if (!subSel || !secSel || !chapSel) return;
       const selectedOpt = subSel.options[subSel.selectedIndex];
       const subId = selectedOpt ? selectedOpt.dataset.subId : "maths";
       const subObj = EXAM_SUBJECTS.find(s => s.id === subId);
       const secIdx = Number(secSel.value || 0);
       const secObj = subObj?.sections?.[secIdx];
-
       const chapters = secObj?.chapters || [];
       chapSel.innerHTML =
         `<option value="__custom__">-- Custom / Full Subject Note --</option>` +
         chapters.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-    }
-
-    function renderBulkQueue() {
-      const host = el("bulkQueueContainer");
-      const actions = el("bulkUploadActions");
-      if (!bulkPdfQueue.length) {
-        host.innerHTML = "";
-        actions.classList.add("hidden");
-        return;
-      }
-      actions.classList.remove("hidden");
-
-      const subjOptions = EXAM_SUBJECTS.filter(s => !s.action).map(s => {
-        const val = s.searchTerm || s.title.split(' (')[0];
-        return `<option value="${escapeHtml(val)}">${s.icon} ${escapeHtml(s.title.split(' (')[0])}</option>`;
-      }).join("");
-
-      host.innerHTML = `<h4>Queued PDFs: ${bulkPdfQueue.length}</h4>` + bulkPdfQueue.map((item, idx) => {
-        const chaps = getChaptersForSubjectVal(item.subject);
-        const chapOptions = `<option value="">-- General / All Chapters --</option>` +
-          chaps.map(c => `<option value="${escapeHtml(c)}" ${item.chapter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join("");
-
-        return `
-          <div class="bulk-queue-item">
-            <div class="bulk-queue-top">
-              <div class="small" style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
-                📄 <b>${escapeHtml(item.file.name)}</b> (${(item.file.size / 1024 / 1024).toFixed(2)} MB)
-                ${item.autoMatched ? '<span class="chapter-badge-ready">Auto-Matched</span>' : ''}
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;flex:none;">
-                <b class="small">${item.status === 'done' ? '✅ Uploaded' : item.status === 'uploading' ? '⏳...' : item.status === 'error' ? '❌ Failed' : 'Ready'}</b>
-                <button type="button" class="danger" data-bulk-remove="${idx}" style="padding:5px 10px;font-size:12px;">✕</button>
-              </div>
-            </div>
-            <div class="field" style="margin:2px 0;">
-              <label class="small">Display Title</label>
-              <input type="text" value="${escapeHtml(item.title)}" data-bulk-title="${idx}" placeholder="Chapter Title">
-            </div>
-            <div class="bulk-queue-row">
-              <div class="field" style="margin:0;">
-                <label class="small">1. Subject</label>
-                <select data-bulk-subj="${idx}">${subjOptions}</select>
-              </div>
-              <div class="field" style="margin:0;">
-                <label class="small">2. Exact Chapter</label>
-                <select data-bulk-chap="${idx}">${chapOptions}</select>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      bulkPdfQueue.forEach((item, idx) => {
-        const sEl = host.querySelector(`select[data-bulk-subj="${idx}"]`);
-        if (sEl) sEl.value = item.subject;
-      });
-
-      host.querySelectorAll("input[data-bulk-title]").forEach(inp => {
-        inp.addEventListener("input", () => {
-          bulkPdfQueue[Number(inp.dataset.bulkTitle)].title = inp.value;
-        });
-      });
-      host.querySelectorAll("select[data-bulk-subj]").forEach(sel => {
-        sel.addEventListener("change", () => {
-          const i = Number(sel.dataset.bulkSubj);
-          bulkPdfQueue[i].subject = sel.value;
-          bulkPdfQueue[i].chapter = "";
-          renderBulkQueue();
-        });
-      });
-      host.querySelectorAll("select[data-bulk-chap]").forEach(sel => {
-        sel.addEventListener("change", () => {
-          const i = Number(sel.dataset.bulkChap);
-          bulkPdfQueue[i].chapter = sel.value;
-          if (sel.value) bulkPdfQueue[i].title = sel.value;
-          renderBulkQueue();
-        });
-      });
-      host.querySelectorAll("button[data-bulk-remove]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          bulkPdfQueue.splice(Number(btn.dataset.bulkRemove), 1);
-          renderBulkQueue();
-        });
-      });
-    }
-
-    async function processBulkUpload() {
-      if (!session || profile?.role !== "admin") return msg("bulkNotice", "Admin access required.");
-      const pending = bulkPdfQueue.filter(x => x.status !== "done");
-      if (!pending.length) return msg("bulkNotice", "All queued PDFs are already uploaded.", true);
-
-      const btn = el("btnUploadAllBulk");
-      btn.disabled = true;
-      let successCount = 0;
-
-      for (let i = 0; i < bulkPdfQueue.length; i++) {
-        const item = bulkPdfQueue[i];
-        if (item.status === "done") continue;
-        item.status = "uploading";
-        renderBulkQueue();
-
-        try {
-          const safeName = item.file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          const path = `${session.user.id}/${Date.now()}-${i}-${safeName}`;
-          const up = await db.storage.from(BUCKET).upload(path, item.file, { contentType: "application/pdf" });
-          if (up.error) throw up.error;
-
-          const chapterTag = item.chapter ? `[Chapter: ${item.chapter}] ` : "";
-          const ins = await db.from("content").insert({
-            title: item.title.trim() || safeName,
-            exam: item.exam,
-            type: item.type,
-            subject: item.subject,
-            body: `${chapterTag}${item.subject} — ${item.title.trim()} PDF Study Notes`,
-            file_path: path,
-            published: true,
-            created_by: session.user.id
-          });
-          if (ins.error) throw ins.error;
-
-          item.status = "done";
-          successCount++;
-        } catch (err) {
-          item.status = "error";
-        }
-        renderBulkQueue();
-      }
-
-      btn.disabled = false;
-      msg("bulkNotice", `Uploaded ${successCount} of ${pending.length} PDFs successfully!`, successCount > 0);
-      await loadAdminList();
     }
 
     function updateQuizBuilderVisibility() {
@@ -5018,7 +4777,11 @@
     async function loadAdmin() {
       el('adminPanel').classList.toggle('hidden', !session || profile?.role !== 'admin');
       el('adminGate').classList.toggle('hidden', !!session && profile?.role === 'admin');
-      if (session && profile?.role === 'admin') await loadAdminList();
+      if (session && profile?.role === 'admin') {
+        await loadDriveSyncedItems();
+        await loadAdminList();
+        renderAdminDriveCoverage();
+      }
     }
 
     let selectedAdminSubjectId = null;
@@ -5037,7 +4800,8 @@
         return;
       }
       allAdminItems = data || [];
-      items = allAdminItems.filter(x => x.published);
+      items = mergeAllStudyItems(allAdminItems.filter(x => x.published));
+      renderAdminDriveCoverage();
       renderAdminSubjectSelector();
       renderAdminListFiltered();
     }
@@ -5206,15 +4970,16 @@
       else loadAdminList();
     }
 
-    async function loadStudents() {
-      if (profile?.role !== 'admin') return;
-      const { data, error } = await db.from('profiles').select('full_name,email,created_at').order('created_at', { ascending: false });
+    function renderStudentListFiltered() {
       const listEl = el('studentList');
-      if (error) {
-        listEl.textContent = error.message;
-        return;
-      }
-      listEl.innerHTML = (data || []).map(p => {
+      const metaEl = el('studentCountMeta');
+      if (!listEl) return;
+      const q = (el('adminStudentSearch')?.value || '').trim().toLowerCase();
+      const filtered = (allAdminStudents || []).filter(p =>
+        !q || `${p.full_name || ''} ${p.email || ''}`.toLowerCase().includes(q)
+      );
+      if (metaEl) metaEl.textContent = `Total registered students: ${(allAdminStudents || []).length}`;
+      listEl.innerHTML = filtered.map(p => {
         const joined = p.created_at
           ? new Date(p.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
           : '—';
@@ -5226,7 +4991,19 @@
             </div>
           </div>
         `;
-      }).join('') || 'No student profiles found.';
+      }).join('') || '<div class="small">No matching student profiles found.</div>';
+    }
+
+    async function loadStudents() {
+      if (profile?.role !== 'admin') return;
+      const { data, error } = await db.from('profiles').select('full_name,email,created_at').order('created_at', { ascending: false });
+      const listEl = el('studentList');
+      if (error) {
+        if (listEl) listEl.textContent = error.message;
+        return;
+      }
+      allAdminStudents = data || [];
+      renderStudentListFiltered();
     }
 
     /* Bootstrap */
@@ -5237,8 +5014,10 @@
       if (db) {
         db.auth.onAuthStateChange(() => { refreshUser(); });
         refreshUser();
-        db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
-          if (data) items = data;
+        loadDriveSyncedItems().then(() => {
+          db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
+            items = mergeAllStudyItems(data || []);
+          });
         });
       } else {
         el('authNotice').innerHTML = '<div class="notice">Website preview is ready. Authentication and uploads activate when Supabase is configured.</div>';
