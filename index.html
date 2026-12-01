@@ -3253,46 +3253,59 @@
       return merged;
     }
 
+    function normalizeChapText(txt) {
+      return String(txt || "")
+        .toLowerCase()
+        .replace(/^\s*\d+[._\-\s]+/, "")
+        .replace(/_?(notes|pyqs?|pdf|complete|guide)/g, " ")
+        .replace(/\.pdf$/i, "")
+        .replace(/[_&/–—-]+/g, " ")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function findItemsForChapter(sub, chapterName) {
       const list = items || [];
       const lowerChap = chapterName.toLowerCase().trim();
+      const normChap = normalizeChapText(chapterName);
       const exactTag = `[chapter: ${lowerChap}]`;
 
-      // Stopwords that should NEVER trigger accidental matches across unrelated chapters
       const stopWords = new Set([
         "and", "the", "with", "from", "indian", "famous", "major", "important",
         "types", "basics", "general", "notes", "pdf", "exams", "exam", "ssc",
         "railway", "rrb", "historical", "modern", "world", "states", "state",
-        "systems", "system", "level", "part", "paper", "papers", "shift"
+        "systems", "system", "level", "part", "paper", "papers", "shift", "india"
       ]);
 
-      // Extract distinctive keywords from the chapter title (length >= 4, not a generic stopword)
-      const chapKeywords = lowerChap
-        .replace(/[^a-z0-9\s]/g, " ")
+      const chapKeywords = normChap
         .split(/\s+/)
         .filter(w => w.length >= 4 && !stopWords.has(w));
 
       return list.filter(it => {
         const titleLower = (it.title || "").toLowerCase().trim();
+        const normTitle = normalizeChapText(it.title || "");
         const bodyLower = (it.body || "").toLowerCase();
-        const subjLower = (it.subject || "").toLowerCase();
+        const subjLower = normalizeChapText(it.subject || "");
 
-        // 1. Exact embedded chapter tag set during upload (100% accurate)
+        const tagMatch = bodyLower.match(/\[chapter:\s*([^\]]+)\]/);
+        const normTag = tagMatch ? normalizeChapText(tagMatch[1]) : "";
+
+        // 1. Exact or normalized chapter tag match (handles "07. Himalayas..." -> "himalayas...")
         if (bodyLower.includes(exactTag)) return true;
+        if (normTag && normTag === normChap) return true;
 
-        // 2. Exact title match
-        if (titleLower === lowerChap) return true;
+        // 2. Exact or normalized title match (handles "07_Himalayas_and_Mountain_Ranges_Notes_PYQs.pdf")
+        if (titleLower === lowerChap || normTitle === normChap) return true;
+        if (normTag && normChap.length >= 6 && (normTag.includes(normChap) || normChap.includes(normTag))) return true;
 
-        // 3. Check if the uploaded item itself matches another chapter more specifically
-        // Only match by keyword if a distinctive chapter keyword appears in the item's title
+        // 3. Keyword match on normalized title when tag is absent or matches
         if (chapKeywords.length > 0) {
-          const titleHasKeyword = chapKeywords.some(kw => titleLower.includes(kw));
-          if (titleHasKeyword) {
-            // Ensure this item wasn't explicitly tagged for a DIFFERENT chapter
-            const tagMatch = bodyLower.match(/\[chapter:\s*([^\]]+)\]/);
-            if (!tagMatch || tagMatch[1].trim() === lowerChap) {
-              // Also verify subject aligns when subject is specified on the item
-              const subKey = (sub?.searchTerm || sub?.title?.split(" (")[0] || "").toLowerCase();
+          const matchedWords = chapKeywords.filter(kw => normTitle.includes(kw));
+          const needed = chapKeywords.length === 1 ? 1 : Math.min(2, chapKeywords.length);
+          if (matchedWords.length >= needed) {
+            if (!normTag || normTag === normChap || normTag.includes(normChap) || normChap.includes(normTag)) {
+              const subKey = normalizeChapText(sub?.searchTerm || sub?.title?.split(" (")[0] || "");
               if (!subjLower || !subKey || subjLower.includes(subKey) || subKey.includes(subjLower)) {
                 return true;
               }
