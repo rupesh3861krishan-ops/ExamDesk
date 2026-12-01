@@ -1570,27 +1570,45 @@
         searchTerm: "General Awareness",
         sections: [
           {
-            name: "Section A: Indian History",
+            name: "Section A1: Ancient Indian History",
             chapters: [
+              "Prehistoric Age (Stone & Chalcolithic Age)",
               "Indus Valley Civilization",
               "Vedic Age",
+              "Mahajanapadas & Magadha",
               "Buddhism",
               "Jainism",
-              "Mahajanapadas & Magadha",
+              "Foreign Invasions (Persian & Alexander)",
               "Mauryan Empire",
               "Post-Mauryan & Sangam Age",
               "Gupta Empire",
-              "Post-Gupta & South Indian Dynasties",
+              "Post-Gupta & South Indian Dynasties"
+            ]
+          },
+          {
+            name: "Section A2: Medieval Indian History",
+            chapters: [
+              "Early Medieval India (Tripartite Struggle & Rajputs)",
+              "Arab & Turkish Invasions (Ghazni & Ghori)",
               "Delhi Sultanate",
-              "Mughal Empire",
+              "Vijayanagara & Bahmani Kingdoms",
               "Bhakti & Sufi Movements",
-              "Vijayanagara & Maratha Empire",
-              "Advent of Europeans",
+              "Mughal Empire",
+              "Maratha Empire & Regional States"
+            ]
+          },
+          {
+            name: "Section A3: Modern Indian History",
+            chapters: [
+              "Advent of Europeans & British Expansion",
+              "British Economic Policies & Tribal/Peasant Revolts",
               "Revolt of 1857",
               "Socio-Religious Reform Movements",
               "Indian National Movement (1885–1919)",
               "Gandhian Era (1919–1947)",
-              "Governor-Generals & Viceroys"
+              "Revolutionary Movements & Subhas Chandra Bose",
+              "Governor-Generals & Viceroys",
+              "Constitutional Development & Independence (1773–1947)"
             ]
           },
           {
@@ -2120,17 +2138,18 @@
       if (driveId) {
         return {
           previewUrl: `https://drive.google.com/file/d/${driveId}/preview`,
-          directUrl: `https://drive.google.com/file/d/${driveId}/view`
+          directUrl: `https://drive.google.com/file/d/${driveId}/view`,
+          downloadUrl: `https://drive.google.com/uc?export=download&id=${driveId}`
         };
       }
-      return { previewUrl: url, directUrl: url };
+      return { previewUrl: url, directUrl: url, downloadUrl: url };
     }
 
     function openPdfViewerModal(title, badge, rawUrl) {
       const existing = el("readerModal");
       if (existing) existing.remove();
 
-      const { previewUrl, directUrl } = normalizePdfUrls(rawUrl);
+      const { previewUrl, directUrl, downloadUrl } = normalizePdfUrls(rawUrl);
       const modal = document.createElement("div");
       modal.id = "readerModal";
       modal.className = "modal-backdrop";
@@ -2141,19 +2160,31 @@
               <span class="tag">${escapeHtml(badge)}</span>
               <h3 style="margin:6px 0 0;font-size:17px;">📄 ${escapeHtml(title)}</h3>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <a href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-                <button type="button" class="secondary" style="padding:8px 12px;font-size:12.5px;">Open External ↗</button>
+                <button type="button" style="padding:8px 12px;font-size:12.5px;">⚡ Open Fast ↗</button>
+              </a>
+              <a href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                <button type="button" class="secondary" style="padding:8px 12px;font-size:12.5px;">⬇ Download PDF</button>
               </a>
               <button type="button" class="ghost" id="closePdfModalBtn" style="padding:8px 12px;font-size:12.5px;">Close ✕</button>
             </div>
           </div>
-          <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);height:72vh;">
-            <iframe src="${escapeHtml(previewUrl)}" style="width:100%;height:100%;border:0;" allow="autoplay" allowfullscreen></iframe>
+          <div style="position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);height:72vh;">
+            <div id="pdfLoadingOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);z-index:2;padding:20px;text-align:center;">
+              <div style="font-size:14px;font-weight:700;">Loading PDF Preview…</div>
+              <div class="small">On slow mobile networks, Google Drive preview can take a few seconds. Tap <b>⚡ Open Fast ↗</b> or <b>⬇ Download PDF</b> above for instant access.</div>
+            </div>
+            <iframe id="pdfPreviewIframe" src="${escapeHtml(previewUrl)}" loading="eager" style="width:100%;height:100%;border:0;position:relative;z-index:1;" allow="autoplay" allowfullscreen></iframe>
           </div>
         </div>
       `;
       document.body.appendChild(modal);
+      const iframe = el("pdfPreviewIframe");
+      const overlay = el("pdfLoadingOverlay");
+      const hideOverlay = () => { if (overlay) overlay.style.display = "none"; };
+      if (iframe) iframe.addEventListener("load", hideOverlay);
+      setTimeout(hideOverlay, 4500);
       el("closePdfModalBtn").addEventListener("click", () => modal.remove());
       modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
       recordNoteRead();
@@ -2616,22 +2647,7 @@
                     <div id="studentList"></div>
                   </div>
 
-                  <div class="card" style="margin-top:16px">
-                    <h3>Manage Content by Subject</h3>
-                    <p class="small">Tap any subject below to inspect synced Drive PDFs or edit/delete Supabase items.</p>
-                    <div id="adminSubjectSelectorGrid" class="coverage-grid"></div>
-                  </div>
 
-                  <div class="card hidden" id="adminSelectedSubjectBox" style="margin-top:16px">
-                    <div class="sectionhead" style="margin-bottom:10px;">
-                      <div>
-                        <h3 id="adminSelectedSubjectTitle">Subject Content</h3>
-                        <div class="small" id="adminSelectedSubjectMeta"></div>
-                      </div>
-                      <button type="button" class="ghost" id="btnClearAdminSubject">All Subjects</button>
-                    </div>
-                    <div id="adminList"></div>
-                  </div>
                 </div>
 
               </div>
@@ -3180,10 +3196,31 @@
     let driveSyncedItems = [];
     let driveSyncFetched = false;
 
-    async function loadDriveSyncedItems(force = false) {
-      if (!DRIVE_SYNC_URL || (driveSyncFetched && !force)) return driveSyncedItems;
+    const DRIVE_CACHE_KEY = "examdesk_drive_cache_v1";
+
+    function hydrateDriveCache() {
       try {
-        const res = await fetch(DRIVE_SYNC_URL);
+        const raw = localStorage.getItem(DRIVE_CACHE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          driveSyncedItems = parsed;
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    async function loadDriveSyncedItems(force = false) {
+      if (!DRIVE_SYNC_URL) return driveSyncedItems;
+      if (!force && driveSyncedItems.length === 0) hydrateDriveCache();
+      if (driveSyncFetched && !force) return driveSyncedItems;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 12000);
+        const url = force ? `${DRIVE_SYNC_URL}${DRIVE_SYNC_URL.includes('?') ? '&' : '?'}t=${Date.now()}` : DRIVE_SYNC_URL;
+        const res = await fetch(url, { signal: ctrl.signal, cache: force ? 'no-store' : 'default' });
+        clearTimeout(timer);
         if (!res.ok) return driveSyncedItems;
         const data = await res.json();
         if (Array.isArray(data)) {
@@ -3198,6 +3235,7 @@
             published: true
           })).filter(x => x.file_path);
           driveSyncFetched = true;
+          try { localStorage.setItem(DRIVE_CACHE_KEY, JSON.stringify(driveSyncedItems)); } catch {}
         }
       } catch {}
       return driveSyncedItems;
@@ -4364,7 +4402,23 @@
       const { data } = await db.auth.getSession();
       session = data.session;
       if (session) {
-        const { data: p } = await db.from('profiles').select('role,full_name,email').eq('id', session.user.id).maybeSingle();
+        let { data: p, error: pErr } = await db.from('profiles').select('role,full_name,email,is_blocked').eq('id', session.user.id).maybeSingle();
+        if (pErr && String(pErr.message || '').includes('is_blocked')) {
+          const fallback = await db.from('profiles').select('role,full_name,email').eq('id', session.user.id).maybeSingle();
+          p = fallback.data;
+        }
+        if (p && p.is_blocked) {
+          await db.auth.signOut();
+          session = null;
+          profile = null;
+          el('accountNav').textContent = 'Sign in';
+          el('adminCard').classList.add('hidden');
+          renderProgressBanner();
+          const notice = el('authNotice');
+          if (notice) notice.innerHTML = '<div class="notice">Your account has been blocked by the administrator.</div>';
+          go('account');
+          return;
+        }
         profile = p || { role: 'student' };
         const metaName = (session.user.user_metadata?.full_name || '').trim();
         const userEmail = session.user.email || '';
@@ -4661,11 +4715,15 @@
 
         el("btnRefreshDriveSync")?.addEventListener("click", async () => {
           const btn = el("btnRefreshDriveSync");
-          if (btn) btn.disabled = true;
+          const origText = btn ? btn.textContent : "";
+          if (btn) { btn.disabled = true; btn.textContent = "⏳ Syncing Drive..."; }
           await loadDriveSyncedItems(true);
           items = mergeAllStudyItems(allAdminItems.filter(x => x.published));
           renderAdminDriveCoverage();
-          if (btn) btn.disabled = false;
+          if (btn) {
+            btn.textContent = `✓ Synced (${driveSyncedItems.length} PDFs)`;
+            setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 1800);
+          }
         });
 
         el("btnClearAdminSubject")?.addEventListener("click", () => {
@@ -4983,20 +5041,67 @@
         const joined = p.created_at
           ? new Date(p.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
           : '—';
+        const isSelfOrAdmin = (p.role === 'admin') || (session?.user?.id && p.id === session.user.id);
+        const blockedBadge = p.is_blocked ? ' <span class="tag" style="background:#fee2e2;color:#b91c1c;">Blocked</span>' : '';
+        const adminBadge = p.role === 'admin' ? ' <span class="tag">Admin</span>' : '';
+        const actionsHtml = isSelfOrAdmin ? '' : `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="secondary" style="padding:5px 10px;font-size:12px;" data-toggle-block="${escapeHtml(p.id)}" data-blocked="${p.is_blocked ? '1' : '0'}">${p.is_blocked ? 'Unblock' : 'Block'}</button>
+            <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;color:#ef4444;border-color:#fca5a5;" data-remove-student="${escapeHtml(p.id)}" data-student-name="${escapeHtml(p.full_name || p.email || 'Student')}">Remove</button>
+          </div>
+        `;
         return `
-          <div class="contentitem">
+          <div class="contentitem" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <div>
-              <b>${escapeHtml(p.full_name || 'Student')}</b>
+              <b>${escapeHtml(p.full_name || 'Student')}</b>${adminBadge}${blockedBadge}
               <div class="small">${escapeHtml(p.email || 'No email')} • Joined ${escapeHtml(joined)}</div>
             </div>
+            ${actionsHtml}
           </div>
         `;
       }).join('') || '<div class="small">No matching student profiles found.</div>';
+
+      listEl.querySelectorAll('button[data-toggle-block]').forEach(btn => {
+        btn.addEventListener('click', () => toggleBlockStudent(btn.dataset.toggleBlock, btn.dataset.blocked === '1'));
+      });
+      listEl.querySelectorAll('button[data-remove-student]').forEach(btn => {
+        btn.addEventListener('click', () => removeStudent(btn.dataset.removeStudent, btn.dataset.studentName));
+      });
+    }
+
+    async function toggleBlockStudent(studentId, currentlyBlocked) {
+      if (!db || profile?.role !== 'admin') return;
+      const nextState = !currentlyBlocked;
+      const { error } = await db.from('profiles').update({ is_blocked: nextState }).eq('id', studentId);
+      if (error) {
+        openReaderModal("Supabase Setup Needed", "Admin Action", `Could not update block status: ${error.message}
+
+Run this once in Supabase SQL Editor:
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_blocked boolean DEFAULT false;`);
+        return;
+      }
+      await loadStudents();
+    }
+
+    async function removeStudent(studentId, studentName) {
+      if (!db || profile?.role !== 'admin') return;
+      if (!confirm(`Remove student "${studentName}" from ExamDesk?`)) return;
+      const { error } = await db.from('profiles').delete().eq('id', studentId);
+      if (error) {
+        openReaderModal("Error", "Notice", error.message);
+        return;
+      }
+      await loadStudents();
     }
 
     async function loadStudents() {
       if (profile?.role !== 'admin') return;
-      const { data, error } = await db.from('profiles').select('full_name,email,created_at').order('created_at', { ascending: false });
+      let { data, error } = await db.from('profiles').select('id,full_name,email,role,is_blocked,created_at').order('created_at', { ascending: false });
+      if (error && String(error.message || '').includes('is_blocked')) {
+        const fallback = await db.from('profiles').select('id,full_name,email,role,created_at').order('created_at', { ascending: false });
+        data = fallback.data;
+        error = fallback.error;
+      }
       const listEl = el('studentList');
       if (error) {
         if (listEl) listEl.textContent = error.message;
@@ -5014,6 +5119,10 @@
       if (db) {
         db.auth.onAuthStateChange(() => { refreshUser(); });
         refreshUser();
+        hydrateDriveCache();
+        db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
+          items = mergeAllStudyItems(data || []);
+        });
         loadDriveSyncedItems().then(() => {
           db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
             items = mergeAllStudyItems(data || []);
