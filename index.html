@@ -3418,6 +3418,32 @@
         .trim();
     }
 
+    function itemMatchesSubject(itemSubjRaw, sub) {
+      const itemSubj = normalizeChapText(itemSubjRaw || "");
+      if (!itemSubj || !sub) return true;
+      const aliasMap = {
+        maths: ["maths", "quantitative aptitude", "quant", "mathematics"],
+        reasoning: ["reasoning", "general intelligence", "general intelligence reasoning"],
+        english: ["english", "english language", "english language comprehension"],
+        ga: ["general awareness", "ga", "history", "polity", "geography", "economy", "indian history", "indian polity", "indian economy"],
+        gs: ["science", "general science", "gs", "physics", "chemistry", "biology"],
+        static_gk: ["static gk", "static"],
+        ca: ["current affairs", "ca"],
+        computer: ["computer", "computer knowledge"]
+      };
+      const baseTitle = normalizeChapText((sub.title || "").split(" (")[0]);
+      const searchKey = normalizeChapText(sub.searchTerm || "");
+      const aliases = new Set([
+        ...(aliasMap[sub.id] || []),
+        ...(baseTitle ? [baseTitle] : []),
+        ...(searchKey ? [searchKey] : [])
+      ]);
+      for (const a of aliases) {
+        if (itemSubj === a || itemSubj.includes(a) || a.includes(itemSubj)) return true;
+      }
+      return false;
+    }
+
     function findItemsForChapter(sub, chapterName) {
       const list = items || [];
       const lowerChap = chapterName.toLowerCase().trim();
@@ -3436,10 +3462,12 @@
         .filter(w => w.length >= 4 && !stopWords.has(w));
 
       return list.filter(it => {
+        // Strict subject guard: never cross-match a PDF belonging to another subject
+        if (!itemMatchesSubject(it.subject, sub)) return false;
+
         const titleLower = (it.title || "").toLowerCase().trim();
         const normTitle = normalizeChapText(it.title || "");
         const bodyLower = (it.body || "").toLowerCase();
-        const subjLower = normalizeChapText(it.subject || "");
 
         const tagMatch = bodyLower.match(/\[chapter:\s*([^\]]+)\]/);
         const normTag = tagMatch ? normalizeChapText(tagMatch[1]) : "";
@@ -3450,19 +3478,19 @@
 
         // 2. Exact or normalized title match (handles "07_Himalayas_and_Mountain_Ranges_Notes_PYQs.pdf")
         if (titleLower === lowerChap || normTitle === normChap) return true;
-        if (normTag && normChap.length >= 6 && (normTag.includes(normChap) || normChap.includes(normTag))) return true;
 
-        // 3. Keyword match on normalized title when tag is absent or matches
+        // 3. Multi-word / near-full normalized tag containment (never match single short words like "articles")
+        if (normTag && normChap.length >= 12 && normChap.includes(" ") && (normTag.includes(normChap) || normChap.includes(normTag))) {
+          return true;
+        }
+
+        // 4. Keyword match on normalized title when tag is absent or exact
         if (chapKeywords.length > 0) {
-          const matchedWords = chapKeywords.filter(kw => normTitle.includes(kw));
+          const titleWords = new Set(normTitle.split(/\s+/));
+          const matchedWords = chapKeywords.filter(kw => titleWords.has(kw));
           const needed = chapKeywords.length === 1 ? 1 : Math.min(2, chapKeywords.length);
-          if (matchedWords.length >= needed) {
-            if (!normTag || normTag === normChap || normTag.includes(normChap) || normChap.includes(normTag)) {
-              const subKey = normalizeChapText(sub?.searchTerm || sub?.title?.split(" (")[0] || "");
-              if (!subjLower || !subKey || subjLower.includes(subKey) || subKey.includes(subjLower)) {
-                return true;
-              }
-            }
+          if (matchedWords.length >= needed && (!normTag || normTag === normChap)) {
+            return true;
           }
         }
 
