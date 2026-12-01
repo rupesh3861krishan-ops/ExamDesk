@@ -1097,6 +1097,33 @@
       z-index: 30;
     }
     .section-tabs-bar::-webkit-scrollbar { display: none; }
+    .subsection-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 14px 0;
+    }
+    .subsec-tab-btn {
+      flex: 1 1 auto;
+      min-width: 96px;
+      text-align: center;
+      white-space: nowrap;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .subsec-tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
     .sec-tab-btn {
       flex: 1 0 auto;
       padding: 9px 14px;
@@ -1570,7 +1597,54 @@
         searchTerm: "General Awareness",
         sections: [
           {
-            name: "Section A1: Ancient Indian History",
+            name: "Section A: Indian History",
+            subSections: [
+              {
+                name: "Ancient",
+                fullName: "Ancient Indian History",
+                chapters: [
+                  "Prehistoric Age (Stone & Chalcolithic Age)",
+                  "Indus Valley Civilization",
+                  "Vedic Age",
+                  "Mahajanapadas & Magadha",
+                  "Buddhism",
+                  "Jainism",
+                  "Foreign Invasions (Persian & Alexander)",
+                  "Mauryan Empire",
+                  "Post-Mauryan & Sangam Age",
+                  "Gupta Empire",
+                  "Post-Gupta & South Indian Dynasties"
+                ]
+              },
+              {
+                name: "Medieval",
+                fullName: "Medieval Indian History",
+                chapters: [
+                  "Early Medieval India (Tripartite Struggle & Rajputs)",
+                  "Arab & Turkish Invasions (Ghazni & Ghori)",
+                  "Delhi Sultanate",
+                  "Vijayanagara & Bahmani Kingdoms",
+                  "Bhakti & Sufi Movements",
+                  "Mughal Empire",
+                  "Maratha Empire & Regional States"
+                ]
+              },
+              {
+                name: "Modern",
+                fullName: "Modern Indian History",
+                chapters: [
+                  "Advent of Europeans & British Expansion",
+                  "British Economic Policies & Tribal/Peasant Revolts",
+                  "Revolt of 1857",
+                  "Socio-Religious Reform Movements",
+                  "Indian National Movement (1885–1919)",
+                  "Gandhian Era (1919–1947)",
+                  "Revolutionary Movements & Subhas Chandra Bose",
+                  "Governor-Generals & Viceroys",
+                  "Constitutional Development & Independence (1773–1947)"
+                ]
+              }
+            ],
             chapters: [
               "Prehistoric Age (Stone & Chalcolithic Age)",
               "Indus Valley Civilization",
@@ -1582,24 +1656,14 @@
               "Mauryan Empire",
               "Post-Mauryan & Sangam Age",
               "Gupta Empire",
-              "Post-Gupta & South Indian Dynasties"
-            ]
-          },
-          {
-            name: "Section A2: Medieval Indian History",
-            chapters: [
+              "Post-Gupta & South Indian Dynasties",
               "Early Medieval India (Tripartite Struggle & Rajputs)",
               "Arab & Turkish Invasions (Ghazni & Ghori)",
               "Delhi Sultanate",
               "Vijayanagara & Bahmani Kingdoms",
               "Bhakti & Sufi Movements",
               "Mughal Empire",
-              "Maratha Empire & Regional States"
-            ]
-          },
-          {
-            name: "Section A3: Modern Indian History",
-            chapters: [
+              "Maratha Empire & Regional States",
               "Advent of Europeans & British Expansion",
               "British Economic Policies & Tribal/Peasant Revolts",
               "Revolt of 1857",
@@ -3492,13 +3556,22 @@
       go("subjectView");
     }
 
-    function renderSubjectSyllabus(sub, activeSecIdx = 0) {
+    function renderSubjectSyllabus(sub, activeSecIdx = 0, activeSubSecIdx = 0) {
       const host = el("subjectSyllabusContainer");
       if (!host) return;
 
       const sections = sub.sections || [];
       const safeIdx = Math.min(Math.max(0, activeSecIdx), Math.max(0, sections.length - 1));
       const activeSec = sections[safeIdx];
+      const subSections = (activeSec && Array.isArray(activeSec.subSections) && activeSec.subSections.length)
+        ? activeSec.subSections
+        : null;
+      const safeSubIdx = subSections
+        ? Math.min(Math.max(0, activeSubSecIdx), subSections.length - 1)
+        : 0;
+      const activeSubSec = subSections ? subSections[safeSubIdx] : null;
+      const displayChapters = activeSubSec ? activeSubSec.chapters : (activeSec ? activeSec.chapters : []);
+      const displayTitle = activeSubSec ? activeSubSec.fullName : (activeSec ? activeSec.name : "");
       const totalChapters = sections.reduce((acc, sec) => acc + sec.chapters.length, 0);
       const completedCount = sections.reduce(
         (acc, sec) => acc + sec.chapters.filter(ch => isChapterCompleted(sub.id, ch)).length,
@@ -3529,14 +3602,25 @@
         </div>
       `;
 
+      const subSectionTabsHtml = subSections ? `
+        <div class="subsection-tabs-bar" id="subSectionTabsBar">
+          ${subSections.map((ss, sIdx) => `
+            <button type="button" class="subsec-tab-btn ${sIdx === safeSubIdx ? 'active' : ''}" data-subsec-idx="${sIdx}">
+              ${escapeHtml(ss.name)} (${ss.chapters.length})
+            </button>
+          `).join("")}
+        </div>
+      ` : "";
+
       const activeSectionHtml = activeSec ? `
         <div class="syllabus-section-card">
           <div class="syllabus-section-head">
-            <h3>${escapeHtml(activeSec.name)}</h3>
-            <span class="tag">${activeSec.chapters.length} Chapters</span>
+            <h3>${escapeHtml(displayTitle)}</h3>
+            <span class="tag">${displayChapters.length} Chapters</span>
           </div>
+          ${subSectionTabsHtml}
           <div class="chapter-list">
-            ${activeSec.chapters.map((chap, cIdx) => {
+            ${displayChapters.map((chap, cIdx) => {
               const done = isChapterCompleted(sub.id, chap);
               const pdfCount = findItemsForChapter(sub, chap).filter(m => !['mcq', 'mock_test'].includes(m.type)).length;
               return `
@@ -3594,8 +3678,27 @@
 
       host.querySelectorAll("button[data-sec-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
-          renderSubjectSyllabus(sub, Number(btn.dataset.secIdx));
+          renderSubjectSyllabus(sub, Number(btn.dataset.secIdx), 0);
         });
+      });
+
+      host.querySelectorAll("button[data-subsec-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          renderSubjectSyllabus(sub, safeIdx, Number(btn.dataset.subsecIdx));
+        });
+      });
+
+      requestAnimationFrame(() => {
+        const secBar = el("sectionTabsBar");
+        const activeSecBtn = secBar ? secBar.querySelector(".sec-tab-btn.active") : null;
+        if (secBar && activeSecBtn) {
+          secBar.scrollLeft = Math.max(0, activeSecBtn.offsetLeft - (secBar.clientWidth - activeSecBtn.offsetWidth) / 2);
+        }
+        const subjBar = el("topSubjectSwitcher");
+        const activeSubjBtn = subjBar ? subjBar.querySelector(".subj-tab-btn.active") : null;
+        if (subjBar && activeSubjBtn) {
+          subjBar.scrollLeft = Math.max(0, activeSubjBtn.offsetLeft - (subjBar.clientWidth - activeSubjBtn.offsetWidth) / 2);
+        }
       });
 
       el("btnSubAllNotes").addEventListener("click", () => {
