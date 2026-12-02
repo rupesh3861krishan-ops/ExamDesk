@@ -3258,11 +3258,6 @@
 
 
     const STATIC_DRIVE_CATALOG = [
-      // Section A1: Ancient Indian History
-      { id: "gd_anc_01", title: "01_Prehistoric_Age_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Prehistoric Age (Stone & Chalcolithic Age)", url: "https://drive.google.com/file/d/1GFIBlS0KpUhxZ69SPCCmtUZLEZCo1-tk/view?usp=drivesdk" },
-      { id: "gd_anc_02", title: "02_Indus_Valley_Civilization_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Indus Valley Civilization", url: "https://drive.google.com/file/d/1_mtkvQCqUwpt_0bDGyW7o5aFjozLRLrM/view?usp=drivesdk" },
-      { id: "gd_anc_03", title: "03_Vedic_Age_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Vedic Age", url: "https://drive.google.com/file/d/1JgRbCk44RZ8k0n42sC7tqv_e6-NdxX21/view?usp=drivesdk" },
-      { id: "gd_anc_04", title: "04_Mahajanapadas_and_Magadha_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Mahajanapadas & Magadha", url: "https://drive.google.com/file/d/1GPev10adHIRMCDe5L_rKfsi2zPFC53j1/view?usp=drivesdk" },
       // Section B: Indian Polity & Constitution (16 Chapters)
       { id: "gd_pol_01", title: "01_Making_of_the_Constitution_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Making of the Constitution", url: "https://drive.google.com/file/d/1IrPXFseKT7dNcmTZVJRYlypRf-Mu2yfP/view?usp=drivesdk" },
       { id: "gd_pol_02", title: "02_Preamble_and_Sources_of_Constitution_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Preamble & Sources of Constitution", url: "https://drive.google.com/file/d/16dvY5-Rpa6-rcPkRKYr29djjNsFlJI07/view?usp=drivesdk" },
@@ -3332,15 +3327,8 @@
         const raw = localStorage.getItem(DRIVE_CACHE_KEY);
         if (!raw) return false;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) {
-          const seen = new Set();
-          const combined = [];
-          for (const it of [...parsed, ...STATIC_DRIVE_CATALOG.map(mapDriveRecord)]) {
-            const m = String(it.file_path || "").match(/\/d\/([^/?#]+)/);
-            const k = m ? m[1] : String(it.file_path || "").trim();
-            if (k && !seen.has(k)) { seen.add(k); combined.push(it); }
-          }
-          driveSyncedItems = combined;
+        if (Array.isArray(parsed)) {
+          driveSyncedItems = parsed;
           return true;
         }
       } catch {}
@@ -3360,19 +3348,19 @@
         if (!res.ok) return driveSyncedItems;
         const raw = await res.json();
         const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.files) ? raw.files : (Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw?.items) ? raw.items : null)));
-        if (Array.isArray(list) && list.length > 0) {
+        if (Array.isArray(list)) {
           const liveItems = list.map(mapDriveRecord).filter(x => x.file_path);
-          const mergedDrive = [];
+          const deduped = [];
           const seenKeys = new Set();
-          for (const it of [...liveItems, ...STATIC_DRIVE_CATALOG.map(mapDriveRecord)]) {
+          for (const it of liveItems) {
             const idMatch = String(it.file_path || "").match(/\/d\/([^/?#]+)/);
             const key = idMatch ? idMatch[1] : String(it.file_path || "").trim();
             if (key && !seenKeys.has(key)) {
               seenKeys.add(key);
-              mergedDrive.push(it);
+              deduped.push(it);
             }
           }
-          driveSyncedItems = mergedDrive;
+          driveSyncedItems = deduped;
           driveSyncFetched = true;
           try { localStorage.setItem(DRIVE_CACHE_KEY, JSON.stringify(driveSyncedItems)); } catch {}
         }
@@ -3398,7 +3386,9 @@
         const m = u.match(/\/d\/([^/?#]+)/);
         return m ? m[1] : u;
       }).filter(Boolean));
-      const allDrive = [...(driveSyncedItems || []), ...STATIC_DRIVE_CATALOG.map(mapDriveRecord)];
+      const allDrive = driveSyncFetched
+        ? (driveSyncedItems || [])
+        : ((driveSyncedItems && driveSyncedItems.length) ? driveSyncedItems : STATIC_DRIVE_CATALOG.map(mapDriveRecord));
       for (const d of allDrive) {
         const u = String(d.file_path || "").trim();
         const m = u.match(/\/d\/([^/?#]+)/);
