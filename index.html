@@ -3258,6 +3258,11 @@
 
 
     const STATIC_DRIVE_CATALOG = [
+      // Section A1: Ancient Indian History
+      { id: "gd_anc_01", title: "01_Prehistoric_Age_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Prehistoric Age (Stone & Chalcolithic Age)", url: "https://drive.google.com/file/d/1GFIBlS0KpUhxZ69SPCCmtUZLEZCo1-tk/view?usp=drivesdk" },
+      { id: "gd_anc_02", title: "02_Indus_Valley_Civilization_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Indus Valley Civilization", url: "https://drive.google.com/file/d/1_mtkvQCqUwpt_0bDGyW7o5aFjozLRLrM/view?usp=drivesdk" },
+      { id: "gd_anc_03", title: "03_Vedic_Age_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Vedic Age", url: "https://drive.google.com/file/d/1JgRbCk44RZ8k0n42sC7tqv_e6-NdxX21/view?usp=drivesdk" },
+      { id: "gd_anc_04", title: "04_Mahajanapadas_and_Magadha_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Mahajanapadas & Magadha", url: "https://drive.google.com/file/d/1GPev10adHIRMCDe5L_rKfsi2zPFC53j1/view?usp=drivesdk" },
       // Section B: Indian Polity & Constitution (16 Chapters)
       { id: "gd_pol_01", title: "01_Making_of_the_Constitution_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Making of the Constitution", url: "https://drive.google.com/file/d/1IrPXFseKT7dNcmTZVJRYlypRf-Mu2yfP/view?usp=drivesdk" },
       { id: "gd_pol_02", title: "02_Preamble_and_Sources_of_Constitution_Notes_PYQs.pdf", subject: "General Awareness", chapter: "Preamble & Sources of Constitution", url: "https://drive.google.com/file/d/16dvY5-Rpa6-rcPkRKYr29djjNsFlJI07/view?usp=drivesdk" },
@@ -3349,7 +3354,7 @@
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 25000);
-        const url = force ? `${DRIVE_SYNC_URL}${DRIVE_SYNC_URL.includes('?') ? '&' : '?'}t=${Date.now()}` : DRIVE_SYNC_URL;
+        const url = force ? `${DRIVE_SYNC_URL}${DRIVE_SYNC_URL.includes('?') ? '&' : '?'}refresh=1&t=${Date.now()}` : DRIVE_SYNC_URL;
         const res = await fetch(url, { signal: ctrl.signal, cache: force ? 'no-store' : 'default' });
         clearTimeout(timer);
         if (!res.ok) return driveSyncedItems;
