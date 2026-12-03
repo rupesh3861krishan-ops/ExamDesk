@@ -2810,7 +2810,16 @@
         <div>${role === "user" ? escapeHtml(text).replace(/\n/g, "<br>") : formatMarkdownLite(text)}</div>
       `;
       box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      if (role === "ai" && !isTemp) {
+        requestAnimationFrame(() => {
+          box.scrollTo({
+            top: Math.max(0, div.offsetTop - box.offsetTop - 8),
+            behavior: "smooth"
+          });
+        });
+      } else {
+        box.scrollTop = box.scrollHeight;
+      }
       return div;
     }
 
@@ -2864,13 +2873,15 @@
       }, 1000);
 
       const systemPrompt = [
-        "You are ExamDesk AI, a precise, helpful study tutor for Indian competitive exams (SSC CGL, CHSL, MTS, GD, RRB NTPC, Group D, ALP).",
-        "STRICT ACCURACY & RELEVANCE RULES:",
-        "1. Answer ONLY and DIRECTLY what the student asked. Do NOT change the topic, do NOT add unrelated MCQs unless asked, and do NOT give generic study advice.",
-        "2. For Maths or Reasoning questions: solve step-by-step in clean numbered steps, double-check arithmetic, and state the **Final Answer** clearly.",
-        "3. For GK, History, Polity, Geography, Economy, Science, English, or Computer questions: give a clear, accurate, concise explanation directly answering the question.",
-        "4. NEVER use LaTeX syntax like \(, \), \frac{}, \text{}, \boxed{}, or \times. Use plain readable Unicode symbols (÷, ×, =, √, ², etc.).",
-        "5. Skip filler greetings and get straight to the answer."
+        "You are ExamDesk AI, an engaging, sharp, friendly study mentor for Indian competitive exams (UPSC Prelims, SSC CGL, CHSL, MTS, GD, RRB NTPC, Group D, ALP).",
+        "STYLE & CREATIVITY RULES (make reading enjoyable & memorable):",
+        "1. Structure every answer cleanly using `###` headings with relevant emojis (e.g., `### 💡 Core Concept`, `### 🎯 High-Yield Exam Points`, `### ⚠️ Common Exam Trap`) and short, punchy bullet points with **bold** key terms.",
+        "2. Use a quick vivid analogy, mental picture, or 1-line story hook where helpful so dry facts stick effortlessly.",
+        "3. Always end GK/Concept answers with a memorable `Memory Trick:` or `Exam Hack:` line (starting the line with exactly `Memory Trick:` or `Exam Hack:`) and Maths/Reasoning answers with a `Shortcut:` + `Final Answer:` line.",
+        "STRICT ACCURACY RULES:",
+        "4. Answer ONLY and DIRECTLY what the student asked—no filler greetings or unrelated MCQs unless requested.",
+        "5. For Maths/Reasoning: solve in clean numbered steps, double-check arithmetic, and show the fastest exam shortcut.",
+        "6. NEVER use LaTeX syntax like \\(, \\), \\frac{}, \\text{}, \\boxed{}, or \\times. Use plain readable Unicode symbols (÷, ×, =, √, ², etc.)."
       ].join("\n");
 
       const messagesPayload = [
@@ -2895,7 +2906,7 @@
             headers: { "Content-Type": "application/json" },
             signal,
             body: JSON.stringify({
-              system: "You are ExamDesk AI, an expert Indian competitive exam mentor for SSC CGL/CHSL, UPSC Prelims, and RRB NTPC. Give clear, accurate, exam-focused answers in simple plain text.",
+              system: systemPrompt,
               prompt: text,
               temperature: 0.4
             })
@@ -4003,7 +4014,7 @@
     function isQuestionRelevantToChapter(qObj, chapterName, subTitle) {
       if (!qObj || !qObj.q || !Array.isArray(qObj.options) || qObj.options.length < 4) return false;
       const qStr = String(qObj.q).trim();
-      const minLen = /maths|quant/i.test(subTitle || "") ? 28 : 36;
+      const minLen = 20;
       if (qStr.length < minLen) return false;
       const qLower = qStr.toLowerCase();
       const trivialPhrases = [
@@ -4090,7 +4101,8 @@
             body: JSON.stringify({
               system: `You are a senior SSC CGL, UPSC Prelims & RRB NTPC paper setter. Generate genuine, high-standard competitive exam MCQs strictly on "${chapter}" (${sub.title}). Reject elementary/school-level questions. Never mix chapters and never repeat previously asked questions. Output ONLY a valid JSON array.`,
               prompt: compactPrompt,
-              temperature: 0.5
+              temperature: 0.5,
+              jsonMode: true
             })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -4259,7 +4271,7 @@
       const avoidList = Array.from(seenHashes).slice(-20);
       for (let attempt = 1; attempt <= 3 && selectedDeck.length < 10 && !cancelled; attempt++) {
         const needed = 10 - selectedDeck.length;
-        const askCount = Math.max(needed + 3, 12);
+        const askCount = Math.min(10, Math.max(needed, 5));
         const seed = Math.floor(Math.random() * 10000000) + attempt * 97;
         const angleHint = QUIZ_FOCUS_ANGLES[(attempt - 1 + Math.floor(Math.random() * QUIZ_FOCUS_ANGLES.length)) % QUIZ_FOCUS_ANGLES.length];
 
