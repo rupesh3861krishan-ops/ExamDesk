@@ -1627,6 +1627,155 @@
     .profile-dropdown button:hover { background: rgba(37,99,235,0.12); }
     .pdf-hd-pages canvas { margin: 0 auto; }
 
+  
+    /* ---------------- PREMIUM HOMEPAGE VISUAL UPGRADE (LIGHT + DARK) ---------------- */
+    body:not(.dark) #home {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.10), transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(124, 58, 237, 0.08), transparent 42%),
+        #eef2f8;
+      min-height: calc(100vh - 110px);
+    }
+    body.dark #home {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.14), transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(124, 58, 237, 0.12), transparent 42%);
+    }
+
+    /* Bold Flagship Countdown Banner */
+    #homeCountdownCard.countdown-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #1e3a8a 100%);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
+      color: #f8fafc;
+      position: relative;
+      overflow: hidden;
+    }
+    #homeCountdownCard .countdown-kicker { color: #93c5fd; }
+    #homeCountdownCard .countdown-exam-name { color: #ffffff; font-size: 21px; letter-spacing: -0.01em; }
+    #homeCountdownCard .countdown-date-sub { color: #cbd5e1; }
+    #homeCountdownCard .cd-box {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      min-width: 60px;
+    }
+    #homeCountdownCard .cd-box b { color: #ffffff; font-size: 21px; }
+    #homeCountdownCard .cd-box span { color: #cbd5e1; }
+    #homeCountdownCard #btnToggleCdEdit {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    #homeCountdownCard .countdown-edit-panel { border-top-color: rgba(255, 255, 255, 0.18); }
+
+    /* Distinct Card Identities & Elevation */
+    #home .hub-card {
+      border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+      border-top-width: 4px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    body.dark #home .hub-card { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32); }
+
+    #homePyqCard { border-top-color: #2563eb; }
+    #homeSprintCard {
+      border-top-color: #f59e0b;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.07) 0%, var(--card) 42%);
+    }
+    #homeFlashcardCard { border-top-color: #7c3aed; }
+    #homeTrapCard { border-top-color: #0d9488; }
+    #homeHackCard {
+      border-top-color: #10b981;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(245, 158, 11, 0.06)), var(--card);
+    }
+
+    #homeSprintCard .hub-pill { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+    body.dark #homeSprintCard .hub-pill { color: #fbbf24; }
+    #homeFlashcardCard .hub-pill { background: rgba(124, 58, 237, 0.14); color: #7c3aed; }
+    body.dark #homeFlashcardCard .hub-pill { color: #c4b5fd; }
+    #homeTrapCard .hub-pill { background: rgba(13, 148, 136, 0.14); color: #0f766e; }
+    body.dark #homeTrapCard .hub-pill { color: #5eead4; }
+    #homeHackCard .hub-pill { background: rgba(16, 185, 129, 0.15); color: #059669; }
+    body.dark #homeHackCard .hub-pill { color: #6ee7b7; }
+
+    /* PYQ Option Letter Badges */
+    .pyq-opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+    .pyq-opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pyq-opt-btn.is-correct .pyq-opt-letter { background: #10b981; color: #fff; }
+    .pyq-opt-btn.is-wrong .pyq-opt-letter { background: #ef4444; color: #fff; }
+
+    /* Layered Deck Look for Flashcards */
+    .flashcard-stage {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      border: 0;
+      color: #ffffff;
+      box-shadow:
+        0 8px 0 -3px rgba(124, 58, 237, 0.25),
+        0 15px 0 -6px rgba(79, 70, 229, 0.16),
+        0 14px 28px rgba(79, 70, 229, 0.24);
+      margin-bottom: 10px;
+    }
+    .flashcard-stage .flashcard-side-badge { color: rgba(255, 255, 255, 0.78); }
+    .flashcard-stage .flashcard-main { color: #ffffff; font-size: 16.5px; }
+    .flashcard-stage .flashcard-sub { color: rgba(255, 255, 255, 0.80); }
+
+    /* Teal vs Coral Trap Columns with VS Badge */
+    .trap-grid { position: relative; gap: 12px; }
+    .trap-col:first-child {
+      background: rgba(13, 148, 136, 0.08);
+      border-color: rgba(13, 148, 136, 0.30);
+    }
+    .trap-col:first-child .trap-col-head { color: #0f766e; }
+    body.dark .trap-col:first-child .trap-col-head { color: #5eead4; }
+    .trap-col:last-child {
+      background: rgba(244, 63, 94, 0.07);
+      border-color: rgba(244, 63, 94, 0.28);
+    }
+    .trap-col:last-child .trap-col-head { color: #be123c; }
+    body.dark .trap-col:last-child .trap-col-head { color: #fda4af; }
+    .trap-vs-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; letter-spacing: 0.06em;
+      padding: 3px 9px; border-radius: 999px;
+      background: linear-gradient(90deg, #0d9488, #f43f5e);
+      color: #fff; margin: -4px auto; width: fit-content;
+    }
+
+    /* Sprint CTA polish */
+    #btnStartSprint {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border: 0;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.26);
+    }
+
+    /* Spotlight Hack Box */
+    #homeHackCard .hack-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(245, 158, 11, 0.12));
+      border: 1.5px solid rgba(16, 185, 129, 0.35);
+    }
+
   </style>
 </head>
 <body>
@@ -2880,6 +3029,7 @@
                       <div class="trap-col-head" id="trapLeftHead"></div>
                       <div class="trap-col-body" id="trapLeftBody"></div>
                     </div>
+                    <div class="trap-vs-pill">VS</div>
                     <div class="trap-col">
                       <div class="trap-col-head" id="trapRightHead"></div>
                       <div class="trap-col-body" id="trapRightBody"></div>
@@ -5577,7 +5727,7 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "pyq-opt-btn";
-          btn.textContent = `${String.fromCharCode(65 + i)}. ${optText}`;
+          btn.innerHTML = `<span class="pyq-opt-letter">${String.fromCharCode(65 + i)}</span><span>${escapeHtml(optText)}</span>`;
           btn.addEventListener("click", () => {
             const allBtns = grid.querySelectorAll("button");
             allBtns.forEach(b => b.disabled = true);
