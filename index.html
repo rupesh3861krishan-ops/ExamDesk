@@ -2890,6 +2890,21 @@
 
       const aiProviders = [
         async (signal) => {
+          const res = await fetch("/api/gemini", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal,
+            body: JSON.stringify({
+              system: "You are ExamDesk AI, an expert Indian competitive exam mentor for SSC CGL/CHSL, UPSC Prelims, and RRB NTPC. Give clear, accurate, exam-focused answers in simple plain text.",
+              prompt: text,
+              temperature: 0.4
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          return (data?.text || "").trim();
+        },
+        async (signal) => {
           const res = await fetch("https://text.pollinations.ai/openai", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -3988,7 +4003,8 @@
     function isQuestionRelevantToChapter(qObj, chapterName, subTitle) {
       if (!qObj || !qObj.q || !Array.isArray(qObj.options) || qObj.options.length < 4) return false;
       const qStr = String(qObj.q).trim();
-      if (qStr.length < 22) return false;
+      const minLen = /maths|quant/i.test(subTitle || "") ? 28 : 36;
+      if (qStr.length < minLen) return false;
       const qLower = qStr.toLowerCase();
       const trivialPhrases = [
         "what is a noun", "what is a verb", "what is an adjective", "what is a pronoun",
@@ -4028,12 +4044,22 @@
 
     function getSubjectExamGuidance(sub, chapter) {
       const id = sub?.id || "";
-      if (id === "maths") return "Create multi-step numerical/word/algebraic problems at SSC CGL Tier-1/Tier-2 & RRB NTPC difficulty with close numerical distractors. NEVER ask trivial 1-step elementary arithmetic.";
-      if (id === "reasoning") return "Create genuine SSC CGL / RRB NTPC logic puzzles (number/letter series, coding-decoding, syllogism, blood relation, direction, analogy) requiring real deduction.";
-      if (id === "english") return "Create real SSC CGL/CHSL exam-pattern questions (Error Spotting with 4 parts, Sentence Improvement, Idioms, Active/Passive, Narration, Cloze/Vocab) on this topic. NEVER ask school-level grammar definitions.";
-      if (id === "gs") return "Create SSC/Railway exam-grade Science questions testing laws, units, chemical formulas, reactions, diseases, human physiology, or numericals with close scientific distractors.";
-      if (id === "computer") return "Create SSC CGL/CHSL Computer Awareness questions testing shortcuts, OSI/TCP layers, protocols, DBMS/SQL, memory units, or cybersecurity with realistic options.";
-      return `Create genuine SSC CGL, CHSL, and RRB NTPC standard questions on "${chapter}" testing specific dates, rulers, articles, amendments, sites, rivers, economic indicators, or statement-based ("Which of the following is/are correct?") traps with close distractors.`;
+      if (id === "maths") {
+        return 'Match SSC CGL Tier-1/2 & RRB NTPC difficulty. Include multi-step word problems, ratios, or algebraic identities with close numerical options. Example style: "A shopkeeper marks an article 40% above CP and allows two successive discounts of 10% and 20%. Find his net profit or loss percentage."';
+      }
+      if (id === "reasoning") {
+        return 'Match SSC CGL & RRB NTPC difficulty. Use real multi-step series, coding-decoding, syllogisms, or blood-relation puzzles. Example style: "In a certain code, SYSTEM is written as SYSMET and NEARER as AENRER. How will FRACTION be written?"';
+      }
+      if (id === "english") {
+        return 'Match SSC CGL Tier-1/2 & CHSL exam pattern (Error Spotting, Sentence Improvement, Active/Passive, Narration, Idioms/One-word). NEVER ask school definitions. Example style: "Identify the segment with a grammatical error: Neither the captain nor the players (A) / was ready to accept (B) / the umpire\'s decision (C) / No error (D)."';
+      }
+      if (id === "gs") {
+        return 'Match SSC CGL, UPSC CDS & RRB NTPC Science standard. Test SI units, chemical equations, laws, diseases, organelles, or numericals with close scientific options. Example style: "Consider: 1. Bleaching powder is CaOCl2. 2. Baking soda is Na2CO3. Which statement(s) is/are correct?"';
+      }
+      if (id === "computer") {
+        return 'Match SSC CGL Tier-2 Computer Knowledge standard. Test OSI/TCP layers, protocols, SQL/DBMS, memory hierarchy, or shortcuts with close options.';
+      }
+      return `Match UPSC Prelims, SSC CGL & RRB NTPC standard on "${chapter}". Include specific articles, chronology, sites, dynasties, treaties, or UPSC-style 2-statement ("Consider the following statements: 1... 2... Which is/are correct?") questions with close, tricky options. NEVER ask basic school trivia.`;
     }
 
     async function fetchQuizBatchWithTimeout(sub, chapter, count, seed, avoidList = [], angleHint = "", timeoutMs = 45000, externalSignal = null) {
@@ -4057,12 +4083,27 @@
 
       const endpoints = [
         async (signal) => {
+          const res = await fetch("/api/gemini", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal,
+            body: JSON.stringify({
+              system: `You are a senior SSC CGL, UPSC Prelims & RRB NTPC paper setter. Generate genuine, high-standard competitive exam MCQs strictly on "${chapter}" (${sub.title}). Reject elementary/school-level questions. Never mix chapters and never repeat previously asked questions. Output ONLY a valid JSON array.`,
+              prompt: compactPrompt,
+              temperature: 0.5
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          return data?.text || "";
+        },
+        async (signal) => {
           const res = await fetch("https://text.pollinations.ai/openai", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             signal,
             body: JSON.stringify({
-              model: "openai",
+              model: "openai-large",
               messages: [
                 {
                   role: "system",
@@ -4089,12 +4130,10 @@
       for (const callFn of endpoints) {
         if (externalSignal?.aborted) return [];
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
         const onExternalAbort = () => controller.abort();
         if (externalSignal) externalSignal.addEventListener("abort", onExternalAbort, { once: true });
         try {
           const raw = await callFn(controller.signal);
-          clearTimeout(timer);
           if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
           const parsed = extractJsonQuestionsArray(raw)
             .filter(qItem => isQuestionRelevantToChapter(qItem, chapter, sub.title))
@@ -4104,7 +4143,6 @@
             return parsed;
           }
         } catch {
-          clearTimeout(timer);
           if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
         }
       }
