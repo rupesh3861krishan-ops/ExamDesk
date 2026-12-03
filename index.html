@@ -1373,6 +1373,179 @@
       .option-row { grid-template-columns: 1fr; }
       .chat-msg { max-width: 95%; }
     }
+  
+    /* ---------------- NEW INTERACTIVE HOMEPAGE HUB ---------------- */
+    .home-hub { display: flex; flex-direction: column; gap: 16px; padding-top: 14px; padding-bottom: 10px; }
+    .countdown-card {
+      background: linear-gradient(135deg, rgba(37,99,235,0.16), rgba(124,58,237,0.14));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .countdown-title-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 190px; }
+    .countdown-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); }
+    .countdown-exam-name { font-size: 19px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .countdown-date-sub { font-size: 12.5px; color: var(--muted); }
+    .countdown-digits { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cd-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      min-width: 56px;
+      text-align: center;
+    }
+    .cd-box b { display: block; font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .cd-box span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .countdown-edit-panel {
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .countdown-edit-panel input {
+      flex: 1;
+      min-width: 160px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .home-widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .home-widgets-grid { grid-template-columns: 1fr; }
+    }
+    .hub-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    .hub-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hub-card-title { font-size: 15.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 7px; }
+    .hub-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(37,99,235,0.12);
+      color: var(--primary);
+    }
+    .pyq-q-text { font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.48; }
+    .pyq-opts-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .pyq-opt-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .pyq-opt-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); }
+    .pyq-opt-btn.is-correct { background: rgba(16,185,129,0.16); border-color: #10b981; color: #10b981; font-weight: 700; }
+    .pyq-opt-btn.is-wrong { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #ef4444; font-weight: 700; }
+    .pyq-feedback-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(37,99,235,0.08);
+      border: 1px solid rgba(37,99,235,0.25);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .pyq-next-bar-bg { height: 4px; border-radius: 99px; background: rgba(148,163,184,0.22); overflow: hidden; margin-top: 8px; }
+    .pyq-next-bar-fill { height: 100%; background: var(--primary); width: 100%; transition: width 3s linear; }
+
+    /* Flashcard */
+    .flashcard-stage {
+      min-height: 175px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, rgba(124,58,237,0.09), rgba(37,99,235,0.08));
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: pan-y;
+      position: relative;
+      transition: transform 0.18s ease;
+    }
+    .flashcard-stage:active { transform: scale(0.985); }
+    .flashcard-side-badge {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .flashcard-main { font-size: 15.5px; font-weight: 700; color: var(--text); line-height: 1.45; max-width: 95%; }
+    .flashcard-sub { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+    .flashcard-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    /* Speed Sprint */
+    .sprint-timer-bar { height: 6px; border-radius: 99px; background: rgba(148,163,184,0.22); overflow: hidden; }
+    .sprint-timer-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444); width: 100%; transition: width 0.25s linear; }
+    .sprint-stats-row { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; }
+
+    /* Trap Pairs */
+    .trap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 500px) { .trap-grid { grid-template-columns: 1fr; } }
+    .trap-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .trap-col-head { font-size: 13.5px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .trap-col-body { font-size: 12.8px; color: var(--text); line-height: 1.45; }
+
+    /* Memory Hack */
+    .hack-box {
+      background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(16,185,129,0.10));
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .hack-mnemonic { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
+    .hack-decode { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
   </style>
 </head>
 <body>
@@ -2386,54 +2559,145 @@
         <main>
           <!-- HOME -->
           <section id="home" class="page">
-            <div class="hero">
-              <div class="hero-glow-orb"></div>
-              <div class="wrap">
-                <div class="hero-badge-live"><span class="pulse-dot"></span> ALL-IN-ONE EXAM COMMAND CENTER</div>
-                <h1>Turn daily effort into<br><span class="hero-gradient-text">your selection rank.</span></h1>
-                <p>Master every shift with smart revision notes, timed TCS-pattern mock tests, live XP tracking, and instant AI doubt solving.</p>
-                <div class="actions">
-                  <button class="secondary" id="btnHeroLibrary">Start Studying →</button>
-                  <button class="ghost" style="color:white;border-color:rgba(255,255,255,0.35);background:rgba(255,255,255,0.08);" id="btnHeroAI">✨ Ask AI Tutor</button>
+            <div class="wrap home-hub">
+              <!-- 1. LIVE CUSTOM EXAM COUNTDOWN -->
+              <div class="countdown-card" id="homeCountdownCard">
+                <div class="countdown-title-wrap">
+                  <div class="countdown-kicker">🎯 Target Exam Countdown</div>
+                  <div class="countdown-exam-name" id="cdExamNameDisplay">SSC CGL 2026 Tier-1</div>
+                  <div class="countdown-date-sub" id="cdExamDateDisplay">Tap "Set Exam" to type your own exam &amp; date</div>
                 </div>
-                <div class="hero-pills">
-                  <span>✨ 24/7 AI Mentor</span>
-                  <span>⏱️ Live Exam Timer</span>
-                  <span>🔥 Daily XP & Streaks</span>
-                  <span>📄 Curated PDFs</span>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <div class="countdown-digits" id="cdDigitsRow">
+                    <div class="cd-box"><b id="cdDays">--</b><span>Days</span></div>
+                    <div class="cd-box"><b id="cdHours">--</b><span>Hrs</span></div>
+                    <div class="cd-box"><b id="cdMins">--</b><span>Min</span></div>
+                    <div class="cd-box"><b id="cdSecs">--</b><span>Sec</span></div>
+                  </div>
+                  <button type="button" class="secondary" id="btnToggleCdEdit" style="padding:8px 12px;font-size:12.5px;">✏️ Set Exam</button>
                 </div>
-              </div>
-            </div>
-
-            <div class="wrap">
-              <div class="quick-grid">
-                <div class="quick" id="cardQuickLibrary" role="button" tabindex="0">
-                  <div class="icon">📖</div>
-                  <b>Study resources</b>
-                  <small>Notes & PDFs →</small>
-                </div>
-                <div class="quick" id="cardQuickSubjects" role="button" tabindex="0">
-                  <div class="icon" style="background:rgba(16,185,129,0.15);color:var(--green)">📚</div>
-                  <b>Chapter Syllabus</b>
-                  <small>Notes & 10-MCQ Quizzes →</small>
-                </div>
-                <div class="quick" id="cardQuickAI" role="button" tabindex="0">
-                  <div class="icon" style="background:rgba(124,58,237,0.15);color:#7c3aed">✨</div>
-                  <b>Ask ExamDesk AI</b>
-                  <small>Instant doubt solver →</small>
-                </div>
-                <div class="quick" id="cardQuickAccuracy" role="button" tabindex="0">
-                  <div class="icon" style="background:rgba(245,158,11,0.15);color:var(--amber)">🚀</div>
-                  <b>Study progress</b>
-                  <small>Chapters, XP & accuracy →</small>
+                <div class="countdown-edit-panel hidden" id="cdEditPanel">
+                  <input type="text" id="cdInputName" placeholder="Type your exam name (e.g. RRB NTPC, UPSC Prelims)" maxlength="60">
+                  <input type="date" id="cdInputDate" style="max-width:170px;">
+                  <button type="button" id="btnSaveCd" style="padding:9px 14px;font-size:13px;">Save</button>
                 </div>
               </div>
-            </div>
 
+              <!-- 2. MAIN INTERACTIVE STUDY GRID -->
+              <div class="home-widgets-grid">
+                <!-- A. AUTO-ADVANCING LIVE PYQ STREAM -->
+                <div class="hub-card" id="homePyqCard">
+                  <div class="hub-card-head">
+                    <div class="hub-card-title">🎯 Live PYQ Stream</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="hub-pill" id="pyqSubjectBadge">Loading...</span>
+                      <span class="small" id="pyqScoreBadge" style="font-weight:700;">✓ 0 • ✗ 0</span>
+                    </div>
+                  </div>
+                  <div class="pyq-q-text" id="pyqQuestionText">Loading PYQ...</div>
+                  <div class="pyq-opts-grid" id="pyqOptionsGrid"></div>
+                  <div class="pyq-feedback-box hidden" id="pyqFeedbackBox">
+                    <div id="pyqFeedbackText"></div>
+                    <div class="pyq-next-bar-bg"><div class="pyq-next-bar-fill" id="pyqNextBarFill"></div></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
+                    <span class="small" id="pyqModeHint">Auto-advances in 3s after answer</span>
+                    <button type="button" class="ghost" id="btnSkipPyq" style="padding:6px 10px;font-size:12px;">Skip →</button>
+                  </div>
+                </div>
 
+                <!-- B. 60-SECOND MULTI-SUBJECT SPEED SPRINT -->
+                <div class="hub-card" id="homeSprintCard">
+                  <div class="hub-card-head">
+                    <div class="hub-card-title">⚡ 60s Speed Sprint</div>
+                    <span class="hub-pill" id="sprintSubjectPill">Mixed Drill</span>
+                  </div>
+                  <div id="sprintIdleView">
+                    <p class="muted" style="margin:4px 0 12px;font-size:13.5px;line-height:1.5;">
+                      Rapid-fire 60-second drill across <b>Maths</b>, <b>GK</b>, <b>English</b> &amp; <b>Reasoning</b>. Answer fast to build your streak!
+                    </p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <span class="small" id="sprintBestBadge" style="font-weight:700;">🏆 Best Score: 0</span>
+                      <button type="button" id="btnStartSprint">Start 60s Sprint →</button>
+                    </div>
+                  </div>
+                  <div id="sprintActiveView" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+                    <div class="sprint-stats-row">
+                      <span id="sprintTimeLeft">⏱️ 60s</span>
+                      <span id="sprintScoreLive">Score: 0</span>
+                      <span id="sprintStreakLive">🔥 x0</span>
+                    </div>
+                    <div class="sprint-timer-bar"><div class="sprint-timer-fill" id="sprintTimerFill"></div></div>
+                    <div class="pyq-q-text" id="sprintQuestionText"></div>
+                    <div class="pyq-opts-grid" id="sprintOptionsGrid"></div>
+                  </div>
+                  <div id="sprintResultView" class="hidden">
+                    <div class="pyq-feedback-box" id="sprintResultSummary" style="margin-bottom:10px;"></div>
+                    <button type="button" id="btnRestartSprint">Play Again ↻</button>
+                  </div>
+                </div>
 
-            <div class="wrap section">
-              <div class="quote"><b>Keep this in mind</b><br>“Consistency beats intensity. A little progress every day adds up.”</div>
+                <!-- C. SWIPEABLE FLASHCARDS -->
+                <div class="hub-card" id="homeFlashcardCard">
+                  <div class="hub-card-head">
+                    <div class="hub-card-title">🃏 Swipeable Flashcards</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="hub-pill" id="fcSubjectBadge">Polity</span>
+                      <span class="small" id="fcCounter">1 / 18</span>
+                    </div>
+                  </div>
+                  <div class="flashcard-stage" id="flashcardStage" role="button" tabindex="0">
+                    <div class="flashcard-side-badge" id="fcSideBadge">QUESTION • TAP TO FLIP</div>
+                    <div class="flashcard-main" id="fcMainText"></div>
+                    <div class="flashcard-sub" id="fcSubText">Swipe left/right or tap card to flip</div>
+                  </div>
+                  <div class="flashcard-nav">
+                    <button type="button" class="ghost" id="btnFcPrev" style="padding:7px 12px;font-size:12.5px;">← Prev</button>
+                    <span class="small">Swipe or tap to flip</span>
+                    <button type="button" class="ghost" id="btnFcNext" style="padding:7px 12px;font-size:12.5px;">Next →</button>
+                  </div>
+                </div>
+
+                <!-- D. DON'T CONFUSE THESE! (TRAP PAIRS) -->
+                <div class="hub-card" id="homeTrapCard">
+                  <div class="hub-card-head">
+                    <div class="hub-card-title">⚠️ Don't Confuse These!</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="hub-pill" id="trapCategoryBadge">Polity</span>
+                      <span class="small" id="trapCounter">1 / 10</span>
+                    </div>
+                  </div>
+                  <div class="trap-grid">
+                    <div class="trap-col">
+                      <div class="trap-col-head" id="trapLeftHead"></div>
+                      <div class="trap-col-body" id="trapLeftBody"></div>
+                    </div>
+                    <div class="trap-col">
+                      <div class="trap-col-head" id="trapRightHead"></div>
+                      <div class="trap-col-body" id="trapRightBody"></div>
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
+                    <span class="small" id="trapTipText">Classic look-alike exam trap</span>
+                    <button type="button" class="ghost" id="btnNextTrap" style="padding:6px 12px;font-size:12.5px;">Next Trap →</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. VISUAL MEMORY HACK / MNEMONIC CARD -->
+              <div class="hub-card" id="homeHackCard">
+                <div class="hub-card-head">
+                  <div class="hub-card-title">🧠 Memory Hack of the Moment</div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="hub-pill" id="hackSubjectBadge">Geography</span>
+                    <button type="button" class="ghost" id="btnNextHack" style="padding:6px 12px;font-size:12.5px;">Next Hack →</button>
+                  </div>
+                </div>
+                <div class="hack-box">
+                  <div class="hack-mnemonic" id="hackMnemonicText"></div>
+                  <div class="hack-decode" id="hackDecodeText"></div>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -2782,7 +3046,7 @@
           <div class="wrap">
             <strong>ExamDesk</strong>
             <div class="small">A focused preparation space for SSC and Railway aspirants.</div>
-            <div class="small" style="margin-top:10px">Study consistently. Practise regularly. Improve daily. • Build v5 • Premium Cards</div>
+            <div class="small" style="margin-top:10px">ExamDesk — Learn. Practise. Succeed.</div>
           </div>
         </footer>
       `;
@@ -4556,6 +4820,594 @@
       });
     }
 
+
+    /* ---------------- INTERACTIVE HOMEPAGE ENGINE (ZERO-REPEAT) ---------------- */
+    function initHomeInteractiveHub() {
+      /* 1. Custom Exam Countdown */
+      const CD_KEY = "examdesk_custom_exam_v1";
+      const defaultExam = {
+        name: "My Target Exam",
+        date: new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10)
+      };
+      let savedExam = defaultExam;
+      try {
+        const raw = JSON.parse(localStorage.getItem(CD_KEY) || "null");
+        if (raw && raw.name && raw.date) savedExam = raw;
+      } catch {}
+
+      const renderCountdown = () => {
+        const nameEl = el("cdExamNameDisplay");
+        const dateEl = el("cdExamDateDisplay");
+        if (!nameEl || !dateEl) return;
+        nameEl.textContent = savedExam.name;
+        const targetMs = new Date(savedExam.date + "T09:00:00").getTime();
+        const diff = targetMs - Date.now();
+        if (Number.isNaN(targetMs)) {
+          dateEl.textContent = "Tap Set Exam to enter a valid date";
+          return;
+        }
+        const formatted = new Date(savedExam.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+        if (diff <= 0) {
+          dateEl.textContent = `Exam Day (${formatted}) — All the best!`;
+          ["cdDays", "cdHours", "cdMins", "cdSecs"].forEach(id => { if (el(id)) el(id).textContent = "00"; });
+          return;
+        }
+        dateEl.textContent = `Target Date: ${formatted}`;
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        if (el("cdDays")) el("cdDays").textContent = String(d).padStart(2, "0");
+        if (el("cdHours")) el("cdHours").textContent = String(h).padStart(2, "0");
+        if (el("cdMins")) el("cdMins").textContent = String(m).padStart(2, "0");
+        if (el("cdSecs")) el("cdSecs").textContent = String(s).padStart(2, "0");
+      };
+
+      el("btnToggleCdEdit")?.addEventListener("click", () => {
+        const panel = el("cdEditPanel");
+        if (!panel) return;
+        panel.classList.toggle("hidden");
+        if (!panel.classList.contains("hidden")) {
+          if (el("cdInputName")) el("cdInputName").value = savedExam.name;
+          if (el("cdInputDate")) el("cdInputDate").value = savedExam.date;
+        }
+      });
+
+      el("btnSaveCd")?.addEventListener("click", () => {
+        const n = (el("cdInputName")?.value || "").trim() || "My Target Exam";
+        const dt = el("cdInputDate")?.value || defaultExam.date;
+        savedExam = { name: n, date: dt };
+        try { localStorage.setItem(CD_KEY, JSON.stringify(savedExam)); } catch {}
+        el("cdEditPanel")?.classList.add("hidden");
+        renderCountdown();
+      });
+
+      renderCountdown();
+      setInterval(renderCountdown, 1000);
+
+      /* Shared AI + Zero-Repeat Queue Builder */
+      const extractAnyJsonArray = (rawText) => {
+        let cleaned = String(rawText || "").trim();
+        cleaned = cleaned.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+        const startArr = cleaned.indexOf("[");
+        const endArr = cleaned.lastIndexOf("]");
+        if (startArr === -1 || endArr === -1 || endArr <= startArr) return [];
+        try {
+          const parsed = JSON.parse(cleaned.slice(startArr, endArr + 1));
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const fetchAiJsonArray = async (systemText, promptText) => {
+        try {
+          const res = await fetch("/api/gemini", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ system: systemText, prompt: promptText, jsonMode: true })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const arr = extractAnyJsonArray(data?.text || "");
+            if (arr.length) return arr;
+          }
+        } catch {}
+        try {
+          const seed = Math.floor(Math.random() * 1000000);
+          const res = await fetch("https://text.pollinations.ai/openai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: "openai",
+              messages: [
+                { role: "system", content: systemText },
+                { role: "user", content: promptText }
+              ],
+              seed
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const arr = extractAnyJsonArray(data?.choices?.[0]?.message?.content || "");
+            if (arr.length) return arr;
+          }
+        } catch {}
+        return [];
+      };
+
+      function createZeroRepeatQueue({ id, starters, getSig, prefetchThreshold, buildPrompt, validateItem }) {
+        const SEEN_KEY = `examdesk_home_seen_${id}_v1`;
+        const BUF_KEY = `examdesk_home_buf_${id}_v1`;
+
+        const loadSet = () => {
+          try {
+            const arr = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
+            return new Set(Array.isArray(arr) ? arr : []);
+          } catch { return new Set(); }
+        };
+        const saveSet = (setObj) => {
+          try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(setObj).slice(-600))); } catch {}
+        };
+        const loadBuf = () => {
+          try {
+            const arr = JSON.parse(localStorage.getItem(BUF_KEY) || "[]");
+            return Array.isArray(arr) ? arr : [];
+          } catch { return []; }
+        };
+        const saveBuf = (arr) => {
+          try { localStorage.setItem(BUF_KEY, JSON.stringify(arr.slice(0, 40))); } catch {}
+        };
+
+        const seen = loadSet();
+        let buffer = loadBuf().filter(it => {
+          const sig = normalizeQuestionTextKey(getSig(it));
+          return sig && !seen.has(sig);
+        });
+
+        // Seed only unseen starters if buffer is empty and user hasn't exhausted them
+        if (buffer.length === 0) {
+          const unseenStarters = shuffleArray(starters.slice()).filter(it => {
+            const sig = normalizeQuestionTextKey(getSig(it));
+            return sig && !seen.has(sig);
+          });
+          buffer = unseenStarters;
+          saveBuf(buffer);
+        }
+
+        let inFlight = null;
+
+        const refill = async () => {
+          if (inFlight) return inFlight;
+          inFlight = (async () => {
+            const avoid = Array.from(seen).slice(-30);
+            const seed = Math.floor(Math.random() * 10000000);
+            const { system, prompt } = buildPrompt(avoid, seed);
+            const rawArr = await fetchAiJsonArray(system, prompt);
+            const bufSigs = new Set(buffer.map(x => normalizeQuestionTextKey(getSig(x))));
+            let added = 0;
+            for (const item of rawArr) {
+              if (!validateItem(item)) continue;
+              const sig = normalizeQuestionTextKey(getSig(item));
+              if (!sig || seen.has(sig) || bufSigs.has(sig)) continue;
+              bufSigs.add(sig);
+              buffer.push(item);
+              added++;
+            }
+            if (added > 0) saveBuf(buffer);
+            inFlight = null;
+            return added;
+          })();
+          return inFlight;
+        };
+
+        const next = async () => {
+          buffer = buffer.filter(it => {
+            const sig = normalizeQuestionTextKey(getSig(it));
+            return sig && !seen.has(sig);
+          });
+          if (buffer.length <= prefetchThreshold) {
+            refill();
+          }
+          if (buffer.length === 0) {
+            await refill();
+            buffer = buffer.filter(it => {
+              const sig = normalizeQuestionTextKey(getSig(it));
+              return sig && !seen.has(sig);
+            });
+          }
+          if (buffer.length === 0) return null;
+          const item = buffer.shift();
+          const sig = normalizeQuestionTextKey(getSig(item));
+          if (sig) {
+            seen.add(sig);
+            saveSet(seen);
+          }
+          saveBuf(buffer);
+          if (buffer.length <= prefetchThreshold) {
+            refill();
+          }
+          return item;
+        };
+
+        const seenCount = () => seen.size;
+        return { next, refill, seenCount };
+      }
+
+      /* 2. Auto-Advancing Live PYQ Stream (Zero Repeat, 3s reveal) */
+      const PYQ_STARTERS = [
+        { sub: "Polity • Parliament", q: "Which Article of the Indian Constitution defines a 'Money Bill'?", opts: ["Article 108", "Article 110", "Article 112", "Article 117"], ans: 1, exp: "Article 110 defines Money Bills; the Speaker of Lok Sabha certifies a Money Bill." },
+        { sub: "History • IVC", q: "At which Indus Valley site was the famous 'Dockyard' structure discovered?", opts: ["Kalibangan", "Lothal", "Dholavira", "Banawali"], ans: 1, exp: "Lothal (Gujarat, on the Bhogava river) had the world's earliest known tidal dockyard." },
+        { sub: "Geography • Rivers", q: "Which of the following rivers flows westward into the Arabian Sea through a rift valley?", opts: ["Mahanadi", "Godavari", "Narmada", "Krishna"], ans: 2, exp: "Narmada and Tapi flow westward through rift valleys into the Arabian Sea." },
+        { sub: "Science • Chemistry", q: "Which acid is present in ant stings and nettle leaves?", opts: ["Acetic acid", "Methanoic acid", "Tartaric acid", "Citric acid"], ans: 1, exp: "Methanoic acid (Formic acid, HCOOH) causes the burning sensation in ant stings." },
+        { sub: "Polity • Amendments", q: "Which Constitutional Amendment lowered the voting age from 21 years to 18 years?", opts: ["42nd Amendment", "44th Amendment", "61st Amendment", "73rd Amendment"], ans: 2, exp: "The 61st Amendment Act, 1988 amended Article 326 to lower voting age to 18." },
+        { sub: "History • Vedic Age", q: "The famous 'Gayatri Mantra' is dedicated to Savitri and appears in which Mandala of Rigveda?", opts: ["Second Mandala", "Third Mandala", "Seventh Mandala", "Tenth Mandala"], ans: 1, exp: "Composed by Sage Vishwamitra, the Gayatri Mantra is in the 3rd Mandala of Rigveda." },
+        { sub: "Economy • Banking", q: "Which committee recommended the establishment of NABARD in 1982?", opts: ["Narasimham Committee", "Sivaraman Committee", "Tendulkar Committee", "Kelkar Committee"], ans: 1, exp: "NABARD was set up on 12 July 1982 on the recommendation of the B. Sivaraman Committee." },
+        { sub: "Science • Physics", q: "What is the SI unit of electrical resistivity?", opts: ["Ohm", "Ohm-metre", "Siemens", "Volt-ampere"], ans: 1, exp: "Resistivity (ρ = R·A/l) has the SI unit Ohm-metre (Ω·m)." },
+        { sub: "Geography • Passes", q: "Which mountain pass connects Srinagar with Leh?", opts: ["Banihal Pass", "Zoji La", "Rohtang Pass", "Nathu La"], ans: 1, exp: "Zoji La in the Greater Himalayas connects Srinagar (Kashmir) to Leh (Ladakh)." },
+        { sub: "English • Idioms", q: "What does the idiom 'To burn the midnight oil' mean?", opts: ["To waste resources", "To work or study late into the night", "To start a quarrel", "To give up easily"], ans: 1, exp: "Working/studying late at night comes from using oil lamps before electricity." }
+      ];
+
+      const pyqQueue = createZeroRepeatQueue({
+        id: "pyq",
+        starters: PYQ_STARTERS,
+        getSig: x => x?.q,
+        prefetchThreshold: 4,
+        validateItem: x => x && x.q && Array.isArray(x.opts) && x.opts.length >= 4 && typeof x.ans === "number" && x.exp,
+        buildPrompt: (avoid, seed) => ({
+          system: "You are a senior SSC CGL, UPSC Prelims & RRB NTPC question bank editor. Output ONLY a valid JSON array.",
+          prompt: `Generate 8 BRAND-NEW, unseen Indian competitive exam PYQs across varied subjects (History, Polity, Geography, Economy, Science, English, Maths). Seed: ${seed}. NEVER repeat any of these: [${avoid.slice(-20).join(" | ")}]. JSON format: [{"sub":"Subject • Topic","q":"...","opts":["A","B","C","D"],"ans":0,"exp":"1-line explanation"}]`
+        })
+      });
+
+      let pyqRight = 0;
+      let pyqWrong = 0;
+      let pyqAdvanceTimer = null;
+
+      const loadNextPyq = async () => {
+        if (pyqAdvanceTimer) { clearTimeout(pyqAdvanceTimer); pyqAdvanceTimer = null; }
+        const grid = el("pyqOptionsGrid");
+        if (el("pyqQuestionText")) el("pyqQuestionText").textContent = "Loading fresh unseen PYQ...";
+        if (grid) grid.innerHTML = "";
+        el("pyqFeedbackBox")?.classList.add("hidden");
+
+        const item = await pyqQueue.next();
+        if (!item) {
+          if (el("pyqSubjectBadge")) el("pyqSubjectBadge").textContent = "Offline / Retry";
+          if (el("pyqQuestionText")) el("pyqQuestionText").textContent = "Could not load a new AI PYQ right now. Tap Skip → to retry.";
+          return;
+        }
+
+        if (el("pyqSubjectBadge")) el("pyqSubjectBadge").textContent = item.sub;
+        if (el("pyqQuestionText")) el("pyqQuestionText").textContent = item.q;
+        const fill = el("pyqNextBarFill");
+        if (fill) { fill.style.transition = "none"; fill.style.width = "100%"; }
+
+        if (!grid) return;
+        item.opts.slice(0, 4).forEach((optText, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pyq-opt-btn";
+          btn.textContent = `${String.fromCharCode(65 + i)}. ${optText}`;
+          btn.addEventListener("click", () => {
+            const allBtns = grid.querySelectorAll("button");
+            allBtns.forEach(b => b.disabled = true);
+            const isCorrect = i === item.ans;
+            if (isCorrect) {
+              pyqRight++;
+              btn.classList.add("is-correct");
+            } else {
+              pyqWrong++;
+              btn.classList.add("is-wrong");
+              if (allBtns[item.ans]) allBtns[item.ans].classList.add("is-correct");
+            }
+            if (el("pyqScoreBadge")) el("pyqScoreBadge").textContent = `✓ ${pyqRight} • ✗ ${pyqWrong}`;
+            if (el("pyqFeedbackText")) {
+              el("pyqFeedbackText").innerHTML = `<b>${isCorrect ? "✅ Correct!" : "❌ Incorrect!"}</b> ${escapeHtml(item.exp)} <span class="muted">(Next in 3s...)</span>`;
+            }
+            el("pyqFeedbackBox")?.classList.remove("hidden");
+            if (fill) {
+              requestAnimationFrame(() => {
+                fill.style.transition = "width 3s linear";
+                fill.style.width = "0%";
+              });
+            }
+            pyqAdvanceTimer = setTimeout(loadNextPyq, 3000);
+          });
+          grid.appendChild(btn);
+        });
+      };
+
+      el("btnSkipPyq")?.addEventListener("click", loadNextPyq);
+      loadNextPyq();
+
+      /* 3. 60-Second Multi-Subject Speed Sprint (Zero Repeat) */
+      const SPRINT_STARTERS = [
+        { sub: "Maths", q: "What is 15% of 240?", opts: ["32", "36", "38", "42"], ans: 1 },
+        { sub: "GK • Polity", q: "Minimum age to become President of India?", opts: ["25 yrs", "30 yrs", "35 yrs", "40 yrs"], ans: 2 },
+        { sub: "English", q: "Synonym of 'EPHEMERAL':", opts: ["Eternal", "Short-lived", "Massive", "Silent"], ans: 1 },
+        { sub: "Reasoning", q: "Complete series: 2, 6, 12, 20, 30, ?", opts: ["38", "40", "42", "44"], ans: 2 },
+        { sub: "Maths", q: "12² + 5² = ?", opts: ["169", "144", "174", "156"], ans: 0 },
+        { sub: "GK • History", q: "Who founded the 'Forward Bloc' in 1939?", opts: ["Bhagat Singh", "Subhas Chandra Bose", "J.L. Nehru", "C.R. Das"], ans: 1 },
+        { sub: "Science", q: "pH value of pure neutral water at 25°C?", opts: ["5", "6", "7", "8"], ans: 2 },
+        { sub: "English", q: "Antonym of 'BENEVOLENT':", opts: ["Kind", "Malevolent", "Generous", "Polite"], ans: 1 },
+        { sub: "Reasoning", q: "If CAT = 24, DOG = 26, then BAT = ?", opts: ["21", "23", "24", "25"], ans: 1 },
+        { sub: "Maths", q: "If CP = ₹500 and SP = ₹600, Profit % = ?", opts: ["16.6%", "20%", "25%", "15%"], ans: 1 },
+        { sub: "GK • Geography", q: "Longest river in Peninsular India?", opts: ["Krishna", "Kaveri", "Godavari", "Mahanadi"], ans: 2 },
+        { sub: "Science", q: "Chemical symbol of Tungsten?", opts: ["Tu", "Tg", "W", "Tn"], ans: 2 }
+      ];
+
+      const sprintQueue = createZeroRepeatQueue({
+        id: "sprint",
+        starters: SPRINT_STARTERS,
+        getSig: x => x?.q,
+        prefetchThreshold: 6,
+        validateItem: x => x && x.q && Array.isArray(x.opts) && x.opts.length >= 4 && typeof x.ans === "number",
+        buildPrompt: (avoid, seed) => ({
+          system: "Output ONLY a valid JSON array of 12 ultra-fast 1-line SSC/Railway speed-drill questions.",
+          prompt: `Generate 12 BRAND-NEW quick-solve questions mixing Maths (mental math/%, ratio), GK, English (synonyms/antonyms/one-word), and Reasoning (number series/coding). Seed: ${seed}. NEVER repeat: [${avoid.slice(-20).join(" | ")}]. JSON: [{"sub":"Maths|GK|English|Reasoning","q":"short question","opts":["A","B","C","D"],"ans":0}]`
+        })
+      });
+
+      const SPRINT_BEST_KEY = "examdesk_sprint_best_v1";
+      let bestSprint = Number(localStorage.getItem(SPRINT_BEST_KEY) || "0");
+      if (el("sprintBestBadge")) el("sprintBestBadge").textContent = `🏆 Best Score: ${bestSprint}`;
+
+      let sprintTimer = null;
+      let sprintSec = 60;
+      let sprintScore = 0;
+      let sprintAttempted = 0;
+      let sprintStreak = 0;
+      let sprintRunning = false;
+
+      const finishSprint = () => {
+        sprintRunning = false;
+        if (sprintTimer) { clearInterval(sprintTimer); sprintTimer = null; }
+        el("sprintActiveView")?.classList.add("hidden");
+        el("sprintResultView")?.classList.remove("hidden");
+        if (el("sprintSubjectPill")) el("sprintSubjectPill").textContent = "Completed";
+        const acc = sprintAttempted ? Math.round((sprintScore / sprintAttempted) * 100) : 0;
+        let isNewBest = false;
+        if (sprintScore > bestSprint) {
+          bestSprint = sprintScore;
+          isNewBest = true;
+          try { localStorage.setItem(SPRINT_BEST_KEY, String(bestSprint)); } catch {}
+          if (el("sprintBestBadge")) el("sprintBestBadge").textContent = `🏆 Best Score: ${bestSprint}`;
+        }
+        if (el("sprintResultSummary")) {
+          el("sprintResultSummary").innerHTML = `<b>⏱️ Time's Up!</b><br>Score: <b>${sprintScore} / ${sprintAttempted}</b> (${acc}% accuracy)${isNewBest ? " 🎉 <b>New Personal Best!</b>" : ""}`;
+        }
+      };
+
+      const showSprintQuestion = async () => {
+        if (!sprintRunning) return;
+        const grid = el("sprintOptionsGrid");
+        if (el("sprintQuestionText")) el("sprintQuestionText").textContent = "Fetching fresh question...";
+        if (grid) grid.innerHTML = "";
+        const item = await sprintQueue.next();
+        if (!sprintRunning) return;
+        if (!item) {
+          if (el("sprintQuestionText")) el("sprintQuestionText").textContent = "No internet to fetch new sprint questions. Try again!";
+          return;
+        }
+        if (el("sprintSubjectPill")) el("sprintSubjectPill").textContent = item.sub;
+        if (el("sprintQuestionText")) el("sprintQuestionText").textContent = item.q;
+        if (!grid) return;
+        item.opts.slice(0, 4).forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pyq-opt-btn";
+          b.textContent = opt;
+          b.addEventListener("click", () => {
+            sprintAttempted++;
+            if (i === item.ans) {
+              sprintScore += 1;
+              sprintStreak += 1;
+            } else {
+              sprintStreak = 0;
+            }
+            if (el("sprintScoreLive")) el("sprintScoreLive").textContent = `Score: ${sprintScore}`;
+            if (el("sprintStreakLive")) el("sprintStreakLive").textContent = `🔥 x${sprintStreak}`;
+            showSprintQuestion();
+          });
+          grid.appendChild(b);
+        });
+      };
+
+      const startSprint = () => {
+        if (sprintTimer) clearInterval(sprintTimer);
+        sprintRunning = true;
+        sprintSec = 60;
+        sprintScore = 0;
+        sprintAttempted = 0;
+        sprintStreak = 0;
+        el("sprintIdleView")?.classList.add("hidden");
+        el("sprintResultView")?.classList.add("hidden");
+        el("sprintActiveView")?.classList.remove("hidden");
+        if (el("sprintTimeLeft")) el("sprintTimeLeft").textContent = "⏱️ 60s";
+        if (el("sprintScoreLive")) el("sprintScoreLive").textContent = "Score: 0";
+        if (el("sprintStreakLive")) el("sprintStreakLive").textContent = "🔥 x0";
+        if (el("sprintTimerFill")) el("sprintTimerFill").style.width = "100%";
+        showSprintQuestion();
+        sprintTimer = setInterval(() => {
+          sprintSec--;
+          if (el("sprintTimeLeft")) el("sprintTimeLeft").textContent = `⏱️ ${sprintSec}s`;
+          if (el("sprintTimerFill")) el("sprintTimerFill").style.width = `${Math.max(0, (sprintSec / 60) * 100)}%`;
+          if (sprintSec <= 0) finishSprint();
+        }, 1000);
+      };
+
+      el("btnStartSprint")?.addEventListener("click", startSprint);
+      el("btnRestartSprint")?.addEventListener("click", startSprint);
+
+      /* 4. Swipeable Flashcards (Zero Repeat) */
+      const FLASHCARD_STARTERS = [
+        { sub: "Polity", q: "Article 32 — Right to Constitutional Remedies", a: "Dr. B.R. Ambedkar called it the 'Heart & Soul of the Constitution'. Supreme Court issues 5 writs under Art 32; High Courts under Art 226." },
+        { sub: "History", q: "Which battle gave the British real political & Diwani control over Bengal?", a: "Battle of Buxar (1764) — Hector Munro vs Mir Qasim, Shuja-ud-Daula & Shah Alam II. Led to Treaty of Allahabad (1765) & Diwani rights." },
+        { sub: "Maths", q: "Successive % change of +a% and +b%", a: "Net % = a + b + (ab / 100). For equal +x% and -x%, always a LOSS of (x² / 100)%." },
+        { sub: "Geography", q: "9° Channel vs 10° Channel vs 8° Channel", a: "8°: Minicoy–Maldives | 9°: Lakshadweep–Minicoy | 10°: Little Andaman–Car Nicobar." },
+        { sub: "Science", q: "Quick Trick: Oxidation vs Reduction", a: "OIL RIG — Oxidation Is Loss (of electrons / gain of O₂), Reduction Is Gain (of electrons / H₂)." },
+        { sub: "English", q: "Idiom: 'A bolt from the blue'", a: "A complete, sudden, unexpected shock or surprise." },
+        { sub: "Polity", q: "Joint Sitting of Parliament (Article 108)", a: "Summoned by President, presided by Lok Sabha Speaker. NOT allowed for Money Bills or Constitutional Amendment Bills." },
+        { sub: "History", q: "4 Buddhist Councils (Order of Kings & Places)", a: "1st: Rajagriha (Ajatashatru) → 2nd: Vaishali (Kalasoka) → 3rd: Pataliputra (Ashoka) → 4th: Kashmir (Kanishka)." }
+      ];
+
+      const fcQueue = createZeroRepeatQueue({
+        id: "flashcard",
+        starters: FLASHCARD_STARTERS,
+        getSig: x => x?.q,
+        prefetchThreshold: 3,
+        validateItem: x => x && x.sub && x.q && x.a,
+        buildPrompt: (avoid, seed) => ({
+          system: "Output ONLY a valid JSON array of 8 high-yield Indian competitive exam flashcards.",
+          prompt: `Generate 8 BRAND-NEW flashcards across Polity, History, Geography, Science, Maths formulas, Economy, and English idioms. Seed: ${seed}. NEVER repeat: [${avoid.slice(-20).join(" | ")}]. JSON: [{"sub":"Subject","q":"Front prompt/question","a":"Concise back answer + exam fact"}]`
+        })
+      });
+
+      const fcSessionHistory = [];
+      let fcSessionPos = -1;
+      let fcFlipped = false;
+
+      const renderCurrentFlashcard = () => {
+        const card = fcSessionHistory[fcSessionPos];
+        if (!card) return;
+        if (el("fcSubjectBadge")) el("fcSubjectBadge").textContent = card.sub;
+        if (el("fcCounter")) el("fcCounter").textContent = `Seen #${fcQueue.seenCount()}`;
+        if (el("fcSideBadge")) el("fcSideBadge").textContent = fcFlipped ? "ANSWER • TAP TO FLIP" : "QUESTION • TAP TO FLIP";
+        if (el("fcMainText")) el("fcMainText").textContent = fcFlipped ? card.a : card.q;
+        if (el("fcSubText")) el("fcSubText").textContent = fcFlipped ? "Swipe left / tap Next for a brand-new card" : "Tap card to reveal answer";
+      };
+
+      const nextFlashcard = async () => {
+        if (fcSessionPos < fcSessionHistory.length - 1) {
+          fcSessionPos++;
+          fcFlipped = false;
+          renderCurrentFlashcard();
+          return;
+        }
+        if (el("fcMainText")) el("fcMainText").textContent = "Loading fresh unseen flashcard...";
+        if (el("fcSubText")) el("fcSubText").textContent = "Generating from AI...";
+        const card = await fcQueue.next();
+        if (!card) {
+          if (el("fcMainText")) el("fcMainText").textContent = "Could not load a new flashcard right now. Tap Next → to retry.";
+          return;
+        }
+        fcSessionHistory.push(card);
+        fcSessionPos = fcSessionHistory.length - 1;
+        fcFlipped = false;
+        renderCurrentFlashcard();
+      };
+
+      const prevFlashcard = () => {
+        if (fcSessionPos > 0) {
+          fcSessionPos--;
+          fcFlipped = false;
+          renderCurrentFlashcard();
+        }
+      };
+
+      const stage = el("flashcardStage");
+      if (stage) {
+        let touchStartX = 0;
+        stage.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        stage.addEventListener("touchend", e => {
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(dx) > 40) {
+            if (dx < 0) nextFlashcard();
+            else prevFlashcard();
+          }
+        }, { passive: true });
+        stage.addEventListener("click", () => {
+          if (fcSessionPos < 0) return;
+          fcFlipped = !fcFlipped;
+          renderCurrentFlashcard();
+        });
+      }
+      el("btnFcPrev")?.addEventListener("click", prevFlashcard);
+      el("btnFcNext")?.addEventListener("click", nextFlashcard);
+      nextFlashcard();
+
+      /* 5. Don't Confuse These! (Trap Pairs — Zero Repeat) */
+      const TRAP_STARTERS = [
+        { cat: "Polity", lHead: "Article 110 (Money Bill)", lBody: "Only in Lok Sabha; Rajya Sabha can hold max 14 days; Speaker certifies; NO joint sitting.", rHead: "Article 117 (Financial Bill)", rBody: "Type I & II differ; Rajya Sabha can reject/amend; Joint sitting IS allowed." },
+        { cat: "Polity", lHead: "Article 72 (President Pardon)", lBody: "Can pardon Death Sentence AND Court Martial sentences.", rHead: "Article 161 (Governor Pardon)", rBody: "Cannot pardon Death Sentence (can only suspend/commute) and NO Court Martial power." },
+        { cat: "Geography", lHead: "Rabi Crops (Winter)", lBody: "Sown Oct–Dec, harvested Apr–Jun. Examples: Wheat, Barley, Mustard, Gram, Peas.", rHead: "Kharif Crops (Monsoon)", rBody: "Sown Jun–Jul, harvested Sep–Oct. Examples: Rice, Maize, Cotton, Jute, Groundnut." },
+        { cat: "Science", lHead: "Mitosis", lBody: "Equational division (2n → 2n); produces 2 identical somatic cells for growth/repair.", rHead: "Meiosis", rBody: "Reductional division (2n → n); produces 4 haploid gametes with genetic variation." },
+        { cat: "History", lHead: "1907 Surat Split", lBody: "Moderates vs Extremists split at Congress Surat session (Rash Behari Ghosh presided).", rHead: "1916 Lucknow Pact", rBody: "Reunion of Moderates & Extremists + Congress–Muslim League pact (A.C. Mazumdar presided)." },
+        { cat: "English", lHead: "Affect (Verb)", lBody: "Means to influence or produce a change: 'Noise affects concentration.'", rHead: "Effect (Usually Noun)", rBody: "Means the result or outcome: 'The new rule had a positive effect.'" }
+      ];
+
+      const trapQueue = createZeroRepeatQueue({
+        id: "trap",
+        starters: TRAP_STARTERS,
+        getSig: x => `${x?.lHead || ""} vs ${x?.rHead || ""}`,
+        prefetchThreshold: 3,
+        validateItem: x => x && x.cat && x.lHead && x.lBody && x.rHead && x.rBody,
+        buildPrompt: (avoid, seed) => ({
+          system: "Output ONLY a valid JSON array of 8 confusing look-alike exam trap pairs for SSC/UPSC/Railway.",
+          prompt: `Generate 8 BRAND-NEW look-alike confusing pairs students mix up in Indian competitive exams (Polity articles, History battles/acts, Geography terms, Science concepts, Economy terms, English confused words). Seed: ${seed}. NEVER repeat: [${avoid.slice(-20).join(" | ")}]. JSON: [{"cat":"Subject","lHead":"Term A","lBody":"crisp difference","rHead":"Term B","rBody":"crisp difference"}]`
+        })
+      });
+
+      const nextTrap = async () => {
+        if (el("trapLeftHead")) el("trapLeftHead").textContent = "Loading fresh trap...";
+        if (el("trapLeftBody")) el("trapLeftBody").textContent = "";
+        if (el("trapRightHead")) el("trapRightHead").textContent = "...";
+        if (el("trapRightBody")) el("trapRightBody").textContent = "";
+        const t = await trapQueue.next();
+        if (!t) {
+          if (el("trapLeftHead")) el("trapLeftHead").textContent = "Offline / Retry";
+          if (el("trapLeftBody")) el("trapLeftBody").textContent = "Tap Next Trap → to load fresh pairs.";
+          return;
+        }
+        if (el("trapCategoryBadge")) el("trapCategoryBadge").textContent = t.cat;
+        if (el("trapCounter")) el("trapCounter").textContent = `Seen #${trapQueue.seenCount()}`;
+        if (el("trapLeftHead")) el("trapLeftHead").textContent = t.lHead;
+        if (el("trapLeftBody")) el("trapLeftBody").textContent = t.lBody;
+        if (el("trapRightHead")) el("trapRightHead").textContent = t.rHead;
+        if (el("trapRightBody")) el("trapRightBody").textContent = t.rBody;
+      };
+      el("btnNextTrap")?.addEventListener("click", nextTrap);
+      nextTrap();
+
+      /* 6. Visual Memory Hack / Mnemonic Card (Zero Repeat) */
+      const HACK_STARTERS = [
+        { sub: "Geography", title: "8 Indian States on Tropic of Cancer — 'MiRa JCB at GMT'", decode: "Mizoram, Rajasthan, Jharkhand, Chhattisgarh, Bengal (West), Gujarat, Madhya Pradesh, Tripura." },
+        { sub: "History", title: "Mughal Emperors Order — 'BHAJSA'", decode: "Babur → Humayun → Akbar → Jahangir → Shah Jahan → Aurangzeb." },
+        { sub: "Science", title: "Fat-Soluble vs Water-Soluble Vitamins — 'KEDA'", decode: "Vitamins K, E, D, A dissolve in fat (stored in liver). Only B-complex & C are water-soluble." },
+        { sub: "Geography", title: "Indus Tributaries North → South — 'In Jhelum, Cheating Runs By Sutlej'", decode: "Indus → Jhelum → Chenab → Ravi → Beas → Sutlej." },
+        { sub: "Polity", title: "12 Schedules of Constitution — 'TEARS OF OLD PM'", decode: "Territories, Emoluments, Affirmations, Rajya Sabha, Scheduled Areas, Other Tribal, Federal, Official Languages, Land Reforms, Defection, Panchayats, Municipalities." },
+        { sub: "History", title: "Delhi Sultanate Dynasties Order — 'SaKh Tu Say Lo'", decode: "Slave (Mamluk) → Khilji → Tughlaq → Sayyid → Lodi." }
+      ];
+
+      const hackQueue = createZeroRepeatQueue({
+        id: "hack",
+        starters: HACK_STARTERS,
+        getSig: x => x?.title,
+        prefetchThreshold: 3,
+        validateItem: x => x && x.sub && x.title && x.decode,
+        buildPrompt: (avoid, seed) => ({
+          system: "Output ONLY a valid JSON array of 8 catchy Indian competitive exam mnemonics/memory tricks.",
+          prompt: `Generate 8 BRAND-NEW memorable mnemonics or acronyms for SSC/UPSC/Railway (Geography borders/rivers/passes, Polity schedules/parts/articles, History chronology, Science reactivity/vitamins/diseases, Economy). Seed: ${seed}. NEVER repeat: [${avoid.slice(-20).join(" | ")}]. JSON: [{"sub":"Subject","title":"Topic — 'Catchy Mnemonic'","decode":"Exact breakdown of each letter/word"}]`
+        })
+      });
+
+      const nextHack = async () => {
+        if (el("hackMnemonicText")) el("hackMnemonicText").textContent = "Loading fresh memory hack...";
+        if (el("hackDecodeText")) el("hackDecodeText").textContent = "";
+        const h = await hackQueue.next();
+        if (!h) {
+          if (el("hackMnemonicText")) el("hackMnemonicText").textContent = "Could not load a new hack right now. Tap Next Hack → to retry.";
+          return;
+        }
+        if (el("hackSubjectBadge")) el("hackSubjectBadge").textContent = h.sub;
+        if (el("hackMnemonicText")) el("hackMnemonicText").textContent = h.title;
+        if (el("hackDecodeText")) el("hackDecodeText").textContent = h.decode;
+      };
+      el("btnNextHack")?.addEventListener("click", nextHack);
+      nextHack();
+    }
+
     function bindEvents() {
       el('brandHome').addEventListener('click', () => go('home'));
       el('themeToggle').addEventListener('click', toggleTheme);
@@ -4564,17 +5416,7 @@
         b.addEventListener('click', () => go(b.dataset.page === 'account' && session ? 'dashboard' : b.dataset.page));
       });
 
-      el('btnHeroLibrary').addEventListener('click', () => openFilteredLibrary());
-      el('btnHeroAI').addEventListener('click', () => go('ai'));
-
-      /* 4 Quick-Action Cards on Home */
-      bindCardClick('cardQuickLibrary', () => openFilteredLibrary());
-      bindCardClick('cardQuickSubjects', () => {
-        go('library');
-        setTimeout(() => el('subjectsHubGrid')?.scrollIntoView({ behavior: 'smooth' }), 60);
-      });
-      bindCardClick('cardQuickAI', () => go('ai'));
-      bindCardClick('cardQuickAccuracy', () => go('progress'));
+      initHomeInteractiveHub();
 
       el('btnBackHomeFromProgress')?.addEventListener('click', () => go('home'));
 
