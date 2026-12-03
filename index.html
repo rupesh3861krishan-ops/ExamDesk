@@ -3935,7 +3935,13 @@
       const roleEl = el("dashRoleBadge");
       const fullName = (profile?.full_name || session?.user?.user_metadata?.full_name || "").trim();
       const customName = (() => { try { return localStorage.getItem(`examdesk_custom_name_${getActiveUserKey()}`) || ""; } catch { return ""; } })();
-      if (nameEl) nameEl.textContent = customName || fullName || (session?.user?.email ? session.user.email.split("@")[0] : "Student");
+      const resolvedName = customName || fullName || (session?.user?.email ? session.user.email.split("@")[0] : "Student");
+      if (nameEl) nameEl.textContent = resolvedName;
+      if (customName && db && session?.user?.id && profile && profile.full_name !== customName) {
+        db.from("profiles").update({ full_name: customName }).eq("id", session.user.id).then(({ error }) => {
+          if (!error && profile) profile.full_name = customName;
+        });
+      }
       if (metaEl) metaEl.textContent = session?.user?.email ? `Account: ${session.user.email}` : "Guest session";
       if (roleEl) roleEl.textContent = profile?.role === "admin" ? "ADMIN ACCOUNT" : "STUDENT PROFILE";
 
@@ -3953,6 +3959,14 @@
       if (!circle) return;
       let dataUrl = "";
       try { dataUrl = localStorage.getItem(getAvatarStorageKey()) || ""; } catch {}
+      if (!dataUrl && profile?.avatar_url) {
+        dataUrl = profile.avatar_url;
+        try { localStorage.setItem(getAvatarStorageKey(), dataUrl); } catch {}
+      } else if (dataUrl && db && session?.user?.id && profile && !profile.avatar_url) {
+        db.from("profiles").update({ avatar_url: dataUrl }).eq("id", session.user.id).then(({ error }) => {
+          if (!error && profile) profile.avatar_url = dataUrl;
+        });
+      }
       if (dataUrl) {
         circle.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="Profile photo">`;
         delBtn?.classList.remove("hidden");
