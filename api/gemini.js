@@ -17,25 +17,29 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "No Gemini API keys configured" });
   }
 
-  const { system, prompt, temperature = 0.5, jsonMode = false } = req.body || {};
+  let bodyObj = req.body || {};
+  if (typeof bodyObj === "string") {
+    try { bodyObj = JSON.parse(bodyObj); } catch { bodyObj = {}; }
+  }
+  const { system, prompt, jsonMode = false } = bodyObj;
   if (!prompt) return res.status(400).json({ error: "Missing prompt" });
 
   // Spread load evenly across all keys by starting at a random key index
   const startIdx = Math.floor(Math.random() * keys.length);
   const rotatedKeys = keys.map((_, i) => keys[(startIdx + i) % keys.length]);
-  const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+
+  // Active Dec 2026 Free-Tier Gemini models (2.5-flash was retired Dec 1, 2026)
+  const models = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"];
 
   let lastStatus = 429;
   let lastError = "All Gemini API keys busy";
 
   for (const model of models) {
-    const genConfig = { temperature };
+    const genConfig = {
+      thinkingConfig: { thinkingLevel: "minimal" }
+    };
     if (jsonMode) {
       genConfig.responseMimeType = "application/json";
-    }
-    // Disable thinking on 2.5-flash so 10-MCQ JSON generation completes in ~2-4s (well within Vercel's 10s limit)
-    if (model === "gemini-2.5-flash") {
-      genConfig.thinkingConfig = { thinkingBudget: 0 };
     }
 
     const payload = {
@@ -48,7 +52,7 @@ module.exports = async function handler(req, res) {
 
     for (const apiKey of rotatedKeys) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8500);
+      const timer = setTimeout(() => controller.abort(), 15000);
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
         const r = await fetch(url, {
@@ -59,7 +63,10 @@ module.exports = async function handler(req, res) {
         });
         clearTimeout(timer);
 
-        const data = await r.json();
+        const rawText = await r.text();
+        let data = {};
+        try { data = JSON.parse(rawText); } catch {}
+
         if (r.ok) {
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
           if (text.trim()) {
@@ -70,6 +77,10 @@ module.exports = async function handler(req, res) {
         lastStatus = r.status || 500;
         lastError = data?.error?.message || `HTTP ${lastStatus}`;
 
+        // If model not found (404) or bad request (400), move to next model immediately
+        if (r.status === 404 || r.status === 400) {
+          break;
+        }
         // Only rotate to next key on quota/rate/auth/server errors
         if (![429, 403, 500, 502, 503, 504].includes(r.status)) {
           break;
