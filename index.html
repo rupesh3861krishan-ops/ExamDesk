@@ -1603,6 +1603,30 @@
     .mock-cfg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 600px) { .mock-cfg-grid { grid-template-columns: 1fr; } }
 
+  
+    .profile-menu-btn {
+      position: absolute; top: 14px; right: 14px;
+      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 18px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+    }
+    .profile-dropdown {
+      position: absolute; top: 52px; right: 14px; z-index: 30;
+      min-width: 185px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      padding: 6px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .profile-dropdown button {
+      width: 100%; text-align: left; justify-content: flex-start;
+      padding: 8px 10px; font-size: 13px; border-radius: 8px;
+      background: transparent; color: var(--text); border: 0; font-weight: 600;
+    }
+    .profile-dropdown button:hover { background: rgba(37,99,235,0.12); }
+    .pdf-hd-pages canvas { margin: 0 auto; }
+
   </style>
 </head>
 <body>
@@ -2502,21 +2526,27 @@
     function loadPdfJsLib() {
       if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
       if (_pdfJsPromise) return _pdfJsPromise;
-      _pdfJsPromise = new Promise((resolve, reject) => {
+      const loadScript = (src, workerSrc) => new Promise((resolve, reject) => {
         const sc = document.createElement("script");
-        sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        sc.src = src;
         sc.onload = () => {
           if (window.pdfjsLib) {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
             resolve(window.pdfjsLib);
           } else {
             reject(new Error("PDF.js unavailable"));
           }
         };
-        sc.onerror = () => reject(new Error("Failed to load PDF.js"));
+        sc.onerror = () => reject(new Error("Failed to load " + src));
         document.head.appendChild(sc);
       });
+      _pdfJsPromise = loadScript(
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
+      ).catch(() => loadScript(
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
+      ));
       return _pdfJsPromise;
     }
 
@@ -2526,9 +2556,6 @@
 
       const driveId = extractGoogleDriveFileId(rawUrl);
       const streamUrl = driveId ? `/api/pdf?id=${encodeURIComponent(driveId)}` : String(rawUrl || "").trim();
-      const fallbackPreviewUrl = driveId
-        ? `https://drive.google.com/file/d/${driveId}/preview`
-        : String(rawUrl || "").trim();
 
       const modal = document.createElement("div");
       modal.id = "readerModal";
@@ -2553,8 +2580,9 @@
           <div class="pdf-hd-viewport" id="pdfHdViewport" oncontextmenu="return false;">
             <div id="pdfLoadingOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);z-index:2;padding:20px;text-align:center;">
               <div class="quiz-spinner"></div>
-              <div style="font-size:14px;font-weight:700;">Opening HD Notes inside ExamDesk…</div>
-              <div class="small">High-resolution viewer with zoom (no external Drive redirect)</div>
+              <div style="font-size:14px;font-weight:700;" id="pdfLoadTitle">Opening HD Notes inside ExamDesk…</div>
+              <div class="small" id="pdfLoadSub">High-resolution in-app viewer with zoom</div>
+              <button type="button" class="secondary hidden" id="btnRetryPdfLoad">🔄 Retry</button>
             </div>
             <div class="pdf-hd-pages" id="pdfHdPages"></div>
           </div>
@@ -2580,6 +2608,7 @@
         box?.classList.toggle("pdf-modal-fullscreen");
         const isFs = box?.classList.contains("pdf-modal-fullscreen");
         if (el("btnPdfFullscreen")) el("btnPdfFullscreen").textContent = isFs ? "✕ Exit Full" : "⛶ Full";
+        if (pdfDoc) renderAllPages();
       });
 
       const renderAllPages = async () => {
@@ -2589,7 +2618,7 @@
         pagesEl.innerHTML = "";
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const availW = Math.max(280, viewport.clientWidth - 28);
+        const availW = Math.max(260, viewport.clientWidth - 28);
 
         for (let p = 1; p <= pdfDoc.numPages; p++) {
           if (closed || seq !== renderSeq) return;
@@ -2611,11 +2640,11 @@
       };
 
       el("btnPdfZoomIn")?.addEventListener("click", () => {
-        zoomScale = Math.min(2.6, +(zoomScale + 0.25).toFixed(2));
+        zoomScale = Math.min(2.75, +(zoomScale + 0.25).toFixed(2));
         renderAllPages();
       });
       el("btnPdfZoomOut")?.addEventListener("click", () => {
-        zoomScale = Math.max(0.6, +(zoomScale - 0.25).toFixed(2));
+        zoomScale = Math.max(0.5, +(zoomScale - 0.25).toFixed(2));
         renderAllPages();
       });
       el("btnPdfZoomFit")?.addEventListener("click", () => {
@@ -2635,24 +2664,33 @@
         if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `${cur} / ${pdfDoc.numPages}`;
       }, { passive: true });
 
-      (async () => {
+      const loadDocument = async () => {
+        if (closed) return;
+        if (overlay) overlay.style.display = "flex";
+        el("btnRetryPdfLoad")?.classList.add("hidden");
+        if (el("pdfLoadTitle")) el("pdfLoadTitle").textContent = "Opening HD Notes inside ExamDesk…";
+        if (el("pdfLoadSub")) el("pdfLoadSub").textContent = "High-resolution in-app viewer with zoom";
         try {
           const pdfjs = await loadPdfJsLib();
-          const task = pdfjs.getDocument({ url: streamUrl });
+          const res = await fetch(streamUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const buf = await res.arrayBuffer();
+          const task = pdfjs.getDocument({ data: buf });
           pdfDoc = await task.promise;
           if (closed) return;
           if (overlay) overlay.style.display = "none";
           if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `1 / ${pdfDoc.numPages}`;
           await renderAllPages();
-        } catch {
+        } catch (err) {
           if (closed) return;
-          if (overlay) overlay.style.display = "none";
-          if (viewport) {
-            viewport.innerHTML = `<iframe src="${escapeHtml(fallbackPreviewUrl)}" style="width:100%;height:100%;border:0;" allowfullscreen></iframe>`;
-          }
+          if (el("pdfLoadTitle")) el("pdfLoadTitle").textContent = "Could not load PDF right now";
+          if (el("pdfLoadSub")) el("pdfLoadSub").textContent = "Please check your connection and tap Retry (stays inside ExamDesk).";
+          el("btnRetryPdfLoad")?.classList.remove("hidden");
         }
-      })();
+      };
 
+      el("btnRetryPdfLoad")?.addEventListener("click", loadDocument);
+      loadDocument();
       recordNoteRead();
     }
 
@@ -2982,19 +3020,26 @@
                 <button class="ghost" id="btnSignOut">Sign out</button>
               </div>
 
-              <!-- 1. PROFILE + AVATAR (ADD / UPDATE / DELETE) -->
-              <div class="card">
+              <!-- 1. PROFILE + 3-DOTS MENU (EDIT NAME, ADD/UPDATE IMAGE, DELETE IMAGE) -->
+              <div class="card" style="position:relative;">
+                <button type="button" class="profile-menu-btn" id="btnProfileMenuToggle" aria-label="Profile options">⋮</button>
+                <div class="profile-dropdown hidden" id="dashProfileMenu">
+                  <button type="button" id="btnMenuEditName">✏️ Edit Name</button>
+                  <button type="button" id="btnUploadAvatar">📷 Add / Update Image</button>
+                  <button type="button" id="btnDeleteAvatar" class="hidden" style="color:#ef4444;">🗑 Delete Image</button>
+                </div>
                 <div class="avatar-row">
                   <div class="avatar-circle" id="dashAvatarCircle">A</div>
-                  <div style="flex:1;min-width:200px;">
+                  <div style="flex:1;min-width:200px;padding-right:36px;">
                     <span class="tag" id="dashRoleBadge">STUDENT PROFILE</span>
                     <h3 id="dashStudentName" style="margin:6px 0 2px;">Aspirant</h3>
-                    <p class="small" id="dashAccountMeta" style="margin:0 0 10px;">Signed in to ExamDesk</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                      <input type="file" id="dashAvatarInput" accept="image/*" class="hidden">
-                      <button type="button" class="secondary" id="btnUploadAvatar" style="padding:7px 12px;font-size:12.5px;">📷 Add / Update Photo</button>
-                      <button type="button" class="ghost hidden" id="btnDeleteAvatar" style="padding:7px 12px;font-size:12.5px;color:#ef4444;">🗑 Delete Photo</button>
+                    <div id="dashNameEditRow" class="hidden" style="display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap;">
+                      <input type="text" id="dashNameInput" placeholder="Enter your name" maxlength="50" style="flex:1;min-width:150px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+                      <button type="button" id="btnSaveDashName" style="padding:7px 12px;font-size:12.5px;">Save</button>
+                      <button type="button" class="ghost" id="btnCancelDashName" style="padding:7px 10px;font-size:12.5px;">Cancel</button>
                     </div>
+                    <p class="small" id="dashAccountMeta" style="margin:0;">Signed in to ExamDesk</p>
+                    <input type="file" id="dashAvatarInput" accept="image/*" class="hidden">
                   </div>
                 </div>
               </div>
@@ -3011,12 +3056,13 @@
                   </div>
                   <p class="small" style="margin:0;">Every wrong answer from Home PYQs, Chapter Quizzes &amp; Mini-Mocks is saved here automatically.</p>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                    <select id="vaultSubjectFilter" style="flex:1;min-width:140px;">
+                    <select id="vaultSubjectFilter" style="flex:1;min-width:130px;">
                       <option value="ALL">All Subjects</option>
                     </select>
+                    <button type="button" class="secondary" id="btnToggleVaultList" style="padding:8px 12px;font-size:12.5px;">👁 Show Mistakes</button>
                     <button type="button" id="btnRetestVault" style="padding:8px 14px;font-size:13px;">🔄 Re-test Mistakes</button>
                   </div>
-                  <div class="vault-list" id="mistakeVaultList"></div>
+                  <div class="vault-list hidden" id="mistakeVaultList"></div>
                 </div>
 
                 <!-- 3. CUSTOM MINI-MOCK BUILDER -->
@@ -3738,7 +3784,8 @@
       const metaEl = el("dashAccountMeta");
       const roleEl = el("dashRoleBadge");
       const fullName = (profile?.full_name || session?.user?.user_metadata?.full_name || "").trim();
-      if (nameEl) nameEl.textContent = fullName || (session?.user?.email ? session.user.email.split("@")[0] : "Student");
+      const customName = (() => { try { return localStorage.getItem(`examdesk_custom_name_${getActiveUserKey()}`) || ""; } catch { return ""; } })();
+      if (nameEl) nameEl.textContent = customName || fullName || (session?.user?.email ? session.user.email.split("@")[0] : "Student");
       if (metaEl) metaEl.textContent = session?.user?.email ? `Account: ${session.user.email}` : "Guest session";
       if (roleEl) roleEl.textContent = profile?.role === "admin" ? "ADMIN ACCOUNT" : "STUDENT PROFILE";
 
@@ -5932,8 +5979,48 @@
       });
 
       el('btnSignOut').addEventListener('click', signOut);
+      /* Profile 3-Dots Menu (Edit Name, Add/Update Image, Delete Image) */
+      el("btnProfileMenuToggle")?.addEventListener("click", e => {
+        e.stopPropagation();
+        el("dashProfileMenu")?.classList.toggle("hidden");
+      });
+      document.addEventListener("click", e => {
+        const menu = el("dashProfileMenu");
+        if (menu && !menu.classList.contains("hidden") && !e.target.closest("#dashProfileMenu") && e.target.id !== "btnProfileMenuToggle") {
+          menu.classList.add("hidden");
+        }
+      });
+      el("btnMenuEditName")?.addEventListener("click", () => {
+        el("dashProfileMenu")?.classList.add("hidden");
+        if (el("dashNameInput")) el("dashNameInput").value = el("dashStudentName")?.textContent || "";
+        el("dashNameEditRow")?.classList.remove("hidden");
+        el("dashNameInput")?.focus();
+      });
+      el("btnCancelDashName")?.addEventListener("click", () => el("dashNameEditRow")?.classList.add("hidden"));
+      el("btnSaveDashName")?.addEventListener("click", () => {
+        const newName = (el("dashNameInput")?.value || "").trim();
+        if (!newName) return;
+        try { localStorage.setItem(`examdesk_custom_name_${getActiveUserKey()}`, newName); } catch {}
+        if (el("dashStudentName")) el("dashStudentName").textContent = newName;
+        el("dashNameEditRow")?.classList.add("hidden");
+        renderDashboardAvatar();
+      });
+
+      /* Wrong Questions Vault Hide / Show */
+      el("btnToggleVaultList")?.addEventListener("click", () => {
+        const listEl = el("mistakeVaultList");
+        const btn = el("btnToggleVaultList");
+        if (!listEl || !btn) return;
+        const willShow = listEl.classList.contains("hidden");
+        listEl.classList.toggle("hidden", !willShow);
+        btn.textContent = willShow ? "🙈 Hide Mistakes" : "👁 Show Mistakes";
+      });
+
       /* Avatar Add / Update / Delete */
-      el("btnUploadAvatar")?.addEventListener("click", () => el("dashAvatarInput")?.click());
+      el("btnUploadAvatar")?.addEventListener("click", () => {
+        el("dashProfileMenu")?.classList.add("hidden");
+        el("dashAvatarInput")?.click();
+      });
       el("dashAvatarInput")?.addEventListener("change", e => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -5960,6 +6047,7 @@
         e.target.value = "";
       });
       el("btnDeleteAvatar")?.addEventListener("click", () => {
+        el("dashProfileMenu")?.classList.add("hidden");
         try { localStorage.removeItem(getAvatarStorageKey()); } catch {}
         renderDashboardAvatar();
       });
