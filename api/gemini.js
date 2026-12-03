@@ -1,4 +1,4 @@
-```javascript
+
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -72,4 +72,3 @@ module.exports = async function handler(req, res) {
   // Trigger automatic Pollinations fallback in index.html
   return res.status(lastStatus).json({ error: lastError });
 }
-```
