@@ -1119,9 +1119,9 @@
       transition: all 0.18s ease;
     }
     .subsec-tab-btn.active {
-      background: var(--accent);
+      background: var(--blue);
       color: #fff;
-      border-color: var(--accent);
+      border-color: var(--blue);
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     }
     .sec-tab-btn {
@@ -6004,6 +6004,9 @@
         if (el("dashStudentName")) el("dashStudentName").textContent = newName;
         el("dashNameEditRow")?.classList.add("hidden");
         renderDashboardAvatar();
+        if (db && session?.user?.id) {
+          db.from("profiles").update({ full_name: newName }).eq("id", session.user.id).then(() => {});
+        }
       });
 
       /* Wrong Questions Vault Hide / Show */
@@ -6040,6 +6043,9 @@
             const compressed = canvas.toDataURL("image/jpeg", 0.85);
             try { localStorage.setItem(getAvatarStorageKey(), compressed); } catch {}
             renderDashboardAvatar();
+            if (db && session?.user?.id) {
+              db.from("profiles").update({ avatar_url: compressed }).eq("id", session.user.id).then(() => {});
+            }
           };
           img.src = ev.target.result;
         };
@@ -6050,6 +6056,9 @@
         el("dashProfileMenu")?.classList.add("hidden");
         try { localStorage.removeItem(getAvatarStorageKey()); } catch {}
         renderDashboardAvatar();
+        if (db && session?.user?.id) {
+          db.from("profiles").update({ avatar_url: null }).eq("id", session.user.id).then(() => {});
+        }
       });
 
       /* Mistake Vault Filter & Re-test */
@@ -6198,7 +6207,7 @@
       const { data } = await db.auth.getSession();
       session = data.session;
       if (session) {
-        let { data: p, error: pErr } = await db.from('profiles').select('role,full_name,email,is_blocked').eq('id', session.user.id).maybeSingle();
+        let { data: p, error: pErr } = await db.from('profiles').select('role,full_name,email,is_blocked,avatar_url').eq('id', session.user.id).maybeSingle();
         if (pErr && String(pErr.message || '').includes('is_blocked')) {
           const fallback = await db.from('profiles').select('role,full_name,email').eq('id', session.user.id).maybeSingle();
           p = fallback.data;
@@ -6822,6 +6831,17 @@
       else loadAdminList();
     }
 
+    const ADMIN_SUPABASE_SQL = `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_blocked boolean DEFAULT false;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS avatar_url text;
+
+DROP POLICY IF EXISTS "Admins can update any profile" ON profiles;
+CREATE POLICY "Admins can update any profile" ON profiles FOR UPDATE
+USING (EXISTS (SELECT 1 FROM profiles p WHERE p.id = auth.uid() AND p.role = 'admin'));
+
+DROP POLICY IF EXISTS "Admins can delete any profile" ON profiles;
+CREATE POLICY "Admins can delete any profile" ON profiles FOR DELETE
+USING (EXISTS (SELECT 1 FROM profiles p WHERE p.id = auth.uid() AND p.role = 'admin'));`;
+
     function renderStudentListFiltered() {
       const listEl = el('studentList');
       const metaEl = el('studentCountMeta');
@@ -6838,17 +6858,26 @@
         const isSelfOrAdmin = (p.role === 'admin') || (session?.user?.id && p.id === session.user.id);
         const blockedBadge = p.is_blocked ? ' <span class="tag" style="background:#fee2e2;color:#b91c1c;">Blocked</span>' : '';
         const adminBadge = p.role === 'admin' ? ' <span class="tag">Admin</span>' : '';
+        const displayName = p.full_name || 'Student';
+        const initials = displayName.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || 'S';
+        const avatarHtml = p.avatar_url
+          ? `<img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(displayName)}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid var(--blue);flex-shrink:0;">`
+          : `<div style="width:42px;height:42px;border-radius:50%;background:rgba(37,99,235,0.14);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;">${escapeHtml(initials)}</div>`;
+
         const actionsHtml = isSelfOrAdmin ? '' : `
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
             <button type="button" class="secondary" style="padding:5px 10px;font-size:12px;" data-toggle-block="${escapeHtml(p.id)}" data-blocked="${p.is_blocked ? '1' : '0'}">${p.is_blocked ? 'Unblock' : 'Block'}</button>
-            <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;color:#ef4444;border-color:#fca5a5;" data-remove-student="${escapeHtml(p.id)}" data-student-name="${escapeHtml(p.full_name || p.email || 'Student')}">Remove</button>
+            <button type="button" class="ghost" style="padding:5px 10px;font-size:12px;color:#ef4444;border-color:#fca5a5;" data-remove-student="${escapeHtml(p.id)}" data-student-name="${escapeHtml(displayName)}">Remove</button>
           </div>
         `;
         return `
-          <div class="contentitem" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div>
-              <b>${escapeHtml(p.full_name || 'Student')}</b>${adminBadge}${blockedBadge}
-              <div class="small">${escapeHtml(p.email || 'No email')} • Joined ${escapeHtml(joined)}</div>
+          <div class="contentitem" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              ${avatarHtml}
+              <div style="min-width:0;">
+                <b>${escapeHtml(displayName)}</b>${adminBadge}${blockedBadge}
+                <div class="small" style="word-break:break-all;">${escapeHtml(p.email || 'No email')} • Joined ${escapeHtml(joined)}</div>
+              </div>
             </div>
             ${actionsHtml}
           </div>
@@ -6866,12 +6895,13 @@
     async function toggleBlockStudent(studentId, currentlyBlocked) {
       if (!db || profile?.role !== 'admin') return;
       const nextState = !currentlyBlocked;
-      const { error } = await db.from('profiles').update({ is_blocked: nextState }).eq('id', studentId);
-      if (error) {
-        openReaderModal("Supabase Setup Needed", "Admin Action", `Could not update block status: ${error.message}
+      const { data, error } = await db.from('profiles').update({ is_blocked: nextState }).eq('id', studentId).select('id,is_blocked');
+      if (error || !data || data.length === 0) {
+        openReaderModal("Supabase Setup Needed", "Admin Action", `${error ? error.message : 'Supabase blocked this update (RLS policy missing).'}
 
-Run this once in Supabase SQL Editor:
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_blocked boolean DEFAULT false;`);
+Run this once in Supabase → SQL Editor so Block, Remove & Student Photos work:
+
+${ADMIN_SUPABASE_SQL}`);
         return;
       }
       await loadStudents();
@@ -6880,9 +6910,13 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_blocked boolean DEFAULT false;`
     async function removeStudent(studentId, studentName) {
       if (!db || profile?.role !== 'admin') return;
       if (!confirm(`Remove student "${studentName}" from ExamDesk?`)) return;
-      const { error } = await db.from('profiles').delete().eq('id', studentId);
-      if (error) {
-        openReaderModal("Error", "Notice", error.message);
+      const { data, error } = await db.from('profiles').delete().eq('id', studentId).select('id');
+      if (error || !data || data.length === 0) {
+        openReaderModal("Supabase Setup Needed", "Admin Action", `${error ? error.message : 'Supabase blocked this delete (RLS policy missing).'}
+
+Run this once in Supabase → SQL Editor so Block, Remove & Student Photos work:
+
+${ADMIN_SUPABASE_SQL}`);
         return;
       }
       await loadStudents();
@@ -6890,8 +6924,8 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_blocked boolean DEFAULT false;`
 
     async function loadStudents() {
       if (profile?.role !== 'admin') return;
-      let { data, error } = await db.from('profiles').select('id,full_name,email,role,is_blocked,created_at').order('created_at', { ascending: false });
-      if (error && String(error.message || '').includes('is_blocked')) {
+      let { data, error } = await db.from('profiles').select('id,full_name,email,role,is_blocked,avatar_url,created_at').order('created_at', { ascending: false });
+      if (error && (String(error.message || '').includes('is_blocked') || String(error.message || '').includes('avatar_url'))) {
         const fallback = await db.from('profiles').select('id,full_name,email,role,created_at').order('created_at', { ascending: false });
         data = fallback.data;
         error = fallback.error;
