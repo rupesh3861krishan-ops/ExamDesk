@@ -1546,6 +1546,63 @@
     .hack-mnemonic { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
     .hack-decode { font-size: 13px; color: var(--muted); line-height: 1.5; }
 
+  
+    /* ---------------- IN-APP HD PDF VIEWER ---------------- */
+    .pdf-hd-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .pdf-hd-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pdf-hd-controls button { padding: 6px 10px; font-size: 12.5px; }
+    .pdf-hd-viewport {
+      position: relative; border: 1px solid var(--border); border-radius: 12px;
+      background: #0f172a; height: 74vh; overflow: auto;
+      -webkit-overflow-scrolling: touch; user-select: none;
+    }
+    .pdf-hd-pages {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      padding: 14px; min-width: 100%;
+    }
+    .pdf-hd-pages canvas {
+      display: block; background: #fff; border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: none;
+    }
+    .pdf-modal-fullscreen {
+      max-width: 100vw !important; width: 100vw !important;
+      height: 100vh !important; max-height: 100vh !important;
+      border-radius: 0 !important; margin: 0 !important;
+      display: flex; flex-direction: column;
+    }
+    .pdf-modal-fullscreen .pdf-hd-viewport { flex: 1; height: auto !important; }
+
+    /* ---------------- STUDENT DASHBOARD (PROFILE + MISTAKE VAULT + MINI-MOCK) ---------------- */
+    .dash-stack { display: flex; flex-direction: column; gap: 18px; }
+    .dash-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 860px) { .dash-two-col { grid-template-columns: 1fr; } }
+    .avatar-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .avatar-circle {
+      width: 78px; height: 78px; border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--primary); background: rgba(37,99,235,0.14);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; color: var(--primary); flex-shrink: 0;
+    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vault-list { display: flex; flex-direction: column; gap: 10px; max-height: 430px; overflow-y: auto; padding-right: 4px; }
+    .vault-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      background: var(--bg); display: flex; flex-direction: column; gap: 6px;
+    }
+    .vault-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip-check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chip-toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--bg);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none;
+    }
+    .chip-toggle input { accent-color: var(--primary); }
+    .mock-cfg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 600px) { .mock-cfg-grid { grid-template-columns: 1fr; } }
+
   </style>
 </head>
 <body>
@@ -2441,48 +2498,161 @@
       return { previewUrl: url, directUrl: url, downloadUrl: url };
     }
 
+    let _pdfJsPromise = null;
+    function loadPdfJsLib() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (_pdfJsPromise) return _pdfJsPromise;
+      _pdfJsPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        sc.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            resolve(window.pdfjsLib);
+          } else {
+            reject(new Error("PDF.js unavailable"));
+          }
+        };
+        sc.onerror = () => reject(new Error("Failed to load PDF.js"));
+        document.head.appendChild(sc);
+      });
+      return _pdfJsPromise;
+    }
+
     function openPdfViewerModal(title, badge, rawUrl) {
       const existing = el("readerModal");
       if (existing) existing.remove();
 
-      const { previewUrl, directUrl, downloadUrl } = normalizePdfUrls(rawUrl);
+      const driveId = extractGoogleDriveFileId(rawUrl);
+      const streamUrl = driveId ? `/api/pdf?id=${encodeURIComponent(driveId)}` : String(rawUrl || "").trim();
+      const fallbackPreviewUrl = driveId
+        ? `https://drive.google.com/file/d/${driveId}/preview`
+        : String(rawUrl || "").trim();
+
       const modal = document.createElement("div");
       modal.id = "readerModal";
       modal.className = "modal-backdrop";
       modal.innerHTML = `
-        <div class="quiz-modal-box" style="max-width:900px;padding:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="quiz-modal-box" id="pdfModalBox" style="max-width:960px;padding:14px;" oncontextmenu="return false;">
+          <div class="pdf-hd-toolbar">
             <div style="min-width:0;">
               <span class="tag">${escapeHtml(badge)}</span>
-              <h3 style="margin:6px 0 0;font-size:17px;">📄 ${escapeHtml(title)}</h3>
+              <h3 style="margin:5px 0 0;font-size:16px;word-break:break-word;">📄 ${escapeHtml(title)}</h3>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <a href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-                <button type="button" style="padding:8px 12px;font-size:12.5px;">⚡ Open Fast ↗</button>
-              </a>
-              <a href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-                <button type="button" class="secondary" style="padding:8px 12px;font-size:12.5px;">⬇ Download PDF</button>
-              </a>
-              <button type="button" class="ghost" id="closePdfModalBtn" style="padding:8px 12px;font-size:12.5px;">Close ✕</button>
+            <div class="pdf-hd-controls">
+              <button type="button" class="ghost" id="btnPdfZoomOut" title="Zoom Out">➖</button>
+              <span class="small" id="pdfZoomLabel" style="min-width:46px;text-align:center;font-weight:700;">100%</span>
+              <button type="button" class="ghost" id="btnPdfZoomIn" title="Zoom In">➕</button>
+              <button type="button" class="ghost" id="btnPdfZoomFit" title="Fit Width">Fit</button>
+              <span class="small" id="pdfPageCounter" style="padding:0 6px;font-weight:700;">—</span>
+              <button type="button" class="secondary" id="btnPdfFullscreen" title="Fullscreen">⛶ Full</button>
+              <button type="button" class="ghost" id="closePdfModalBtn">Close ✕</button>
             </div>
           </div>
-          <div style="position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);height:72vh;">
+          <div class="pdf-hd-viewport" id="pdfHdViewport" oncontextmenu="return false;">
             <div id="pdfLoadingOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);z-index:2;padding:20px;text-align:center;">
-              <div style="font-size:14px;font-weight:700;">Loading PDF Preview…</div>
-              <div class="small">On slow mobile networks, Google Drive preview can take a few seconds. Tap <b>⚡ Open Fast ↗</b> or <b>⬇ Download PDF</b> above for instant access.</div>
+              <div class="quiz-spinner"></div>
+              <div style="font-size:14px;font-weight:700;">Opening HD Notes inside ExamDesk…</div>
+              <div class="small">High-resolution viewer with zoom (no external Drive redirect)</div>
             </div>
-            <iframe id="pdfPreviewIframe" src="${escapeHtml(previewUrl)}" loading="eager" style="width:100%;height:100%;border:0;position:relative;z-index:1;" allow="autoplay" allowfullscreen></iframe>
+            <div class="pdf-hd-pages" id="pdfHdPages"></div>
           </div>
         </div>
       `;
       document.body.appendChild(modal);
-      const iframe = el("pdfPreviewIframe");
+
+      const box = el("pdfModalBox");
+      const viewport = el("pdfHdViewport");
+      const pagesEl = el("pdfHdPages");
       const overlay = el("pdfLoadingOverlay");
-      const hideOverlay = () => { if (overlay) overlay.style.display = "none"; };
-      if (iframe) iframe.addEventListener("load", hideOverlay);
-      setTimeout(hideOverlay, 4500);
-      el("closePdfModalBtn").addEventListener("click", () => modal.remove());
-      modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+
+      let closed = false;
+      let pdfDoc = null;
+      let zoomScale = 1.0;
+      let renderSeq = 0;
+
+      const closeModal = () => { closed = true; modal.remove(); };
+      el("closePdfModalBtn").addEventListener("click", closeModal);
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+      el("btnPdfFullscreen")?.addEventListener("click", () => {
+        box?.classList.toggle("pdf-modal-fullscreen");
+        const isFs = box?.classList.contains("pdf-modal-fullscreen");
+        if (el("btnPdfFullscreen")) el("btnPdfFullscreen").textContent = isFs ? "✕ Exit Full" : "⛶ Full";
+      });
+
+      const renderAllPages = async () => {
+        if (!pdfDoc || closed || !pagesEl || !viewport) return;
+        const seq = ++renderSeq;
+        if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
+        pagesEl.innerHTML = "";
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const availW = Math.max(280, viewport.clientWidth - 28);
+
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          if (closed || seq !== renderSeq) return;
+          const page = await pdfDoc.getPage(p);
+          const baseVp = page.getViewport({ scale: 1 });
+          const fitScale = (availW / baseVp.width) * zoomScale;
+          const renderVp = page.getViewport({ scale: fitScale * dpr });
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.floor(renderVp.width);
+          canvas.height = Math.floor(renderVp.height);
+          canvas.style.width = `${Math.floor(baseVp.width * fitScale)}px`;
+          canvas.style.height = `${Math.floor(baseVp.height * fitScale)}px`;
+          pagesEl.appendChild(canvas);
+
+          const ctx = canvas.getContext("2d", { alpha: false });
+          await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+        }
+      };
+
+      el("btnPdfZoomIn")?.addEventListener("click", () => {
+        zoomScale = Math.min(2.6, +(zoomScale + 0.25).toFixed(2));
+        renderAllPages();
+      });
+      el("btnPdfZoomOut")?.addEventListener("click", () => {
+        zoomScale = Math.max(0.6, +(zoomScale - 0.25).toFixed(2));
+        renderAllPages();
+      });
+      el("btnPdfZoomFit")?.addEventListener("click", () => {
+        zoomScale = 1.0;
+        renderAllPages();
+      });
+
+      viewport?.addEventListener("scroll", () => {
+        if (!pdfDoc || !pagesEl) return;
+        const canvases = Array.from(pagesEl.querySelectorAll("canvas"));
+        if (!canvases.length) return;
+        const mid = viewport.scrollTop + viewport.clientHeight * 0.4;
+        let cur = 1;
+        canvases.forEach((c, idx) => {
+          if (c.offsetTop <= mid) cur = idx + 1;
+        });
+        if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `${cur} / ${pdfDoc.numPages}`;
+      }, { passive: true });
+
+      (async () => {
+        try {
+          const pdfjs = await loadPdfJsLib();
+          const task = pdfjs.getDocument({ url: streamUrl });
+          pdfDoc = await task.promise;
+          if (closed) return;
+          if (overlay) overlay.style.display = "none";
+          if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `1 / ${pdfDoc.numPages}`;
+          await renderAllPages();
+        } catch {
+          if (closed) return;
+          if (overlay) overlay.style.display = "none";
+          if (viewport) {
+            viewport.innerHTML = `<iframe src="${escapeHtml(fallbackPreviewUrl)}" style="width:100%;height:100%;border:0;" allowfullscreen></iframe>`;
+          }
+        }
+      })();
+
       recordNoteRead();
     }
 
@@ -2802,92 +2972,109 @@
 
           <!-- DASHBOARD -->
           <section id="dashboard" class="page hidden">
-            <div class="wrap section">
+            <div class="wrap section dash-stack">
               <div class="sectionhead">
                 <div>
-                  <div class="eyebrow" style="color:var(--blue)">YOUR ACCOUNT</div>
-                  <h2>Student dashboard</h2>
+                  <div class="eyebrow" style="color:var(--blue)">STUDENT COMMAND CENTER</div>
+                  <h2>Student Dashboard</h2>
                   <div id="userEmail" class="muted"></div>
                 </div>
                 <button class="ghost" id="btnSignOut">Sign out</button>
               </div>
 
-              <div class="grid">
-                <div class="card">
-                  <span class="tag" id="dashRoleBadge">STUDENT PROFILE</span>
-                  <h3 id="dashStudentName" style="margin-top:10px;">Aspirant</h3>
-                  <p class="small" id="dashAccountMeta">Signed in to ExamDesk</p>
-                  <div class="field" style="margin-top:12px;">
-                    <label for="dashTargetExam">Target Exam</label>
-                    <select id="dashTargetExam">
-                      <option value="SSC & Railway (Both)">SSC & Railway (Both)</option>
-                      <option value="SSC CGL">SSC CGL</option>
-                      <option value="SSC CHSL">SSC CHSL</option>
-                      <option value="SSC MTS / GD">SSC MTS / GD</option>
-                      <option value="RRB NTPC">RRB NTPC</option>
-                      <option value="RRB Group D / ALP">RRB Group D / ALP</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="dashDailyGoal">Daily Study Target</label>
-                    <select id="dashDailyGoal">
-                      <option value="30 mins / day">30 mins / day</option>
-                      <option value="1 hour / day">1 hour / day</option>
-                      <option value="2 hours / day">2 hours / day</option>
-                      <option value="4+ hours / day">4+ hours / day</option>
-                      <option value="__custom__">Custom target...</option>
-                    </select>
-                  </div>
-                  <div id="dashCustomGoalWrap" class="field hidden" style="margin-top:8px;">
-                    <label for="dashCustomGoalInput">Custom Daily Target</label>
-                    <div style="display:flex;gap:8px;align-items:center;">
-                      <input id="dashCustomGoalInput" type="text" placeholder="e.g. 3 hrs + 50 MCQs / day" style="flex:1;">
-                      <button type="button" class="secondary" id="btnSaveCustomGoal" style="padding:10px 14px;">Save</button>
-                    </div>
-                    <span class="small" id="dashCustomGoalStatus"></span>
-                  </div>
-                </div>
-
-                <div class="card">
-                  <span class="tag">EXAM COUNTDOWN</span>
-                  <h3 style="margin-top:10px;">Target Exam Date</h3>
-                  <p class="small">Set your upcoming exam date to stay on schedule.</p>
-                  <div class="field">
-                    <label for="dashExamDate">Exam Date</label>
-                    <div style="display:flex;gap:8px;align-items:center;">
-                      <input id="dashExamDate" type="date" style="flex:1;">
-                      <button type="button" class="ghost" id="btnResetExamDate" style="padding:10px 13px;white-space:nowrap;">Reset</button>
+              <!-- 1. PROFILE + AVATAR (ADD / UPDATE / DELETE) -->
+              <div class="card">
+                <div class="avatar-row">
+                  <div class="avatar-circle" id="dashAvatarCircle">A</div>
+                  <div style="flex:1;min-width:200px;">
+                    <span class="tag" id="dashRoleBadge">STUDENT PROFILE</span>
+                    <h3 id="dashStudentName" style="margin:6px 0 2px;">Aspirant</h3>
+                    <p class="small" id="dashAccountMeta" style="margin:0 0 10px;">Signed in to ExamDesk</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                      <input type="file" id="dashAvatarInput" accept="image/*" class="hidden">
+                      <button type="button" class="secondary" id="btnUploadAvatar" style="padding:7px 12px;font-size:12.5px;">📷 Add / Update Photo</button>
+                      <button type="button" class="ghost hidden" id="btnDeleteAvatar" style="padding:7px 12px;font-size:12.5px;color:#ef4444;">🗑 Delete Photo</button>
                     </div>
                   </div>
-                  <div id="dashCountdownBox" class="notice success" style="margin-top:10px;">Select an exam date above to track days left.</div>
                 </div>
+              </div>
 
-                <div class="card">
-                  <span class="tag">QUICK REVISION</span>
-                  <h3 style="margin-top:10px;">Personal Study Notes</h3>
-                  <p class="small">Save weak topics, formulas, or reminders for quick review.</p>
-                  <div class="field">
-                    <textarea id="dashQuickNotes" rows="4" placeholder="e.g. Revise Article 14-32, Trigonometry identities, Mensuration 3D formulas..."></textarea>
+              <div class="dash-two-col">
+                <!-- 2. MISTAKE VAULT -->
+                <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div>
+                      <span class="tag">MISTAKE VAULT</span>
+                      <h3 style="margin:6px 0 2px;">📕 Wrong Questions Vault</h3>
+                    </div>
+                    <span class="hub-pill" id="vaultCountBadge">0 Mistakes</span>
                   </div>
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                    <button type="button" class="secondary" id="btnSaveDashNotes">Save Notes</button>
-                    <span class="small" id="dashSaveStatus"></span>
+                  <p class="small" style="margin:0;">Every wrong answer from Home PYQs, Chapter Quizzes &amp; Mini-Mocks is saved here automatically.</p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <select id="vaultSubjectFilter" style="flex:1;min-width:140px;">
+                      <option value="ALL">All Subjects</option>
+                    </select>
+                    <button type="button" id="btnRetestVault" style="padding:8px 14px;font-size:13px;">🔄 Re-test Mistakes</button>
                   </div>
+                  <div class="vault-list" id="mistakeVaultList"></div>
                 </div>
 
-                <div class="card">
-                  <span class="tag">INSTANT HELP</span>
-                  <h3 style="margin-top:10px;">Ask AI Tutor</h3>
-                  <p>Get step-by-step solutions for any Maths, Reasoning, GK, or English doubt.</p>
-                  <button type="button" class="secondary" id="btnDashAskAI">✨ Open AI Tutor</button>
+                <!-- 3. CUSTOM MINI-MOCK BUILDER -->
+                <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                  <div>
+                    <span class="tag">MINI-MOCK BUILDER</span>
+                    <h3 style="margin:6px 0 2px;">🧪 Build Your Custom Mini-Mock</h3>
+                    <p class="small" style="margin:2px 0 0;">Mix any subjects, set question count, timer &amp; negative marking.</p>
+                  </div>
+                  <div>
+                    <label style="font-size:12.5px;font-weight:700;">Select Subjects</label>
+                    <div class="chip-check-grid" id="mockSubjectChips">
+                      <label class="chip-toggle"><input type="checkbox" value="General Awareness" checked> General Awareness</label>
+                      <label class="chip-toggle"><input type="checkbox" value="Quantitative Aptitude (Maths)" checked> Maths</label>
+                      <label class="chip-toggle"><input type="checkbox" value="General Intelligence & Reasoning" checked> Reasoning</label>
+                      <label class="chip-toggle"><input type="checkbox" value="English Comprehension" checked> English</label>
+                      <label class="chip-toggle"><input type="checkbox" value="General Science"> Science</label>
+                      <label class="chip-toggle"><input type="checkbox" value="Computer Knowledge"> Computer</label>
+                    </div>
+                  </div>
+                  <div class="mock-cfg-grid">
+                    <div class="field" style="margin:0;">
+                      <label for="mockCountSelect">Questions</label>
+                      <select id="mockCountSelect">
+                        <option value="10" selected>10 Questions</option>
+                        <option value="20">20 Questions</option>
+                        <option value="30">30 Questions</option>
+                      </select>
+                    </div>
+                    <div class="field" style="margin:0;">
+                      <label for="mockTimerSelect">Time Limit</label>
+                      <select id="mockTimerSelect">
+                        <option value="10" selected>10 Minutes</option>
+                        <option value="15">15 Minutes</option>
+                        <option value="25">25 Minutes</option>
+                        <option value="0">No Timer</option>
+                      </select>
+                    </div>
+                    <div class="field" style="margin:0;">
+                      <label for="mockNegSelect">Negative Marking</label>
+                      <select id="mockNegSelect">
+                        <option value="0.5" selected>-0.50 / wrong</option>
+                        <option value="0.25">-0.25 / wrong</option>
+                        <option value="0">No Negative (0)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div id="mockBuilderStatus" class="small"></div>
+                  <button type="button" id="btnLaunchMiniMock" style="margin-top:auto;">🚀 Start Custom Mini-Mock →</button>
                 </div>
+              </div>
 
-                <div class="card hidden" id="adminCard">
-                  <span class="tag">ADMINISTRATION</span>
-                  <h3 style="margin-top:10px;">Admin tools</h3>
-                  <p>Manage content and student access.</p>
-                  <button id="btnDashAdmin">Open admin</button>
-                </div>
+              <!-- ADMIN CARD (kept intact) -->
+              <div class="card hidden" id="adminCard">
+                <span class="tag">ADMINISTRATION</span>
+                <h3 style="margin-top:10px;">Admin tools</h3>
+                <p>Manage content and student access.</p>
+                <button id="btnDashAdmin">Open admin</button>
               </div>
             </div>
           </section>
@@ -3555,18 +3742,263 @@
       if (metaEl) metaEl.textContent = session?.user?.email ? `Account: ${session.user.email}` : "Guest session";
       if (roleEl) roleEl.textContent = profile?.role === "admin" ? "ADMIN ACCOUNT" : "STUDENT PROFILE";
 
-      if (el("dashTargetExam") && prefs.targetExam) el("dashTargetExam").value = prefs.targetExam;
-      if (el("dashDailyGoal")) {
-        el("dashDailyGoal").value = prefs.dailyGoal || "30 mins / day";
-        const isCustom = el("dashDailyGoal").value === "__custom__";
-        el("dashCustomGoalWrap")?.classList.toggle("hidden", !isCustom);
-        if (el("dashCustomGoalInput")) el("dashCustomGoalInput").value = prefs.customDailyGoal || "";
+      renderDashboardAvatar();
+      renderMistakeVault();
+    }
+
+    function getAvatarStorageKey() {
+      return `examdesk_avatar_${getActiveUserKey()}`;
+    }
+
+    function renderDashboardAvatar() {
+      const circle = el("dashAvatarCircle");
+      const delBtn = el("btnDeleteAvatar");
+      if (!circle) return;
+      let dataUrl = "";
+      try { dataUrl = localStorage.getItem(getAvatarStorageKey()) || ""; } catch {}
+      if (dataUrl) {
+        circle.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="Profile photo">`;
+        delBtn?.classList.remove("hidden");
+      } else {
+        const name = (el("dashStudentName")?.textContent || "A").trim();
+        const initials = name.split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase() || "A";
+        circle.textContent = initials;
+        delBtn?.classList.add("hidden");
       }
-      if (el("dashExamDate")) {
-        el("dashExamDate").value = prefs.examDate || "";
-        updateCountdownDisplay(prefs.examDate || "");
+    }
+
+    function getMistakeVaultKey() {
+      return `examdesk_mistakes_${getActiveUserKey()}_v1`;
+    }
+
+    function loadMistakeVault() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(getMistakeVaultKey()) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function saveMistakeVault(arr) {
+      try { localStorage.setItem(getMistakeVaultKey(), JSON.stringify(arr.slice(-300))); } catch {}
+    }
+
+    function addMistakeToVault({ subject, q, options, answer, chosen, explanation }) {
+      if (!q || !Array.isArray(options) || options.length < 4) return;
+      const sig = normalizeQuestionTextKey(q);
+      if (!sig) return;
+      const list = loadMistakeVault();
+      if (list.some(x => normalizeQuestionTextKey(x.q) === sig)) return;
+      list.unshift({
+        id: sig.slice(0, 40) + "_" + Date.now(),
+        subject: String(subject || "General").split(" (")[0].trim(),
+        q: String(q).trim(),
+        options: options.slice(0, 4).map(String),
+        answer: Number(answer) || 0,
+        chosen: Number(chosen),
+        explanation: String(explanation || "").trim(),
+        addedAt: Date.now()
+      });
+      saveMistakeVault(list);
+      renderMistakeVault();
+    }
+
+    function removeMistakeFromVault(qText) {
+      const sig = normalizeQuestionTextKey(qText);
+      const list = loadMistakeVault().filter(x => normalizeQuestionTextKey(x.q) !== sig);
+      saveMistakeVault(list);
+      renderMistakeVault();
+    }
+
+    function renderMistakeVault() {
+      const host = el("mistakeVaultList");
+      const badge = el("vaultCountBadge");
+      const filterEl = el("vaultSubjectFilter");
+      const list = loadMistakeVault();
+      if (badge) badge.textContent = `${list.length} Mistake${list.length === 1 ? "" : "s"}`;
+      if (!host) return;
+
+      if (filterEl) {
+        const cur = filterEl.value || "ALL";
+        const subs = Array.from(new Set(list.map(x => x.subject).filter(Boolean))).sort();
+        filterEl.innerHTML = `<option value="ALL">All Subjects (${list.length})</option>` +
+          subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        if (subs.includes(cur)) filterEl.value = cur;
       }
-      if (el("dashQuickNotes")) el("dashQuickNotes").value = prefs.quickNotes || "";
+
+      const activeFilter = filterEl?.value || "ALL";
+      const filtered = activeFilter === "ALL" ? list : list.filter(x => x.subject === activeFilter);
+
+      if (filtered.length === 0) {
+        host.innerHTML = `<div class="notice">No mistakes saved yet. Wrong answers from Home PYQs, Chapter Quizzes &amp; Mini-Mocks will appear here automatically!</div>`;
+        return;
+      }
+
+      host.innerHTML = "";
+      filtered.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "vault-item";
+        const yourAns = item.chosen >= 0 && item.options[item.chosen] ? item.options[item.chosen] : "Not answered";
+        const rightAns = item.options[item.answer] || "";
+        div.innerHTML = `
+          <div class="vault-meta">
+            <span class="hub-pill">${escapeHtml(item.subject)}</span>
+            <button type="button" class="ghost btn-vault-clear" style="padding:4px 8px;font-size:11.5px;">✓ Mastered</button>
+          </div>
+          <div style="font-size:13.5px;font-weight:700;line-height:1.4;">${idx + 1}. ${escapeHtml(item.q)}</div>
+          <div style="font-size:12.5px;color:#ef4444;">Your answer: ${escapeHtml(yourAns)}</div>
+          <div style="font-size:12.5px;color:#10b981;font-weight:700;">Correct: ${escapeHtml(rightAns)}</div>
+          ${item.explanation ? `<div class="small">${escapeHtml(item.explanation)}</div>` : ""}
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px;">
+            <button type="button" class="secondary btn-vault-explain" style="padding:5px 10px;font-size:12px;">✨ Explain Trap</button>
+          </div>
+          <div class="small vault-ai-tip hidden" style="padding:8px;border-radius:8px;background:rgba(37,99,235,0.08);"></div>
+        `;
+        div.querySelector(".btn-vault-clear")?.addEventListener("click", () => removeMistakeFromVault(item.q));
+        div.querySelector(".btn-vault-explain")?.addEventListener("click", async (e) => {
+          const btn = e.currentTarget;
+          const tipBox = div.querySelector(".vault-ai-tip");
+          if (!tipBox) return;
+          btn.disabled = true;
+          tipBox.classList.remove("hidden");
+          tipBox.textContent = "Analyzing why this trap fooled you...";
+          try {
+            const res = await fetch("/api/gemini", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                system: "You are an SSC/UPSC exam mentor. Explain in 3 crisp lines why the wrong option is a common trap and how to remember the right answer.",
+                prompt: `Question: ${item.q}\nStudent chose: ${yourAns}\nCorrect answer: ${rightAns}`
+              })
+            });
+            const data = await res.json();
+            tipBox.textContent = (data?.text || "").trim() || "Focus on the exact keyword difference between your chosen option and the correct rule.";
+          } catch {
+            tipBox.textContent = "Could not reach AI right now. Review the correct explanation above.";
+          }
+          btn.disabled = false;
+        });
+        host.appendChild(div);
+      });
+    }
+
+    function openCustomExamModal(title, badge, qs, timeMins, negMark, onFinishExtra) {
+      stopQuizTimer();
+      const existing = el("readerModal");
+      if (existing) existing.remove();
+
+      const modal = document.createElement("div");
+      modal.id = "readerModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `<div class="quiz-modal-box" id="chapterQuizModalBody"></div>`;
+      document.body.appendChild(modal);
+
+      const host = el("chapterQuizModalBody");
+      let submitted = false;
+      let secondsLeft = Number(timeMins) > 0 ? Number(timeMins) * 60 : 0;
+
+      const closeModal = () => { stopQuizTimer(); modal.remove(); };
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+      let htmlOut = `
+        <div class="quiz-topbar" style="position:static;margin-bottom:14px;">
+          <div>
+            <strong style="font-size:16.5px;">${escapeHtml(title)}</strong>
+            <div class="small">${escapeHtml(badge)} • ${qs.length} Questions${negMark ? ` • -${negMark} negative` : ""}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${secondsLeft > 0 ? `<span class="timer-badge" id="quizTimer">--:--</span>` : ""}
+            <button type="button" class="ghost" id="btnCloseCustomQuiz">Close ✕</button>
+          </div>
+        </div>
+      `;
+
+      qs.forEach((q, i) => {
+        htmlOut += `
+          <div class="card" style="margin:10px 0;padding:16px;">
+            <div style="margin-bottom:6px;"><span class="hub-pill">${escapeHtml(q.subject || "Mixed")}</span></div>
+            <b>${i + 1}. ${escapeHtml(q.q)}</b>
+            ${q.options.map((o, j) => `
+              <label class="quizopt" id="cOptLabel_${i}_${j}">
+                <input type="radio" name="cq${i}" value="${j}">
+                <span>${escapeHtml(o)}</span>
+              </label>
+            `).join("")}
+            <div class="small" id="cex${i}" style="margin-top:8px;font-weight:600;"></div>
+          </div>
+        `;
+      });
+
+      htmlOut += `
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button type="button" id="btnSubmitCustomQuiz">Submit Test</button>
+          <button type="button" class="ghost hidden" id="btnDoneCustomQuiz">Done</button>
+        </div>
+        <div id="customScoreBox" style="margin-top:14px;"></div>
+      `;
+      host.innerHTML = htmlOut;
+
+      el("btnCloseCustomQuiz")?.addEventListener("click", closeModal);
+      el("btnDoneCustomQuiz")?.addEventListener("click", closeModal);
+
+      const submitCustom = () => {
+        if (submitted) return;
+        submitted = true;
+        stopQuizTimer();
+        let correct = 0, wrong = 0;
+        const perSub = {};
+        qs.forEach((q, i) => {
+          const subName = q.subject || "General";
+          if (!perSub[subName]) perSub[subName] = { c: 0, t: 0 };
+          perSub[subName].t++;
+          const chosen = host.querySelector(`input[name=cq${i}]:checked`);
+          const chosenVal = chosen ? Number(chosen.value) : -1;
+          const ok = chosenVal === Number(q.answer);
+          if (ok) {
+            correct++;
+            perSub[subName].c++;
+          } else {
+            if (chosenVal >= 0) wrong++;
+            addMistakeToVault({
+              subject: subName,
+              q: q.q,
+              options: q.options,
+              answer: q.answer,
+              chosen: chosenVal,
+              explanation: q.explanation
+            });
+          }
+          host.querySelectorAll(`input[name=cq${i}]`).forEach(inp => inp.disabled = true);
+          el(`cOptLabel_${i}_${q.answer}`)?.classList.add("correct-opt");
+          if (!ok && chosenVal >= 0) el(`cOptLabel_${i}_${chosenVal}`)?.classList.add("wrong-opt");
+          const expEl = el(`cex${i}`);
+          if (expEl) expEl.textContent = (ok ? "✅ Correct. " : "❌ Incorrect. ") + (q.explanation || "");
+          if (onFinishExtra) onFinishExtra(q, ok);
+        });
+
+        const net = +(correct - wrong * Number(negMark || 0)).toFixed(2);
+        const breakdown = Object.entries(perSub).map(([k, v]) => `${escapeHtml(k)}: ${v.c}/${v.t}`).join(" • ");
+        el("customScoreBox").innerHTML = `
+          <div class="notice success">
+            <strong style="font-size:17px;">Net Score: ${net} / ${qs.length}</strong>
+            <div class="small" style="margin-top:4px;">✅ ${correct} Right • ❌ ${wrong} Wrong${negMark ? ` (-${(wrong * negMark).toFixed(2)})` : ""}</div>
+            <div class="small" style="margin-top:4px;">${breakdown}</div>
+          </div>
+        `;
+        el("btnSubmitCustomQuiz")?.classList.add("hidden");
+        el("btnDoneCustomQuiz")?.classList.remove("hidden");
+      };
+
+      el("btnSubmitCustomQuiz")?.addEventListener("click", submitCustom);
+
+      if (secondsLeft > 0) {
+        const fmt = s => `⏱️ ${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        if (el("quizTimer")) el("quizTimer").textContent = fmt(secondsLeft);
+        quizTimerInterval = setInterval(() => {
+          secondsLeft--;
+          if (el("quizTimer")) el("quizTimer").textContent = fmt(Math.max(0, secondsLeft));
+          if (secondsLeft <= 0) submitCustom();
+        }, 1000);
+      }
     }
 
     function stopQuizTimer() {
@@ -3584,7 +4016,7 @@
       if (page === 'library') loadLibrary();
       if (page === 'progress') renderProgressBanner();
       if (page === 'admin') loadAdmin();
-      if (page === 'dashboard') renderProgressBanner();
+      if (page === 'dashboard') { renderProgressBanner(); renderDashboardAvatar(); renderMistakeVault(); }
       if (page === 'ai' && autoFocusAI) {
         const input = el('aiUserInput');
         if (input) {
@@ -4661,6 +5093,16 @@
             if (wrongLabel) wrongLabel.classList.add("wrong-opt");
           }
 
+          if (!ok) {
+            addMistakeToVault({
+              subject: sub.title.split(" (")[0] + " • " + chapter,
+              q: q.q,
+              options: q.options,
+              answer: correctVal,
+              chosen: chosenVal,
+              explanation: q.explanation || ""
+            });
+          }
           el("mex" + i).textContent = (ok ? "✅ Correct. " : "❌ Incorrect. ") + cleanMathNotation(q.explanation || "");
         });
 
@@ -5100,6 +5542,14 @@
               pyqWrong++;
               btn.classList.add("is-wrong");
               if (allBtns[item.ans]) allBtns[item.ans].classList.add("is-correct");
+              addMistakeToVault({
+                subject: item.sub || "PYQ",
+                q: item.q,
+                options: item.opts,
+                answer: item.ans,
+                chosen: i,
+                explanation: item.exp || ""
+              });
             }
             if (el("pyqScoreBadge")) el("pyqScoreBadge").textContent = `✓ ${pyqRight} • ✗ ${pyqWrong}`;
             if (el("pyqFeedbackText")) {
@@ -5482,37 +5932,114 @@
       });
 
       el('btnSignOut').addEventListener('click', signOut);
-      el('btnDashAskAI')?.addEventListener('click', () => go('ai'));
-      el('dashTargetExam')?.addEventListener('change', e => saveDashPrefs({ targetExam: e.target.value }));
-      el('dashDailyGoal')?.addEventListener('change', e => {
-        const val = e.target.value;
-        saveDashPrefs({ dailyGoal: val });
-        el('dashCustomGoalWrap')?.classList.toggle('hidden', val !== '__custom__');
-        if (val === '__custom__') el('dashCustomGoalInput')?.focus();
+      /* Avatar Add / Update / Delete */
+      el("btnUploadAvatar")?.addEventListener("click", () => el("dashAvatarInput")?.click());
+      el("dashAvatarInput")?.addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const compressed = canvas.toDataURL("image/jpeg", 0.85);
+            try { localStorage.setItem(getAvatarStorageKey(), compressed); } catch {}
+            renderDashboardAvatar();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
       });
-      el('btnSaveCustomGoal')?.addEventListener('click', () => {
-        const customVal = (el('dashCustomGoalInput')?.value || '').trim();
-        saveDashPrefs({ dailyGoal: '__custom__', customDailyGoal: customVal });
-        if (el('dashCustomGoalStatus')) {
-          el('dashCustomGoalStatus').textContent = customVal ? 'Custom target saved ✓' : 'Cleared';
-          setTimeout(() => { if (el('dashCustomGoalStatus')) el('dashCustomGoalStatus').textContent = ''; }, 2000);
+      el("btnDeleteAvatar")?.addEventListener("click", () => {
+        try { localStorage.removeItem(getAvatarStorageKey()); } catch {}
+        renderDashboardAvatar();
+      });
+
+      /* Mistake Vault Filter & Re-test */
+      el("vaultSubjectFilter")?.addEventListener("change", renderMistakeVault);
+      el("btnRetestVault")?.addEventListener("click", () => {
+        const list = loadMistakeVault();
+        const active = el("vaultSubjectFilter")?.value || "ALL";
+        const deck = (active === "ALL" ? list : list.filter(x => x.subject === active)).slice(0, 20);
+        if (!deck.length) return alert("No mistakes in this filter yet!");
+        openCustomExamModal("🔄 Mistake Vault Re-test", active === "ALL" ? "All Subjects" : active, deck, 0, 0, (q, ok) => {
+          if (ok) removeMistakeFromVault(q.q);
+        });
+      });
+
+      /* Custom Mini-Mock Builder */
+      el("btnLaunchMiniMock")?.addEventListener("click", async () => {
+        const checkedSubs = Array.from(document.querySelectorAll("#mockSubjectChips input:checked")).map(i => i.value);
+        const statusEl = el("mockBuilderStatus");
+        if (!checkedSubs.length) {
+          if (statusEl) statusEl.textContent = "Please select at least 1 subject.";
+          return;
         }
-      });
-      el('dashExamDate')?.addEventListener('change', e => {
-        saveDashPrefs({ examDate: e.target.value });
-        updateCountdownDisplay(e.target.value);
-      });
-      el('btnResetExamDate')?.addEventListener('click', () => {
-        if (el('dashExamDate')) el('dashExamDate').value = '';
-        saveDashPrefs({ examDate: '' });
-        updateCountdownDisplay('');
-      });
-      el('btnSaveDashNotes')?.addEventListener('click', () => {
-        saveDashPrefs({ quickNotes: el('dashQuickNotes')?.value || '' });
-        if (el('dashSaveStatus')) {
-          el('dashSaveStatus').textContent = 'Saved ✓';
-          setTimeout(() => { if (el('dashSaveStatus')) el('dashSaveStatus').textContent = ''; }, 2000);
+        const count = Number(el("mockCountSelect")?.value || 10);
+        const mins = Number(el("mockTimerSelect")?.value || 10);
+        const neg = Number(el("mockNegSelect")?.value || 0.5);
+        const btn = el("btnLaunchMiniMock");
+        if (btn) btn.disabled = true;
+        if (statusEl) statusEl.textContent = `Generating ${count} mixed mock questions across ${checkedSubs.length} subject(s)...`;
+
+        const seed = Math.floor(Math.random() * 10000000);
+        const promptText = `Generate ${count} SSC CGL / UPSC Prelims / RRB NTPC level MCQs evenly split across ONLY these subjects: [${checkedSubs.join(", ")}]. Seed: ${seed}. Reply ONLY with a valid JSON array: [{"subject":"Subject Name","q":"...","options":["A","B","C","D"],"answer":0,"explanation":"1-line solution"}]`;
+        let parsed = [];
+        try {
+          const res = await fetch("/api/gemini", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system: "You are a senior SSC CGL & RRB NTPC mock paper setter. Output ONLY a valid JSON array.",
+              prompt: promptText,
+              jsonMode: true
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            parsed = extractJsonQuestionsArray(data?.text || "");
+          }
+        } catch {}
+        if (!parsed.length) {
+          try {
+            const res = await fetch("https://text.pollinations.ai/openai", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }], seed })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              parsed = extractJsonQuestionsArray(data?.choices?.[0]?.message?.content || "");
+            }
+          } catch {}
         }
+
+        const cleanQs = parsed
+          .map((item, idx) => {
+            const norm = normalizeQuizQuestion(item, idx);
+            if (!norm) return null;
+            norm.subject = String(item.subject || checkedSubs[idx % checkedSubs.length]).split(" (")[0];
+            return norm;
+          })
+          .filter(Boolean)
+          .slice(0, count);
+
+        if (btn) btn.disabled = false;
+        if (!cleanQs.length) {
+          if (statusEl) statusEl.textContent = "Could not generate mock right now. Please try again.";
+          return;
+        }
+        if (statusEl) statusEl.textContent = "";
+        openCustomExamModal("🧪 Custom Mini-Mock", checkedSubs.map(s => s.split(" (")[0]).join(", "), cleanQs, mins, neg);
       });
 
       el('btnDashAdmin').addEventListener('click', () => go('admin'));
