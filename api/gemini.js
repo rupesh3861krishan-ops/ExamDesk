@@ -1,4 +1,3 @@
-
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -18,16 +17,8 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "No Gemini API keys configured" });
   }
 
-  const { system, prompt, temperature = 0.5 } = req.body || {};
+  const { system, prompt, temperature = 0.5, jsonMode = false } = req.body || {};
   if (!prompt) return res.status(400).json({ error: "Missing prompt" });
-
-  const payload = {
-    contents: [{ role: "user", parts: [{ text: String(prompt) }] }],
-    generationConfig: { temperature }
-  };
-  if (system) {
-    payload.systemInstruction = { parts: [{ text: String(system) }] };
-  }
 
   // Spread load evenly across all keys by starting at a random key index
   const startIdx = Math.floor(Math.random() * keys.length);
@@ -38,14 +29,35 @@ module.exports = async function handler(req, res) {
   let lastError = "All Gemini API keys busy";
 
   for (const model of models) {
+    const genConfig = { temperature };
+    if (jsonMode) {
+      genConfig.responseMimeType = "application/json";
+    }
+    // Disable thinking on 2.5-flash so 10-MCQ JSON generation completes in ~2-4s (well within Vercel's 10s limit)
+    if (model === "gemini-2.5-flash") {
+      genConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
+    const payload = {
+      contents: [{ role: "user", parts: [{ text: String(prompt) }] }],
+      generationConfig: genConfig
+    };
+    if (system) {
+      payload.systemInstruction = { parts: [{ text: String(system) }] };
+    }
+
     for (const apiKey of rotatedKeys) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8500);
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
         const r = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify(payload)
         });
+        clearTimeout(timer);
 
         const data = await r.json();
         if (r.ok) {
@@ -63,12 +75,13 @@ module.exports = async function handler(req, res) {
           break;
         }
       } catch (err) {
-        lastStatus = 502;
-        lastError = err.message || "Network error";
+        clearTimeout(timer);
+        lastStatus = err?.name === "AbortError" ? 504 : 502;
+        lastError = err?.message || "Network error";
       }
     }
   }
 
   // Trigger automatic Pollinations fallback in index.html
   return res.status(lastStatus).json({ error: lastError });
-}
+};
