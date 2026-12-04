@@ -3661,6 +3661,13 @@
 
 
 
+      const totalAllChapters = EXAM_SUBJECTS.reduce(
+        (sum, s) => sum + (s.sections || []).reduce((a, sec) => a + sec.chapters.length, 0),
+        0
+      );
+      const completedChapterCount = Array.isArray(stats.completedChapters) ? stats.completedChapters.length : 0;
+      const chapPct = totalAllChapters > 0 ? Math.min(100, Math.round((completedChapterCount / totalAllChapters) * 100)) : 0;
+
       const xp = (stats.testsCompleted * 50) + (stats.totalCorrect * 10) + (completedChapterCount * 20) + ((stats.aiDoubtsAsked || 0) * 5);
       const rank = getRankDetails(xp);
       const levelPct = Math.min(100, Math.round(((xp - rank.prev) / (rank.next - rank.prev)) * 100));
@@ -3721,12 +3728,7 @@
         </div>
       `;
 
-      const totalAllChapters = EXAM_SUBJECTS.reduce(
-        (sum, s) => sum + (s.sections || []).reduce((a, sec) => a + sec.chapters.length, 0),
-        0
-      );
-      const completedChapterCount = Array.isArray(stats.completedChapters) ? stats.completedChapters.length : 0;
-      const chapPct = totalAllChapters > 0 ? Math.min(100, Math.round((completedChapterCount / totalAllChapters) * 100)) : 0;
+
 
       const vaultCount = typeof loadMistakeVault === "function" ? loadMistakeVault().length : 0;
       const subQuizStats = {};
