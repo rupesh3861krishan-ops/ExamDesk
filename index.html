@@ -1776,6 +1776,73 @@
       border: 1.5px solid rgba(16, 185, 129, 0.35);
     }
 
+  
+    /* ---------------- PREMIUM STUDENT DASHBOARD VISUALS (LIGHT + DARK) ---------------- */
+    body:not(.dark) #dashboard {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.09), transparent 45%),
+        radial-gradient(circle at 90% 25%, rgba(225, 29, 72, 0.06), transparent 40%),
+        #eef2f8;
+      min-height: calc(100vh - 110px);
+    }
+    #dashProfileCard {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #1e3a8a 100%);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
+      color: #f8fafc;
+    }
+    #dashProfileCard #dashStudentName { color: #ffffff; font-size: 20px; }
+    #dashProfileCard #dashAccountMeta { color: #cbd5e1; }
+    #dashProfileCard .tag { background: rgba(255, 255, 255, 0.14); color: #93c5fd; }
+    #dashProfileCard .avatar-circle {
+      border: 2.5px solid #60a5fa;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    #dashProfileCard .profile-menu-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+    #dashVaultCard {
+      border-radius: 20px;
+      border-top: 4px solid #e11d48;
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.06) 0%, var(--card) 35%);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+    }
+    #dashVaultCard .tag, #dashVaultCard .hub-pill {
+      background: rgba(225, 29, 72, 0.14);
+      color: #e11d48;
+    }
+    body.dark #dashVaultCard .tag, body.dark #dashVaultCard .hub-pill { color: #fda4af; }
+    #dashMockCard {
+      border-radius: 20px;
+      border-top: 4px solid #0d9488;
+      background: linear-gradient(180deg, rgba(13, 148, 136, 0.07) 0%, var(--card) 35%);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+    }
+    #dashMockCard .tag { background: rgba(13, 148, 136, 0.14); color: #0f766e; }
+    body.dark #dashMockCard .tag { color: #5eead4; }
+    #btnLaunchMiniMock {
+      width: 100%;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      border: 0;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.26);
+    }
+    .mock-cfg-grid input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
   </style>
 </head>
 <body>
@@ -2746,6 +2813,7 @@
 
       let closed = false;
       let pdfDoc = null;
+      let cachedPages = [];
       let zoomScale = 1.0;
       let renderSeq = 0;
 
@@ -2764,35 +2832,57 @@
         if (!pdfDoc || closed || !pagesEl || !viewport) return;
         const seq = ++renderSeq;
         const prevMaxScroll = Math.max(1, viewport.scrollHeight - viewport.clientHeight);
-        const prevRatio = viewport.scrollTop / prevMaxScroll;
+        const prevRatio = viewport.scrollHeight > viewport.clientHeight ? (viewport.scrollTop / prevMaxScroll) : 0;
+
+        // Identify currently visible page index so we render it FIRST
+        let centerPageIdx = 0;
+        const oldCanvases = Array.from(pagesEl.querySelectorAll("canvas"));
+        if (oldCanvases.length) {
+          const mid = viewport.scrollTop + viewport.clientHeight * 0.4;
+          oldCanvases.forEach((c, idx) => { if (c.offsetTop <= mid) centerPageIdx = idx; });
+        }
+
         if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
-        pagesEl.innerHTML = "";
+
+        if (!cachedPages.length) {
+          for (let p = 1; p <= pdfDoc.numPages; p++) {
+            const page = await pdfDoc.getPage(p);
+            const baseVp = page.getViewport({ scale: 1 });
+            cachedPages.push({ page, baseW: baseVp.width, baseH: baseVp.height });
+          }
+        }
+        if (closed || seq !== renderSeq) return;
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
         const availW = Math.max(260, viewport.clientWidth - 28);
 
-        for (let p = 1; p <= pdfDoc.numPages; p++) {
-          if (closed || seq !== renderSeq) return;
-          const page = await pdfDoc.getPage(p);
-          const baseVp = page.getViewport({ scale: 1 });
-          const fitScale = (availW / baseVp.width) * zoomScale;
-          const renderVp = page.getViewport({ scale: fitScale * dpr });
-
+        // Step A: Pre-create ALL placeholders at exact final dimensions so scrollHeight is immediately accurate
+        pagesEl.innerHTML = "";
+        const slots = cachedPages.map((info) => {
+          const fitScale = (availW / info.baseW) * zoomScale;
+          const renderVp = info.page.getViewport({ scale: fitScale * dpr });
           const canvas = document.createElement("canvas");
           canvas.width = Math.floor(renderVp.width);
           canvas.height = Math.floor(renderVp.height);
-          canvas.style.width = `${Math.floor(baseVp.width * fitScale)}px`;
-          canvas.style.height = `${Math.floor(baseVp.height * fitScale)}px`;
+          canvas.style.width = `${Math.floor(info.baseW * fitScale)}px`;
+          canvas.style.height = `${Math.floor(info.baseH * fitScale)}px`;
           pagesEl.appendChild(canvas);
+          return { page: info.page, renderVp, canvas };
+        });
 
-          const ctx = canvas.getContext("2d", { alpha: false });
-          await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+        // Step B: Restore exact scroll position IMMEDIATELY (zero Page-1 flash!)
+        if (prevRatio > 0) {
+          const newMax = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+          viewport.scrollTop = Math.round(newMax * prevRatio);
         }
-        if (!closed && seq === renderSeq && prevRatio > 0) {
-          requestAnimationFrame(() => {
-            const newMax = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-            viewport.scrollTop = Math.round(newMax * prevRatio);
-          });
+
+        // Step C: Render visible page first, then outward
+        const order = slots.map((_, idx) => idx).sort((a, b) => Math.abs(a - centerPageIdx) - Math.abs(b - centerPageIdx));
+        for (const idx of order) {
+          if (closed || seq !== renderSeq) return;
+          const slot = slots[idx];
+          const ctx = slot.canvas.getContext("2d", { alpha: false });
+          await slot.page.render({ canvasContext: ctx, viewport: slot.renderVp }).promise;
         }
       };
 
@@ -3179,7 +3269,7 @@
               </div>
 
               <!-- 1. PROFILE + 3-DOTS MENU (EDIT NAME, ADD/UPDATE IMAGE, DELETE IMAGE) -->
-              <div class="card" style="position:relative;">
+              <div class="card" id="dashProfileCard" style="position:relative;">
                 <button type="button" class="profile-menu-btn" id="btnProfileMenuToggle" aria-label="Profile options">⋮</button>
                 <div class="profile-dropdown hidden" id="dashProfileMenu">
                   <button type="button" id="btnMenuEditName">✏️ Edit Name</button>
@@ -3204,7 +3294,7 @@
 
               <div class="dash-two-col">
                 <!-- 2. MISTAKE VAULT -->
-                <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="card" id="dashVaultCard" style="display:flex;flex-direction:column;gap:12px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                     <div>
                       <span class="tag">MISTAKE VAULT</span>
@@ -3224,7 +3314,7 @@
                 </div>
 
                 <!-- 3. CUSTOM MINI-MOCK BUILDER -->
-                <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="card" id="dashMockCard" style="display:flex;flex-direction:column;gap:12px;">
                   <div>
                     <span class="tag">MINI-MOCK BUILDER</span>
                     <h3 style="margin:6px 0 2px;">🧪 Build Your Custom Mini-Mock</h3>
@@ -3245,31 +3335,16 @@
                   </div>
                   <div class="mock-cfg-grid">
                     <div class="field" style="margin:0;">
-                      <label for="mockCountSelect">Questions</label>
-                      <select id="mockCountSelect">
-                        <option value="10" selected>10 Questions</option>
-                        <option value="20">20 Questions</option>
-                        <option value="30">30 Questions</option>
-                      </select>
+                      <label for="mockCountInput">Questions (Custom)</label>
+                      <input type="number" id="mockCountInput" min="5" max="100" value="15" placeholder="e.g. 15">
                     </div>
                     <div class="field" style="margin:0;">
-                      <label for="mockTimerSelect">Time Limit</label>
-                      <select id="mockTimerSelect">
-                        <option value="10" selected>10 Minutes</option>
-                        <option value="15">15 Minutes</option>
-                        <option value="25">25 Minutes</option>
-                        <option value="__custom__">Custom mins...</option>
-                        <option value="0">No Timer</option>
-                      </select>
-                      <input type="number" id="mockCustomMinsInput" class="hidden" min="1" max="180" placeholder="Enter mins (e.g. 20)" style="margin-top:6px;width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+                      <label for="mockTimerInput">Time (Mins, 0 = None)</label>
+                      <input type="number" id="mockTimerInput" min="0" max="180" value="15" placeholder="e.g. 15">
                     </div>
                     <div class="field" style="margin:0;">
-                      <label for="mockNegSelect">Negative Marking</label>
-                      <select id="mockNegSelect">
-                        <option value="0.5" selected>-0.50 / wrong</option>
-                        <option value="0.25">-0.25 / wrong</option>
-                        <option value="0">No Negative (0)</option>
-                      </select>
+                      <label for="mockNegInput">Negative Mark</label>
+                      <input type="number" id="mockNegInput" min="0" max="2" step="0.05" value="0.25" placeholder="e.g. 0.25">
                     </div>
                   </div>
                   <div id="mockBuilderStatus" class="small"></div>
@@ -6326,10 +6401,9 @@
           if (statusEl) statusEl.textContent = "Please select at least 1 subject.";
           return;
         }
-        const count = Number(el("mockCountSelect")?.value || 10);
-        const rawTimerVal = el("mockTimerSelect")?.value || "10";
-        const mins = rawTimerVal === "__custom__" ? Math.max(1, Number(el("mockCustomMinsInput")?.value || 15)) : Number(rawTimerVal);
-        const neg = Number(el("mockNegSelect")?.value || 0.5);
+        const count = Math.min(100, Math.max(5, Number(el("mockCountInput")?.value || 15)));
+        const mins = Math.min(180, Math.max(0, Number(el("mockTimerInput")?.value || 0)));
+        const neg = Math.min(2, Math.max(0, Number(el("mockNegInput")?.value || 0)));
         const btn = el("btnLaunchMiniMock");
         if (btn) btn.disabled = true;
         if (statusEl) statusEl.textContent = `Generating ${count} mixed mock questions across ${checkedSubs.length} subject(s)...`;
