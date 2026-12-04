@@ -3222,7 +3222,10 @@
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
                     <span class="small" id="trapTipText">Classic look-alike exam trap</span>
-                    <button type="button" class="ghost" id="btnNextTrap" style="padding:6px 12px;font-size:12.5px;">Next Trap →</button>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <button type="button" class="ghost" id="btnPrevTrap" style="padding:6px 12px;font-size:12.5px;">← Prev</button>
+                      <button type="button" class="ghost" id="btnNextTrap" style="padding:6px 12px;font-size:12.5px;">Next Trap →</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3233,7 +3236,10 @@
                   <div class="hub-card-title">🧠 Memory Hack of the Moment</div>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span class="hub-pill" id="hackSubjectBadge">Geography</span>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                    <button type="button" class="ghost" id="btnPrevHack" style="padding:6px 12px;font-size:12.5px;">← Prev</button>
                     <button type="button" class="ghost" id="btnNextHack" style="padding:6px 12px;font-size:12.5px;">Next Hack →</button>
+                  </div>
                   </div>
                 </div>
                 <div class="hack-box">
@@ -4921,14 +4927,6 @@
         }
       });
 
-      el("btnSubAllNotes").addEventListener("click", () => {
-        openFilteredLibrary({
-          type: sub.filterType || "",
-          search: sub.searchTerm || "",
-          pillId: sub.id
-        });
-      });
-
       host.querySelectorAll("button[data-chap-check]").forEach(btn => {
         btn.addEventListener("click", () => {
           const chapter = btn.dataset.chapCheck;
@@ -6257,7 +6255,30 @@
         })
       });
 
+      const trapSessionHistory = [];
+      let trapSessionPos = -1;
+      const renderTrapItem = (t) => {
+        if (!t) return;
+        if (el("trapCategoryBadge")) el("trapCategoryBadge").textContent = t.cat;
+        if (el("trapCounter")) el("trapCounter").textContent = `Seen #${trapQueue.seenCount()}`;
+        if (el("trapLeftHead")) el("trapLeftHead").textContent = t.lHead;
+        if (el("trapLeftBody")) el("trapLeftBody").textContent = t.lBody;
+        if (el("trapRightHead")) el("trapRightHead").textContent = t.rHead;
+        if (el("trapRightBody")) el("trapRightBody").textContent = t.rBody;
+        if (el("btnPrevTrap")) el("btnPrevTrap").disabled = trapSessionPos <= 0;
+      };
+      const prevTrap = () => {
+        if (trapSessionPos > 0) {
+          trapSessionPos--;
+          renderTrapItem(trapSessionHistory[trapSessionPos]);
+        }
+      };
       const nextTrap = async () => {
+        if (trapSessionPos < trapSessionHistory.length - 1) {
+          trapSessionPos++;
+          renderTrapItem(trapSessionHistory[trapSessionPos]);
+          return;
+        }
         if (el("trapLeftHead")) el("trapLeftHead").textContent = "Loading fresh trap...";
         if (el("trapLeftBody")) el("trapLeftBody").textContent = "";
         if (el("trapRightHead")) el("trapRightHead").textContent = "...";
@@ -6268,13 +6289,11 @@
           if (el("trapLeftBody")) el("trapLeftBody").textContent = "Tap Next Trap → to load fresh pairs.";
           return;
         }
-        if (el("trapCategoryBadge")) el("trapCategoryBadge").textContent = t.cat;
-        if (el("trapCounter")) el("trapCounter").textContent = `Seen #${trapQueue.seenCount()}`;
-        if (el("trapLeftHead")) el("trapLeftHead").textContent = t.lHead;
-        if (el("trapLeftBody")) el("trapLeftBody").textContent = t.lBody;
-        if (el("trapRightHead")) el("trapRightHead").textContent = t.rHead;
-        if (el("trapRightBody")) el("trapRightBody").textContent = t.rBody;
+        trapSessionHistory.push(t);
+        trapSessionPos = trapSessionHistory.length - 1;
+        renderTrapItem(t);
       };
+      el("btnPrevTrap")?.addEventListener("click", prevTrap);
       el("btnNextTrap")?.addEventListener("click", nextTrap);
       nextTrap();
 
@@ -6300,7 +6319,27 @@
         })
       });
 
+      const hackSessionHistory = [];
+      let hackSessionPos = -1;
+      const renderHackItem = (h) => {
+        if (!h) return;
+        if (el("hackSubjectBadge")) el("hackSubjectBadge").textContent = h.sub;
+        if (el("hackMnemonicText")) el("hackMnemonicText").textContent = h.title;
+        if (el("hackDecodeText")) el("hackDecodeText").textContent = h.decode;
+        if (el("btnPrevHack")) el("btnPrevHack").disabled = hackSessionPos <= 0;
+      };
+      const prevHack = () => {
+        if (hackSessionPos > 0) {
+          hackSessionPos--;
+          renderHackItem(hackSessionHistory[hackSessionPos]);
+        }
+      };
       const nextHack = async () => {
+        if (hackSessionPos < hackSessionHistory.length - 1) {
+          hackSessionPos++;
+          renderHackItem(hackSessionHistory[hackSessionPos]);
+          return;
+        }
         if (el("hackMnemonicText")) el("hackMnemonicText").textContent = "Loading fresh memory hack...";
         if (el("hackDecodeText")) el("hackDecodeText").textContent = "";
         const h = await hackQueue.next();
@@ -6308,10 +6347,11 @@
           if (el("hackMnemonicText")) el("hackMnemonicText").textContent = "Could not load a new hack right now. Tap Next Hack → to retry.";
           return;
         }
-        if (el("hackSubjectBadge")) el("hackSubjectBadge").textContent = h.sub;
-        if (el("hackMnemonicText")) el("hackMnemonicText").textContent = h.title;
-        if (el("hackDecodeText")) el("hackDecodeText").textContent = h.decode;
+        hackSessionHistory.push(h);
+        hackSessionPos = hackSessionHistory.length - 1;
+        renderHackItem(h);
       };
+      el("btnPrevHack")?.addEventListener("click", prevHack);
       el("btnNextHack")?.addEventListener("click", nextHack);
       nextHack();
     }
