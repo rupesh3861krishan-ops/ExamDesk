@@ -2351,58 +2351,42 @@
             name: "Section A: Physics",
             chapters: [
               "Units & Measurements",
-              "Scientific Instruments",
-              "Motion & Laws of Motion",
-              "Force & Friction",
-              "Gravitation",
+              "Motion & Force",
+              "Gravitation & Matter",
               "Work, Energy & Power",
-              "Properties of Matter & Pressure",
-              "Light: Reflection & Mirrors",
-              "Light: Refraction & Lenses",
-              "Human Eye & Optical Phenomena",
-              "Sound Waves",
-              "Heat & Thermodynamics",
-              "Electricity & Circuits",
-              "Magnetism & Electromagnetism"
+              "Heat & Temperature",
+              "Sound",
+              "Light & Optics",
+              "Electricity",
+              "Magnetism & Energy"
             ]
           },
           {
             name: "Section B: Chemistry",
             chapters: [
-              "States of Matter",
-              "Atomic Structure",
-              "Radioactivity & Nuclear Chemistry",
-              "Periodic Table",
-              "Chemical Bonding & Reactions",
+              "Matter & Its States",
+              "Atomic Structure & Periodic Table",
+              "Chemical Reactions & Bonding",
               "Acids, Bases & Salts",
-              "pH Scale & Indicators",
-              "Metals & Metallurgy",
-              "Non-Metals",
-              "Alloys & Ores",
+              "Metals & Non-Metals",
               "Carbon & Its Compounds",
-              "Polymers, Plastics & Fuels",
-              "Chemistry in Everyday Life"
+              "Fuels & Polymers",
+              "Everyday Chemistry"
             ]
           },
           {
-            name: "Section C: Biology & Environment",
+            name: "Section C: Biology",
             chapters: [
-              "Cell Structure & Organelles",
-              "Cell Division (Mitosis & Meiosis)",
+              "Cell Biology",
               "Plant & Animal Tissues",
-              "Plant Kingdom",
-              "Photosynthesis & Plant Hormones",
-              "Animal Kingdom Classification",
-              "Human Digestive System",
-              "Human Respiratory System",
-              "Human Circulatory System & Blood",
-              "Human Nervous System",
-              "Endocrine Glands & Hormones",
-              "Human Excretory & Skeletal System",
-              "Vitamins & Nutrition",
-              "Human Diseases (Bacterial, Viral, Protozoan)",
+              "Plant Kingdom & Physiology",
+              "Animal Kingdom",
+              "Human Body Systems",
+              "Nervous & Endocrine Systems",
+              "Reproduction",
               "Genetics & Evolution",
-              "Ecology & Environmental Pollution"
+              "Nutrition & Vitamins",
+              "Diseases & Environment"
             ]
           }
         ]
@@ -3671,7 +3655,18 @@
         focus = `Explain "${chapter}" (${subShort}) clearly for SSC & Railway exams: pattern-recognition rules, quick solving tricks, common traps, and 1 solved example.`;
       } else if (subId === "english") {
         focus = `Explain "${chapter}" (${subShort}) clearly for SSC exams: core rules, common error traps/exceptions, and crisp examples.`;
-      } else if (subId === "ga" || subId === "static_gk" || subId === "ca") {
+      } else if (subId === "ca") {
+        const months2026 = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        const matchedMonth = months2026.find(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
+        if (matchedMonth) {
+          focus = `Summarize the most important Current Affairs of ${matchedMonth} 2026 ONLY for SSC CGL, UPSC Prelims & RRB NTPC (National, International, Appointments, Awards, Sports, Schemes, Summits & Science). Focus strictly on ${matchedMonth} 2026 events with crisp bullet points and a Memory Trick.`;
+        } else {
+          const now = new Date();
+          const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+          const fmtMY = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+          focus = `Summarize the most important Current Affairs for "${chapter}" strictly from the last 12 months (${fmtMY(past)} to ${fmtMY(now)}) ONLY for SSC, UPSC & Railway exams. List key names, dates, ranks, schemes, and facts from the last 12 months only (no outdated 2022–2024 news).`;
+        }
+      } else if (subId === "ga" || subId === "static_gk") {
         focus = `Summarize "${chapter}" (${subShort}) for SSC & Railway exams: most important exam facts, key names/dates/articles, and easy memory hooks.`;
       } else if (subId === "gs") {
         focus = `Explain "${chapter}" (${subShort}) for Railway & SSC exams: core scientific concepts, key laws/units/examples, and high-yield exam points.`;
@@ -4886,9 +4881,6 @@
               </div>
             </div>
             <span class="chap-progress-pill" id="subjectCompletionPill">✓ ${completedCount} / ${totalChapters} Completed</span>
-          </div>
-          <div class="syllabus-actions">
-            <button type="button" id="btnSubAllNotes">📖 ${escapeHtml(sub.title.split(' (')[0])} Notes & PDFs</button>
           </div>
         </div>
         ${sectionTabsHtml}
