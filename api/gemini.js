@@ -1,3 +1,34 @@
+async function fetchVerifiedNewsContext(queryText) {
+  if (!queryText) return "";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(queryText)}&hl=en-IN&gl=IN&ceid=IN:en`;
+    const r = await fetch(rssUrl, {
+      signal: controller.signal,
+      headers: { "User-Agent": "Mozilla/5.0" }
+    });
+    clearTimeout(timer);
+    if (!r.ok) return "";
+    const xml = await r.text();
+    const items = [];
+    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+    let m;
+    while ((m = itemRegex.exec(xml)) !== null && items.length < 24) {
+      const block = m[1];
+      const titleM = block.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>|<title>([\s\S]*?)<\/title>/);
+      const dateM = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
+      const title = (titleM?.[1] || titleM?.[2] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+      const pubDate = (dateM?.[1] || "").trim().slice(0, 16);
+      if (title) items.push(`- ${title}${pubDate ? ` (${pubDate})` : ""}`);
+    }
+    return items.join("\n");
+  } catch {
+    clearTimeout(timer);
+    return "";
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -6,7 +37,6 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
-  // Support 5 comma-separated keys in GEMINI_API_KEYS (or single GEMINI_API_KEY)
   const rawKeys = process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || "";
   const keys = rawKeys
     .split(/[\n,;]+/)
@@ -21,14 +51,19 @@ module.exports = async function handler(req, res) {
   if (typeof bodyObj === "string") {
     try { bodyObj = JSON.parse(bodyObj); } catch { bodyObj = {}; }
   }
-  const { system, prompt, jsonMode = false } = bodyObj;
+  const { system, prompt, jsonMode = false, caSearchQuery = "" } = bodyObj;
   if (!prompt) return res.status(400).json({ error: "Missing prompt" });
 
-  // Spread load evenly across all keys by starting at a random key index
+  let finalPrompt = String(prompt);
+  if (caSearchQuery) {
+    const newsLines = await fetchVerifiedNewsContext(String(caSearchQuery));
+    if (newsLines) {
+      finalPrompt = `${finalPrompt}\n\nVERIFIED REAL NEWS HEADLINES FROM GOOGLE NEWS INDIA (use ONLY these verified facts, dates, names, and locations—NEVER invent or guess unverified names, awards, or years; if a category has no verified item in the headlines, state "No verified major update in fetched headlines" instead of fabricating):\n${newsLines}`;
+    }
+  }
+
   const startIdx = Math.floor(Math.random() * keys.length);
   const rotatedKeys = keys.map((_, i) => keys[(startIdx + i) % keys.length]);
-
-  // Active Dec 2026 Free-Tier Gemini models (2.5-flash was retired Dec 1, 2026)
   const models = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"];
 
   let lastStatus = 429;
@@ -43,7 +78,7 @@ module.exports = async function handler(req, res) {
     }
 
     const payload = {
-      contents: [{ role: "user", parts: [{ text: String(prompt) }] }],
+      contents: [{ role: "user", parts: [{ text: finalPrompt }] }],
       generationConfig: genConfig
     };
     if (system) {
@@ -77,14 +112,8 @@ module.exports = async function handler(req, res) {
         lastStatus = r.status || 500;
         lastError = data?.error?.message || `HTTP ${lastStatus}`;
 
-        // If model not found (404) or bad request (400), move to next model immediately
-        if (r.status === 404 || r.status === 400) {
-          break;
-        }
-        // Only rotate to next key on quota/rate/auth/server errors
-        if (![429, 403, 500, 502, 503, 504].includes(r.status)) {
-          break;
-        }
+        if (r.status === 404 || r.status === 400) break;
+        if (![429, 403, 500, 502, 503, 504].includes(r.status)) break;
       } catch (err) {
         clearTimeout(timer);
         lastStatus = err?.name === "AbortError" ? 504 : 502;
@@ -93,6 +122,5 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  // Trigger automatic Pollinations fallback in index.html
   return res.status(lastStatus).json({ error: lastError });
 };
