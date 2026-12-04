@@ -2426,25 +2426,20 @@
               "Classical Music & Gharanas",
               "Famous Musicians & Musical Instruments",
               "Fairs & Festivals of India",
-              "Famous Temples of India",
-              "Caves, Forts & Monuments",
+              "Famous Temples, Caves & Monuments",
               "UNESCO World Heritage Sites in India",
-              "Indian Paintings & Handicrafts",
-              "Martial Arts & GI Tags"
+              "Indian Paintings & Handicrafts"
             ]
           },
           {
             name: "Section B: Geography & Ecology Static",
             chapters: [
-              "National Parks of India",
-              "Wildlife Sanctuaries & Biosphere Reserves",
-              "Tiger Reserves & Elephant Reserves",
+              "National Parks & Wildlife Sanctuaries",
+              "Tiger Reserves & Biosphere Reserves",
               "Ramsar Wetlands in India",
               "Major Dams & River Valley Projects",
               "Indian Cities on River Banks",
-              "Mountain Passes of India",
-              "Major Ports & Airports",
-              "Nuclear & Thermal Power Plants"
+              "Mountain Passes of India"
             ]
           },
           {
@@ -2455,10 +2450,11 @@
               "Literary & Film Awards",
               "Famous Books & Authors",
               "Sports Cups & Trophies",
-              "Sports Terminology & Stadiums",
-              "UN Agencies & International Headquarters",
-              "Census 2011 Highlights",
-              "First in India & World"
+              "Sports Terminology & Important Stadiums",
+              "Famous Sports Personalities",
+              "International Organizations & Headquarters",
+              "First in India & First in the World",
+              "Important Days & Their Themes"
             ]
           }
         ]
@@ -2506,6 +2502,24 @@
               "National Sports Awards (Khel Ratna & Arjuna)",
               "National Film Awards & Oscars",
               "Important Days & Themes"
+            ]
+          }
+,
+          {
+            name: "Section D: Monthly PDFs",
+            chapters: [
+              "January",
+              "February",
+              "March",
+              "April",
+              "May",
+              "June",
+              "July",
+              "August",
+              "September",
+              "October",
+              "November",
+              "December"
             ]
           }
         ]
@@ -2890,8 +2904,15 @@
       let cachedPages = [];
       let zoomScale = 1.0;
       let renderSeq = 0;
+      let activeRenderTask = null;
+      let zoomDebounceTimer = null;
 
-      const closeModal = () => { closed = true; modal.remove(); };
+      const closeModal = () => {
+        closed = true;
+        if (zoomDebounceTimer) clearTimeout(zoomDebounceTimer);
+        try { activeRenderTask?.cancel?.(); } catch {}
+        modal.remove();
+      };
       el("closePdfModalBtn").addEventListener("click", closeModal);
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 
@@ -2927,14 +2948,18 @@
         }
         if (closed || seq !== renderSeq) return;
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        try { activeRenderTask?.cancel?.(); } catch {}
+        activeRenderTask = null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const availW = Math.max(260, viewport.clientWidth - 28);
 
         // Step A: Pre-create ALL placeholders at exact final dimensions so scrollHeight is immediately accurate
         pagesEl.innerHTML = "";
         const slots = cachedPages.map((info) => {
           const fitScale = (availW / info.baseW) * zoomScale;
-          const renderVp = info.page.getViewport({ scale: fitScale * dpr });
+          // Cap total pixel scale at 2.6 so rapid/high zoom never exhausts mobile GPU RAM
+          const pixelScale = Math.min(fitScale * dpr, 2.6);
+          const renderVp = info.page.getViewport({ scale: pixelScale });
           const canvas = document.createElement("canvas");
           canvas.width = Math.floor(renderVp.width);
           canvas.height = Math.floor(renderVp.height);
@@ -2956,21 +2981,32 @@
           if (closed || seq !== renderSeq) return;
           const slot = slots[idx];
           const ctx = slot.canvas.getContext("2d", { alpha: false });
-          await slot.page.render({ canvasContext: ctx, viewport: slot.renderVp }).promise;
+          activeRenderTask = slot.page.render({ canvasContext: ctx, viewport: slot.renderVp });
+          try {
+            await activeRenderTask.promise;
+          } catch (renderErr) {
+            if (seq !== renderSeq || closed) return;
+          }
+          activeRenderTask = null;
         }
       };
 
+      const scheduleZoomRender = () => {
+        if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
+        if (zoomDebounceTimer) clearTimeout(zoomDebounceTimer);
+        zoomDebounceTimer = setTimeout(() => { renderAllPages(); }, 160);
+      };
       el("btnPdfZoomIn")?.addEventListener("click", () => {
-        zoomScale = Math.min(2.75, +(zoomScale + 0.25).toFixed(2));
-        renderAllPages();
+        zoomScale = Math.min(2.5, +(zoomScale + 0.25).toFixed(2));
+        scheduleZoomRender();
       });
       el("btnPdfZoomOut")?.addEventListener("click", () => {
         zoomScale = Math.max(0.5, +(zoomScale - 0.25).toFixed(2));
-        renderAllPages();
+        scheduleZoomRender();
       });
       el("btnPdfZoomFit")?.addEventListener("click", () => {
         zoomScale = 1.0;
-        renderAllPages();
+        scheduleZoomRender();
       });
 
       viewport?.addEventListener("scroll", () => {
@@ -5169,6 +5205,17 @@
       }
       if (id === "computer") {
         return 'Match SSC CGL Tier-2 Computer Knowledge standard. Test OSI/TCP layers, protocols, SQL/DBMS, memory hierarchy, or shortcuts with close options.';
+      }
+      if (id === "ca") {
+        const months2026 = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        const matchedMonth = months2026.find(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
+        if (matchedMonth) {
+          return `STRICT CURRENT AFFAIRS MONTH LOCK: Every question MUST strictly cover verified events, appointments, summits, schemes, awards, or sports from ${matchedMonth} 2026 ONLY. NEVER ask about earlier years (2022–2025) or other months.`;
+        }
+        const now = new Date();
+        const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+        const fmtMY = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+        return `STRICT CURRENT AFFAIRS RECENCY LOCK: Every question on "${chapter}" MUST strictly cover events from ONLY the last 10–12 months (${fmtMY(past)} to ${fmtMY(now)}). NEVER ask outdated 2022, 2023, or 2024 news.`;
       }
       return `Match UPSC Prelims, SSC CGL & RRB NTPC standard on "${chapter}". Include specific articles, chronology, sites, dynasties, treaties, or UPSC-style 2-statement ("Consider the following statements: 1... 2... Which is/are correct?") questions with close, tricky options. NEVER ask basic school trivia.`;
     }
