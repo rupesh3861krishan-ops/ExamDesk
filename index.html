@@ -3665,12 +3665,27 @@
         const months2026 = ["January","February","March","April","May","June","July","August","September","October","November","December"];
         const matchedMonth = months2026.find(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
         if (matchedMonth) {
-          focus = `Summarize the most important Current Affairs of ${matchedMonth} 2026 ONLY for SSC CGL, UPSC Prelims & RRB NTPC (National, International, Appointments, Awards, Sports, Schemes, Summits & Science). Focus strictly on ${matchedMonth} 2026 events with crisp bullet points and a Memory Trick.`;
+          focus = `Provide verified ${matchedMonth} 2026 Current Affairs for Indian competitive exams (SSC CGL, UPSC Prelims, RRB NTPC) strictly organized under these 12 sections:
+### 1. National News & Government Schemes
+### 2. International Affairs & Summits
+### 3. Important Appointments
+### 4. Awards & Honours
+### 5. Sports & Championships
+### 6. Science & Technology
+### 7. Defence Exercises & Operations
+### 8. Reports, Rankings & Indexes
+### 9. Important Days & Themes
+### 10. Books & Authors
+### 11. Obituaries
+### 12. State News
+Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headlines. NEVER fabricate names, awards, locations, or years, and never present old 2022–2024 events as ${matchedMonth} 2026 news.`;
+          return { display, prompt: focus, caSearchQuery: `India current affairs ${matchedMonth} 2026 schemes appointments awards sports` };
         } else {
           const now = new Date();
           const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
           const fmtMY = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-          focus = `Summarize the most important Current Affairs for "${chapter}" strictly from the last 12 months (${fmtMY(past)} to ${fmtMY(now)}) ONLY for SSC, UPSC & Railway exams. List key names, dates, ranks, schemes, and facts from the last 12 months only (no outdated 2022–2024 news).`;
+          focus = `Summarize verified Current Affairs for "${chapter}" strictly from the last 12 months (${fmtMY(past)} to ${fmtMY(now)}) ONLY for SSC, UPSC & Railway exams. Use ONLY verified facts and the attached live news headlines—never fabricate names, years, or locations, and exclude outdated 2022–2024 news.`;
+          return { display, prompt: focus, caSearchQuery: `India ${chapter} 2026 current affairs` };
         }
       } else if (subId === "ga" || subId === "static_gk") {
         focus = `Summarize "${chapter}" (${subShort}) for SSC & Railway exams: most important exam facts, key names/dates/articles, and easy memory hooks.`;
@@ -3682,7 +3697,7 @@
       return { display, prompt: focus };
     }
 
-    async function askExamDeskAI(promptText, isRetry = false, displayLabel = "") {
+    async function askExamDeskAI(promptText, isRetry = false, displayLabel = "", caSearchQuery = "") {
       const text = (promptText || "").trim();
       if (!text) return;
 
@@ -3746,7 +3761,8 @@
             body: JSON.stringify({
               system: systemPrompt,
               prompt: text,
-              temperature: 0.4
+              temperature: 0.4,
+              caSearchQuery
             })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -4766,7 +4782,7 @@
         modal.remove();
         go("ai", false);
         const req = buildChapterAIRequest(sub, chapter);
-        askExamDeskAI(req.prompt, false, req.display);
+        askExamDeskAI(req.prompt, false, req.display, req.caSearchQuery || "");
       });
       el("btnModalAllLib").addEventListener("click", () => {
         modal.remove();
@@ -5239,7 +5255,8 @@
               system: `You are a senior SSC CGL, UPSC Prelims & RRB NTPC paper setter. Generate genuine, high-standard competitive exam MCQs strictly on "${chapter}" (${sub.title}). Reject elementary/school-level questions. Never mix chapters and never repeat previously asked questions. Output ONLY a valid JSON array.`,
               prompt: compactPrompt,
               temperature: 0.5,
-              jsonMode: true
+              jsonMode: true,
+              caSearchQuery: sub?.id === "ca" ? `India ${chapter} 2026 current affairs` : ""
             })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
