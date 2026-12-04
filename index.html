@@ -2612,7 +2612,7 @@
 
     function recordNoteRead() {
       const stats = getStats();
-      stats.notesRead += 1;
+      updateStreak(stats);
       saveStats(stats);
     }
 
@@ -2763,6 +2763,8 @@
       const renderAllPages = async () => {
         if (!pdfDoc || closed || !pagesEl || !viewport) return;
         const seq = ++renderSeq;
+        const prevMaxScroll = Math.max(1, viewport.scrollHeight - viewport.clientHeight);
+        const prevRatio = viewport.scrollTop / prevMaxScroll;
         if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
         pagesEl.innerHTML = "";
 
@@ -2785,6 +2787,12 @@
 
           const ctx = canvas.getContext("2d", { alpha: false });
           await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+        }
+        if (!closed && seq === renderSeq && prevRatio > 0) {
+          requestAnimationFrame(() => {
+            const newMax = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+            viewport.scrollTop = Math.round(newMax * prevRatio);
+          });
         }
       };
 
@@ -3230,6 +3238,8 @@
                       <label class="chip-toggle"><input type="checkbox" value="General Intelligence & Reasoning" checked> Reasoning</label>
                       <label class="chip-toggle"><input type="checkbox" value="English Comprehension" checked> English</label>
                       <label class="chip-toggle"><input type="checkbox" value="General Science"> Science</label>
+                      <label class="chip-toggle"><input type="checkbox" value="Static GK"> Static GK</label>
+                      <label class="chip-toggle"><input type="checkbox" value="Current Affairs"> Current Affairs</label>
                       <label class="chip-toggle"><input type="checkbox" value="Computer Knowledge"> Computer</label>
                     </div>
                   </div>
@@ -3248,8 +3258,10 @@
                         <option value="10" selected>10 Minutes</option>
                         <option value="15">15 Minutes</option>
                         <option value="25">25 Minutes</option>
+                        <option value="__custom__">Custom mins...</option>
                         <option value="0">No Timer</option>
                       </select>
+                      <input type="number" id="mockCustomMinsInput" class="hidden" min="1" max="180" placeholder="Enter mins (e.g. 20)" style="margin-top:6px;width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
                     </div>
                     <div class="field" style="margin:0;">
                       <label for="mockNegSelect">Negative Marking</label>
@@ -3647,12 +3659,14 @@
         : 0;
       const accuracyLabel = stats.totalAttempted > 0 ? `${accuracy}%` : "—";
 
-      const xp = (stats.testsCompleted * 50) + (stats.totalCorrect * 10) + (stats.notesRead * 15) + ((stats.aiDoubtsAsked || 0) * 5);
+
+
+      const xp = (stats.testsCompleted * 50) + (stats.totalCorrect * 10) + (completedChapterCount * 20) + ((stats.aiDoubtsAsked || 0) * 5);
       const rank = getRankDetails(xp);
       const levelPct = Math.min(100, Math.round(((xp - rank.prev) / (rank.next - rank.prev)) * 100));
 
       const testGoalPct = Math.min(100, stats.testsCompleted * 10);
-      const notesGoalPct = Math.min(100, stats.notesRead * 10);
+      const notesGoalPct = chapPct;
       const aiGoalPct = Math.min(100, (stats.aiDoubtsAsked || 0) * 10);
 
       const bannerHtml = `
@@ -3692,9 +3706,9 @@
 
             <div class="p-metric">
               <div class="p-ring" style="background:conic-gradient(#d97706 ${notesGoalPct * 3.6}deg, var(--line) 0deg);">
-                <div class="p-ring-inner">${stats.notesRead}</div>
+                <div class="p-ring-inner">${completedChapterCount}</div>
               </div>
-              <div><b>Notes</b><span>Revised</span></div>
+              <div><b>Notes</b><span>Ticked Done</span></div>
             </div>
 
             <div class="p-metric">
@@ -3714,7 +3728,42 @@
       const completedChapterCount = Array.isArray(stats.completedChapters) ? stats.completedChapters.length : 0;
       const chapPct = totalAllChapters > 0 ? Math.min(100, Math.round((completedChapterCount / totalAllChapters) * 100)) : 0;
 
-      const subjectBreakdownHtml = `
+      const vaultCount = typeof loadMistakeVault === "function" ? loadMistakeVault().length : 0;
+      const subQuizStats = {};
+      (stats.history || []).forEach(h => {
+        const m = String(h.title || "").match(/\(([^)]+)\)\s*$/);
+        const sName = m ? m[1].trim() : "General";
+        if (!subQuizStats[sName]) subQuizStats[sName] = { c: 0, t: 0 };
+        subQuizStats[sName].c += Number(h.score || 0);
+        subQuizStats[sName].t += Number(h.total || 0);
+      });
+      const subPerfArr = Object.entries(subQuizStats).map(([k, v]) => ({
+        name: k,
+        pct: v.t > 0 ? Math.round((v.c / v.t) * 100) : 0,
+        total: v.t
+      })).sort((a, b) => b.pct - a.pct);
+      const bestSubj = subPerfArr[0] ? `${subPerfArr[0].name} (${subPerfArr[0].pct}%)` : "Take a quiz";
+      const weakSubj = subPerfArr.length > 1 ? `${subPerfArr[subPerfArr.length - 1].name} (${subPerfArr[subPerfArr.length - 1].pct}%)` : "—";
+
+      const advancedInsightsHtml = `
+        <div class="card" style="margin-top:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <div>
+              <span class="tag">ADVANCED ANALYTICS</span>
+              <h3 style="margin:6px 0 2px;">📊 Readiness &amp; Performance Insights</h3>
+            </div>
+            <span class="hub-pill">${chapPct}% Syllabus Ready</span>
+          </div>
+          <div class="coverage-grid">
+            <div class="cov-box"><span class="small">Strongest Subject</span><b style="display:block;margin-top:4px;color:#10b981;">${escapeHtml(bestSubj)}</b></div>
+            <div class="cov-box"><span class="small">Needs Focus</span><b style="display:block;margin-top:4px;color:#f59e0b;">${escapeHtml(weakSubj)}</b></div>
+            <div class="cov-box"><span class="small">Pending Mistakes</span><b style="display:block;margin-top:4px;color:#ef4444;">${vaultCount} in Vault</b></div>
+            <div class="cov-box"><span class="small">Total Questions Solved</span><b style="display:block;margin-top:4px;color:var(--blue);">${stats.totalAttempted} Qs</b></div>
+          </div>
+        </div>
+      `;
+
+      const subjectBreakdownHtml = advancedInsightsHtml + `
         <div class="card" style="margin-top:18px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <div>
@@ -5929,9 +5978,24 @@
       let fcSessionPos = -1;
       let fcFlipped = false;
 
+      const FC_THEMES = [
+        { bg: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)", glow: "rgba(124, 58, 237, 0.28)" },
+        { bg: "linear-gradient(135deg, #0284c7 0%, #0d9488 100%)", glow: "rgba(13, 148, 136, 0.28)" },
+        { bg: "linear-gradient(135deg, #d97706 0%, #e11d48 100%)", glow: "rgba(225, 29, 72, 0.26)" },
+        { bg: "linear-gradient(135deg, #059669 0%, #0ea5e9 100%)", glow: "rgba(5, 150, 105, 0.26)" },
+        { bg: "linear-gradient(135deg, #1e293b 0%, #2563eb 100%)", glow: "rgba(37, 99, 235, 0.28)" },
+        { bg: "linear-gradient(135deg, #9333ea 0%, #db2777 100%)", glow: "rgba(219, 39, 119, 0.26)" }
+      ];
+
       const renderCurrentFlashcard = () => {
         const card = fcSessionHistory[fcSessionPos];
         if (!card) return;
+        const stageEl = el("flashcardStage");
+        if (stageEl) {
+          if (!card._theme) card._theme = FC_THEMES[Math.floor(Math.random() * FC_THEMES.length)];
+          stageEl.style.background = card._theme.bg;
+          stageEl.style.boxShadow = `0 8px 0 -3px ${card._theme.glow}, 0 15px 0 -6px rgba(15,23,42,0.16), 0 14px 28px ${card._theme.glow}`;
+        }
         if (el("fcSubjectBadge")) el("fcSubjectBadge").textContent = card.sub;
         if (el("fcCounter")) el("fcCounter").textContent = `Seen #${fcQueue.seenCount()}`;
         if (el("fcSideBadge")) el("fcSideBadge").textContent = fcFlipped ? "ANSWER • TAP TO FLIP" : "QUESTION • TAP TO FLIP";
@@ -6078,6 +6142,16 @@
       });
 
       initHomeInteractiveHub();
+
+      /* Student Online Presence Ping (updates last_seen_at every 45s) */
+      const pingPresence = () => {
+        if (db && session?.user?.id) {
+          db.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", session.user.id).then(() => {});
+        }
+      };
+      setTimeout(pingPresence, 2500);
+      setInterval(pingPresence, 45000);
+
 
       el('btnBackHomeFromProgress')?.addEventListener('click', () => go('home'));
 
@@ -6238,6 +6312,11 @@
       });
 
       /* Custom Mini-Mock Builder */
+      el("mockTimerSelect")?.addEventListener("change", e => {
+        const isCustom = e.target.value === "__custom__";
+        el("mockCustomMinsInput")?.classList.toggle("hidden", !isCustom);
+        if (isCustom) el("mockCustomMinsInput")?.focus();
+      });
       el("btnLaunchMiniMock")?.addEventListener("click", async () => {
         const checkedSubs = Array.from(document.querySelectorAll("#mockSubjectChips input:checked")).map(i => i.value);
         const statusEl = el("mockBuilderStatus");
@@ -6246,7 +6325,8 @@
           return;
         }
         const count = Number(el("mockCountSelect")?.value || 10);
-        const mins = Number(el("mockTimerSelect")?.value || 10);
+        const rawTimerVal = el("mockTimerSelect")?.value || "10";
+        const mins = rawTimerVal === "__custom__" ? Math.max(1, Number(el("mockCustomMinsInput")?.value || 15)) : Number(rawTimerVal);
         const neg = Number(el("mockNegSelect")?.value || 0.5);
         const btn = el("btnLaunchMiniMock");
         if (btn) btn.disabled = true;
@@ -7039,7 +7119,14 @@ USING (EXISTS (SELECT 1 FROM profiles p WHERE p.id = auth.uid() AND p.role = 'ad
             <div style="display:flex;align-items:center;gap:12px;min-width:0;">
               ${avatarHtml}
               <div style="min-width:0;">
-                <b>${escapeHtml(displayName)}</b>${adminBadge}${blockedBadge}
+                <b>${escapeHtml(displayName)}</b>${adminBadge}${blockedBadge}${(() => {
+                  if (!p.last_seen_at) return '';
+                  const diffMs = Date.now() - new Date(p.last_seen_at).getTime();
+                  if (diffMs <= 150000) return ' <span class="tag" style="background:#dcfce7;color:#15803d;">● Online</span>';
+                  const mins = Math.floor(diffMs / 60000);
+                  const lbl = mins < 60 ? `${mins}m ago` : mins < 1440 ? `${Math.floor(mins / 60)}h ago` : `${Math.floor(mins / 1440)}d ago`;
+                  return ` <span class="tag" style="opacity:0.75;">○ Offline (${lbl})</span>`;
+                })()}
                 <div class="small" style="word-break:break-all;">${escapeHtml(p.email || 'No email')} • Joined ${escapeHtml(joined)}</div>
               </div>
             </div>
@@ -7088,8 +7175,8 @@ ${ADMIN_SUPABASE_SQL}`);
 
     async function loadStudents() {
       if (profile?.role !== 'admin') return;
-      let { data, error } = await db.from('profiles').select('id,full_name,email,role,is_blocked,avatar_url,created_at').order('created_at', { ascending: false });
-      if (error && (String(error.message || '').includes('is_blocked') || String(error.message || '').includes('avatar_url'))) {
+      let { data, error } = await db.from('profiles').select('id,full_name,email,role,is_blocked,avatar_url,last_seen_at,created_at').order('created_at', { ascending: false });
+      if (error && (String(error.message || '').includes('is_blocked') || String(error.message || '').includes('avatar_url') || String(error.message || '').includes('last_seen_at'))) {
         const fallback = await db.from('profiles').select('id,full_name,email,role,created_at').order('created_at', { ascending: false });
         data = fallback.data;
         error = fallback.error;
