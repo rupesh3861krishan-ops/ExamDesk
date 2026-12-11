@@ -1,7 +1,7 @@
-async function fetchVerifiedNewsContext(queryText) {
-  if (!queryText) return "";
+async function fetchSingleRssQuery(queryText) {
+  if (!queryText) return [];
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
+  const timer = setTimeout(() => controller.abort(), 3800);
   try {
     const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(queryText)}&hl=en-IN&gl=IN&ceid=IN:en`;
     const r = await fetch(rssUrl, {
@@ -9,24 +9,44 @@ async function fetchVerifiedNewsContext(queryText) {
       headers: { "User-Agent": "Mozilla/5.0" }
     });
     clearTimeout(timer);
-    if (!r.ok) return "";
+    if (!r.ok) return [];
     const xml = await r.text();
     const items = [];
     const itemRegex = /<item>([\s\S]*?)<\/item>/g;
     let m;
-    while ((m = itemRegex.exec(xml)) !== null && items.length < 24) {
+    while ((m = itemRegex.exec(xml)) !== null && items.length < 20) {
       const block = m[1];
       const titleM = block.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>|<title>([\s\S]*?)<\/title>/);
       const dateM = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
       const title = (titleM?.[1] || titleM?.[2] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
       const pubDate = (dateM?.[1] || "").trim().slice(0, 16);
-      if (title) items.push(`- ${title}${pubDate ? ` (${pubDate})` : ""}`);
+      if (title) items.push({ title, line: `- ${title}${pubDate ? ` (${pubDate})` : ""}` });
     }
-    return items.join("\n");
+    return items;
   } catch {
     clearTimeout(timer);
-    return "";
+    return [];
   }
+}
+
+async function fetchVerifiedNewsContext(queryText) {
+  if (!queryText) return "";
+  const queries = String(queryText).split("|").map(q => q.trim()).filter(Boolean).slice(0, 3);
+  if (!queries.length) return "";
+  const results = await Promise.all(queries.map(fetchSingleRssQuery));
+  const seen = new Set();
+  const merged = [];
+  for (const list of results) {
+    for (const it of list) {
+      const key = it.title.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(it.line);
+      if (merged.length >= 36) break;
+    }
+    if (merged.length >= 36) break;
+  }
+  return merged.join("\n");
 }
 
 module.exports = async function handler(req, res) {
