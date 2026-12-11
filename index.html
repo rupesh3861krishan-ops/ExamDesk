@@ -3597,6 +3597,7 @@
 
                 <div class="admin-tabs" id="adminModeTabs">
                   <button type="button" class="active" data-admin-tab="drive">☁️ Drive Sync & Coverage</button>
+                  <button type="button" data-admin-tab="videos">▶️ Chapter Videos</button>
                   <button type="button" data-admin-tab="single">📝 Add Note / Quiz</button>
                   <button type="button" data-admin-tab="manage">👥 Students & Content</button>
                 </div>
@@ -3617,6 +3618,37 @@
                   </div>
 
                   <div id="adminDriveCoverageGrid" class="coverage-grid" style="margin-top:16px;"></div>
+                </div>
+
+                <!-- TAB 1B: CHAPTER YOUTUBE VIDEO LINKS -->
+                <div id="adminTabVideos" class="card hidden">
+                  <h3 style="margin-top:0;">▶️ Chapter YouTube Video Links</h3>
+                  <p class="small">Paste a chapter-specific YouTube link below. Videos play strictly inside ExamDesk with zero unrelated one-shot fallbacks.</p>
+                  <div class="grid">
+                    <div class="field">
+                      <label for="vidSubSelect">1. Subject</label>
+                      <select id="vidSubSelect"></select>
+                    </div>
+                    <div class="field">
+                      <label for="vidSecSelect">2. Section</label>
+                      <select id="vidSecSelect"></select>
+                    </div>
+                    <div class="field">
+                      <label for="vidChapSelect">3. Chapter</label>
+                      <select id="vidChapSelect"></select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="vidUrlInput">4. YouTube Link or Video ID</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <input id="vidUrlInput" type="text" placeholder="https://www.youtube.com/watch?v=... or youtu.be/..." style="flex:1;min-width:220px;">
+                      <button type="button" id="btnSaveAdminChapterVid">Save Video Link</button>
+                      <button type="button" class="ghost" id="btnRemoveAdminChapterVid">Remove Link</button>
+                    </div>
+                  </div>
+                  <div id="adminVideoNotice"></div>
+                  <h4 style="margin:18px 0 8px;">Linked Chapter Videos</h4>
+                  <div id="adminLinkedVideosList" class="small">Loading...</div>
                 </div>
 
                 <!-- TAB 2: LIGHTWEIGHT TEXT NOTE / CUSTOM QUIZ CREATOR -->
@@ -3781,12 +3813,16 @@
       const mIdx = monthsList.findIndex(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
       const now = new Date();
       if (mIdx !== -1) {
-        const matchedMonth = monthsList[mIdx];
         const targetYear = mIdx <= now.getMonth() ? now.getFullYear() : (now.getFullYear() - 1);
-        return `India current affairs ${matchedMonth} ${targetYear} schemes appointments awards|India ${matchedMonth} ${targetYear} defence science economy banking sports summits`;
+        const startD = `${targetYear}-${String(mIdx + 1).padStart(2, "0")}-01`;
+        const nextM = mIdx === 11 ? 1 : (mIdx + 2);
+        const nextY = mIdx === 11 ? (targetYear + 1) : targetYear;
+        const endD = `${nextY}-${String(nextM).padStart(2, "0")}-01`;
+        return `India (scheme OR summit OR appointment OR award OR defence OR ISRO) after:${startD} before:${endD}|India (RBI OR economy OR GDP OR sports OR exercise OR index) after:${startD} before:${endD}|India (cabinet OR bill OR president OR nobel OR padma OR BRICS) after:${startD} before:${endD}`;
       }
-      const yr = now.getFullYear();
-      return `India ${chapter} ${yr} current affairs|${chapter} India ${yr - 1} ${yr}`;
+      const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+      const afterD = `${past.getFullYear()}-${String(past.getMonth() + 1).padStart(2, "0")}-01`;
+      return `India (${chapter}) after:${afterD}|(${chapter}) India news after:${afterD}`;
     }
 
     function buildChapterAIRequest(sub, chapter) {
@@ -4864,59 +4900,6 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
     }
 
     const CHAPTER_VIDEO_STORAGE_KEY = "examdesk_chapter_videos_v1";
-    const CHAPTER_YOUTUBE_VIDEOS = {
-      // Maths
-      "percentage": "VifihwD7Zz4",
-      "profit, loss & discount": "SPPbgDg9dOU",
-      "profit & loss": "SPPbgDg9dOU",
-      "number system": "ju6rhlbWSXY",
-      "simplification & surds": "ju6rhlbWSXY",
-      "trigonometry": "nOH3AOZGExo",
-      "heights & distances": "nOH3AOZGExo",
-      "mensuration 2d": "FufH0oRtthY",
-      "mensuration 3d": "FufH0oRtthY",
-      "geometry (lines, triangles, circles)": "F0lAEIURUaw",
-      "algebra": "F0lAEIURUaw",
-      "coordinate geometry": "F0lAEIURUaw",
-      "__default_maths": "GEM3QiT6QgM",
-      // Reasoning
-      "analogy": "2x7GdSIsNTg",
-      "coding-decoding": "Ju0Mk46wZno",
-      "blood relations": "6uUWbFxxWys",
-      "direction & distance": "v_gEhBhhJ-A",
-      "syllogism": "rakKZFIe9EM",
-      "statement & conclusion": "K83uBTBwb0c",
-      "statement & assumption": "K83uBTBwb0c",
-      "statement & course of action": "K83uBTBwb0c",
-      "__default_reasoning": "2x7GdSIsNTg",
-      // English
-      "noun": "jlGImtAkl_g",
-      "tenses": "mly5surR8ec",
-      "direct & indirect speech (narration)": "dHQermxTTf0",
-      "__default_english": "mly5surR8ec",
-      // General Awareness
-      "__default_ga": "SBisjcRCMRY",
-      // General Science
-      "__default_gs": "jrWhJSGb0h8",
-      // Static GK
-      "books & authors": "THAebJBs2Lc",
-      "sports, trophies & cups": "CuVKfELsDtY",
-      "national parks, wildlife sanctuaries & biosphere reserves": "0S0Pv3S-Zx4",
-      "__default_static_gk": "xZJiRHoQ2Uw",
-      // Computer
-      "__default_computer": "Ab8H3ZMpbPE",
-      // Current Affairs
-      "february": "G2RN1l12GzM",
-      "april": "U2SqUuphYEw",
-      "may": "YQ6llQabfTM",
-      "june": "sso-TwtN98U",
-      "september": "ubhD1kQKkfc",
-      "october": "nckkKElk5A4",
-      "olympics, asian & commonwealth games": "YnzU9h0FC80",
-      "cricket tournaments & winners": "YnzU9h0FC80",
-      "badminton, chess & tennis winners": "YnzU9h0FC80",
-      "__default_ca": "nckkKElk5A4"
-    };
 
     function extractYouTubeVideoId(raw) {
       const s = String(raw || "").trim();
@@ -4937,44 +4920,69 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
     }
 
     function loadCustomChapterVideos() {
+      const map = {};
       try {
-        const obj = JSON.parse(localStorage.getItem(CHAPTER_VIDEO_STORAGE_KEY) || "{}");
-        return obj && typeof obj === "object" ? obj : {};
-      } catch { return {}; }
+        const localObj = JSON.parse(localStorage.getItem(CHAPTER_VIDEO_STORAGE_KEY) || "{}");
+        if (localObj && typeof localObj === "object") Object.assign(map, localObj);
+      } catch {}
+      // Also read any synced video items from Supabase content table
+      if (Array.isArray(items)) {
+        for (const it of items) {
+          if (it && it.type === "video" && it.published !== false) {
+            const vid = extractYouTubeVideoId(it.file_path || "");
+            const chMatch = String(it.body || "").match(/\[Chapter:\s*([^\]]+)\]/i);
+            const chName = (chMatch ? chMatch[1] : it.title || "").trim();
+            if (vid && it.subject && chName) {
+              map[`${it.subject}::${chName}`] = vid;
+            }
+          }
+        }
+      }
+      return map;
     }
 
-    function saveCustomChapterVideo(subId, chapter, videoId) {
-      const map = loadCustomChapterVideos();
+    async function saveCustomChapterVideo(subId, chapter, videoId) {
+      const cleanId = extractYouTubeVideoId(videoId);
+      const localMap = (() => {
+        try { return JSON.parse(localStorage.getItem(CHAPTER_VIDEO_STORAGE_KEY) || "{}") || {}; } catch { return {}; }
+      })();
       const key = `${subId}::${chapter}`;
-      if (videoId) map[key] = videoId;
-      else delete map[key];
-      try { localStorage.setItem(CHAPTER_VIDEO_STORAGE_KEY, JSON.stringify(map)); } catch {}
+      if (cleanId) localMap[key] = cleanId;
+      else delete localMap[key];
+      try { localStorage.setItem(CHAPTER_VIDEO_STORAGE_KEY, JSON.stringify(localMap)); } catch {}
+
+      // Sync to Supabase if admin & db available so all users see it
+      if (db && profile?.role === "admin") {
+        try {
+          const existing = (allAdminItems || []).find(x => x.type === "video" && x.subject === subId && (x.title === chapter || String(x.body || "").includes(`[Chapter: ${chapter}]`)));
+          if (cleanId) {
+            const payload = {
+              title: chapter,
+              subject: subId,
+              exam: "Both",
+              type: "video",
+              body: `[Chapter: ${chapter}] YouTube Video`,
+              file_path: `https://www.youtube.com/watch?v=${cleanId}`,
+              published: true
+            };
+            if (existing?.id) {
+              await db.from("content").update(payload).eq("id", existing.id);
+            } else {
+              await db.from("content").insert(payload);
+            }
+          } else if (existing?.id) {
+            await db.from("content").delete().eq("id", existing.id);
+          }
+          const { data } = await db.from("content").select("*").eq("published", true).order("created_at", { ascending: false });
+          if (data) items = mergeAllStudyItems(data);
+        } catch {}
+      }
     }
 
     function getChapterVideoId(sub, chapter) {
       const subId = sub?.id || "";
-      const custom = loadCustomChapterVideos();
-      if (custom[`${subId}::${chapter}`]) return custom[`${subId}::${chapter}`];
-      const chLow = String(chapter || "").trim().toLowerCase();
-      if (CHAPTER_YOUTUBE_VIDEOS[`${subId}::${chLow}`]) return CHAPTER_YOUTUBE_VIDEOS[`${subId}::${chLow}`];
-      if (CHAPTER_YOUTUBE_VIDEOS[chLow]) return CHAPTER_YOUTUBE_VIDEOS[chLow];
-      // Section/topic smart fallback for GA & GS
-      if (subId === "ga" && Array.isArray(sub?.sections)) {
-        const sec = sub.sections.find(s => Array.isArray(s.chapters) && s.chapters.includes(chapter));
-        const sn = (sec?.name || "").toLowerCase();
-        if (sn.includes("history")) return "LPuWoqQNUuM";
-        if (sn.includes("geography")) return "vZvckhklhZU";
-        if (sn.includes("economy") || sn.includes("economic")) return "favybdH2VOY";
-        if (sn.includes("polity")) return "SBisjcRCMRY";
-      }
-      if (subId === "gs" && Array.isArray(sub?.sections)) {
-        const sec = sub.sections.find(s => Array.isArray(s.chapters) && s.chapters.includes(chapter));
-        const sn = (sec?.name || "").toLowerCase();
-        if (sn.includes("physics")) return "vMGNGpE-LSs";
-        if (sn.includes("chemistry")) return "EsLPhCOL_zM";
-        if (sn.includes("biology")) return "jrWhJSGb0h8";
-      }
-      return CHAPTER_YOUTUBE_VIDEOS[`__default_${subId}`] || "SBisjcRCMRY";
+      const map = loadCustomChapterVideos();
+      return map[`${subId}::${chapter}`] || "";
     }
 
     function openYoutubeVideoModal(sub, chapter) {
@@ -4982,7 +4990,7 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
       if (existing) existing.remove();
       const videoId = getChapterVideoId(sub, chapter);
       const isAdmin = profile?.role === "admin";
-      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1&playsinline=1`;
+      const embedUrl = videoId ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1&playsinline=1` : "";
 
       const modal = document.createElement("div");
       modal.id = "readerModal";
@@ -4994,16 +5002,23 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
             <button type="button" class="ghost" id="closeVideoModalBtn">Close ✕</button>
           </div>
           <h3 style="margin:10px 0 4px;font-size:17px;">▶️ ${escapeHtml(chapter)}</h3>
-          <div class="small">Playing inside ExamDesk — your study session stays in-app.</div>
-          <div class="yt-player-wrap">
-            <iframe id="examdeskYtFrame" src="${embedUrl}" title="${escapeHtml(chapter)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+          <div id="ytModalPlayerArea">
+            ${videoId ? `
+              <div class="small">Playing inside ExamDesk — your study session stays in-app.</div>
+              <div class="yt-player-wrap">
+                <iframe id="examdeskYtFrame" src="${embedUrl}" title="${escapeHtml(chapter)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+              </div>
+            ` : `
+              <div class="notice" style="margin-top:10px;">No video has been linked for <b>${escapeHtml(chapter)}</b> yet.</div>
+            `}
           </div>
           ${isAdmin ? `
             <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
-              <button type="button" class="ghost" id="btnToggleAdminVidEdit" style="font-size:12.5px;padding:6px 10px;">✏️ Edit Video Link (Admin)</button>
+              <button type="button" class="ghost" id="btnToggleAdminVidEdit" style="font-size:12.5px;padding:6px 10px;">✏️ ${videoId ? 'Edit' : 'Add'} Video Link (Admin)</button>
               <div id="adminVidEditRow" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
                 <input type="text" id="adminVidUrlInput" placeholder="Paste YouTube link or Video ID..." value="${escapeHtml(videoId)}" style="flex:1;min-width:200px;">
                 <button type="button" id="btnSaveAdminVid">Save Link</button>
+                ${videoId ? `<button type="button" class="ghost" id="btnRemoveAdminVid">Remove</button>` : ""}
               </div>
             </div>
           ` : ""}
@@ -5020,16 +5035,27 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
         el("btnToggleAdminVidEdit")?.addEventListener("click", () => {
           el("adminVidEditRow")?.classList.toggle("hidden");
         });
-        el("btnSaveAdminVid")?.addEventListener("click", () => {
+        el("btnSaveAdminVid")?.addEventListener("click", async () => {
           const newId = extractYouTubeVideoId(el("adminVidUrlInput")?.value || "");
           if (!newId) {
             alert("Please enter a valid YouTube link or 11-character Video ID.");
             return;
           }
-          saveCustomChapterVideo(sub.id, chapter, newId);
-          const iframe = el("examdeskYtFrame");
-          if (iframe) iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(newId)}?rel=0&modestbranding=1&playsinline=1`;
+          await saveCustomChapterVideo(sub.id, chapter, newId);
           el("adminVidEditRow")?.classList.add("hidden");
+          const area = el("ytModalPlayerArea");
+          if (area) {
+            const newUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(newId)}?rel=0&modestbranding=1&playsinline=1`;
+            area.innerHTML = `
+              <div class="small">Playing inside ExamDesk — your study session stays in-app.</div>
+              <div class="yt-player-wrap">
+                <iframe id="examdeskYtFrame" src="${newUrl}" title="${escapeHtml(chapter)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+              </div>`;
+          }
+        });
+        el("btnRemoveAdminVid")?.addEventListener("click", async () => {
+          await saveCustomChapterVideo(sub.id, chapter, "");
+          closeModal(false);
         });
       }
     }
@@ -5197,14 +5223,14 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
           <div class="chapter-list">
             ${displayChapters.map((chap, cIdx) => {
               const done = isChapterCompleted(sub.id, chap);
-              const pdfCount = findItemsForChapter(sub, chap).filter(m => !['mcq', 'mock_test'].includes(m.type)).length;
+              const pdfCount = findItemsForChapter(sub, chap).filter(m => !['mcq', 'mock_test', 'video'].includes(m.type)).length;
               return `
               <div class="chapter-item ${done ? 'completed' : ''}">
                 <div class="chapter-title-wrap">
                   <button type="button" class="chap-check-btn ${done ? 'checked' : ''}" data-chap-check="${escapeHtml(chap)}" title="Mark chapter as completed">${done ? '✓' : ''}</button>
                   <span class="chapter-num">${cIdx + 1}</span>
                   <span class="chapter-name">${escapeHtml(chap)}${
-                    pdfCount > 0
+                    (pdfCount > 0 && profile?.role === 'admin')
                       ? `<span class="chapter-badge-ready">✓ ${pdfCount} PDF</span>`
                       : ''
                   }</span>
@@ -5298,7 +5324,7 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
             const { data } = db ? await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }) : { data: [] };
             items = mergeAllStudyItems(data || []);
           }
-          const matches = findItemsForChapter(sub, chapter).filter(m => !['mcq', 'mock_test'].includes(m.type));
+          const matches = findItemsForChapter(sub, chapter).filter(m => !['mcq', 'mock_test', 'video'].includes(m.type));
           if (matches.length === 1) {
             openContent(matches[0].id);
           } else if (matches.length > 1) {
@@ -5999,7 +6025,7 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
           ? (selectedSubObj.searchTerm || selectedSubObj.title.split(" (")[0]).toLowerCase()
           : "";
         for (const it of (items || [])) {
-          if (['mcq', 'mock_test'].includes(it.type)) continue;
+          if (['mcq', 'mock_test', 'video'].includes(it.type)) continue;
           const hay = `${it.title || ""} ${it.subject || ""} ${it.body || ""} ${it.exam || ""}`.toLowerCase();
           if (subKey && !hay.includes(subKey) && !(selectedSubObj?.filterType && it.type === selectedSubObj.filterType)) continue;
           if (!q || hay.includes(q)) {
@@ -7400,7 +7426,7 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
       gridEl.innerHTML = EXAM_SUBJECTS.map(sub => {
         const totalChaps = (sub.sections || []).reduce((acc, s) => acc + s.chapters.length, 0);
         const readyChaps = (sub.sections || []).reduce(
-          (acc, s) => acc + s.chapters.filter(ch => findItemsForChapter(sub, ch).some(m => !['mcq', 'mock_test'].includes(m.type))).length,
+          (acc, s) => acc + s.chapters.filter(ch => findItemsForChapter(sub, ch).some(m => !['mcq', 'mock_test', 'video'].includes(m.type))).length,
           0
         );
         const pct = totalChaps > 0 ? Math.min(100, Math.round((readyChaps / totalChaps) * 100)) : 0;
@@ -7440,9 +7466,11 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
             const tab = btn.dataset.adminTab;
             el("adminModeTabs").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
             el("adminTabDrive")?.classList.toggle("hidden", tab !== "drive");
+            el("adminTabVideos")?.classList.toggle("hidden", tab !== "videos");
             el("adminTabSingle")?.classList.toggle("hidden", tab !== "single");
             el("adminTabManage")?.classList.toggle("hidden", tab !== "manage");
             if (tab === "drive") renderAdminDriveCoverage();
+            if (tab === "videos") initAdminVideoManager();
             if (tab === "manage") { loadAdminList(); loadStudents(); }
           });
         });
@@ -7469,6 +7497,103 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
         el("adminStudentSearch")?.addEventListener("input", renderStudentListFiltered);
       }
       renderAdminDriveCoverage();
+    }
+
+    let adminVideoManagerBound = false;
+    function initAdminVideoManager() {
+      const subSel = el("vidSubSelect");
+      const secSel = el("vidSecSelect");
+      const chapSel = el("vidChapSelect");
+      if (!subSel || !secSel || !chapSel) return;
+
+      if (!subSel.options.length) {
+        subSel.innerHTML = EXAM_SUBJECTS.filter(s => !s.action).map(s =>
+          `<option value="${s.id}">${s.icon} ${escapeHtml(s.title)}</option>`
+        ).join("");
+      }
+
+      const fillSections = () => {
+        const subObj = EXAM_SUBJECTS.find(s => s.id === subSel.value);
+        const secs = subObj?.sections || [];
+        secSel.innerHTML = secs.map((sec, idx) => `<option value="${idx}">${escapeHtml(sec.name)}</option>`).join("");
+        fillChapters();
+      };
+
+      const fillChapters = () => {
+        const subObj = EXAM_SUBJECTS.find(s => s.id === subSel.value);
+        const sec = (subObj?.sections || [])[Number(secSel.value) || 0];
+        const chaps = sec?.chapters || [];
+        const vidMap = loadCustomChapterVideos();
+        chapSel.innerHTML = chaps.map(ch => {
+          const has = !!vidMap[`${subObj.id}::${ch}`];
+          return `<option value="${escapeHtml(ch)}">${has ? "✓ " : ""}${escapeHtml(ch)}</option>`;
+        }).join("");
+        syncInputWithSelection();
+      };
+
+      const syncInputWithSelection = () => {
+        const vidMap = loadCustomChapterVideos();
+        const existingId = vidMap[`${subSel.value}::${chapSel.value}`] || "";
+        if (el("vidUrlInput")) el("vidUrlInput").value = existingId ? `https://www.youtube.com/watch?v=${existingId}` : "";
+      };
+
+      const renderLinkedList = () => {
+        const host = el("adminLinkedVideosList");
+        if (!host) return;
+        const vidMap = loadCustomChapterVideos();
+        const entries = Object.entries(vidMap);
+        if (!entries.length) {
+          host.innerHTML = '<div class="notice">No chapter videos linked yet. Select a subject & chapter above to add one.</div>';
+          return;
+        }
+        host.innerHTML = entries.map(([k, vid]) => {
+          const [sId, ...rest] = k.split("::");
+          const chName = rest.join("::");
+          const subObj = EXAM_SUBJECTS.find(s => s.id === sId);
+          return `
+            <div class="contentitem">
+              <div>
+                <b>${escapeHtml(chName)}</b>
+                <div class="small">${escapeHtml(subObj ? subObj.title.split(' (')[0] : sId)} • Video ID: <code>${escapeHtml(vid)}</code></div>
+              </div>
+              <button type="button" class="ghost" data-del-vid-key="${escapeHtml(k)}">Remove</button>
+            </div>
+          `;
+        }).join("");
+        host.querySelectorAll("button[data-del-vid-key]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const [sId, ...rest] = btn.dataset.delVidKey.split("::");
+            await saveCustomChapterVideo(sId, rest.join("::"), "");
+            fillChapters();
+            renderLinkedList();
+          });
+        });
+      };
+
+      if (!adminVideoManagerBound) {
+        adminVideoManagerBound = true;
+        subSel.addEventListener("change", fillSections);
+        secSel.addEventListener("change", fillChapters);
+        chapSel.addEventListener("change", syncInputWithSelection);
+        el("btnSaveAdminChapterVid")?.addEventListener("click", async () => {
+          const vid = extractYouTubeVideoId(el("vidUrlInput")?.value || "");
+          if (!vid) return msg("adminVideoNotice", "Please paste a valid YouTube link or 11-character Video ID.");
+          await saveCustomChapterVideo(subSel.value, chapSel.value, vid);
+          msg("adminVideoNotice", `Saved video link for "${chapSel.value}"!`, false);
+          fillChapters();
+          renderLinkedList();
+        });
+        el("btnRemoveAdminChapterVid")?.addEventListener("click", async () => {
+          await saveCustomChapterVideo(subSel.value, chapSel.value, "");
+          if (el("vidUrlInput")) el("vidUrlInput").value = "";
+          msg("adminVideoNotice", `Removed video link for "${chapSel.value}".`, false);
+          fillChapters();
+          renderLinkedList();
+        });
+      }
+
+      fillSections();
+      renderLinkedList();
     }
 
     function populateAdminSections() {
