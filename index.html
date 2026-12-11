@@ -1353,6 +1353,83 @@
       font-size: 11.5px;
       border-radius: 8px;
     }
+    .chap-menu-wrap {
+      position: relative;
+      flex: none;
+    }
+    .chap-menu-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .chap-menu-btn:hover,
+    .chap-menu-btn[aria-expanded="true"] {
+      border-color: var(--blue);
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--blue);
+    }
+    .chap-menu-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 176px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      padding: 6px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .chap-menu-dropdown.hidden { display: none; }
+    .chap-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chap-menu-item:hover {
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--blue);
+    }
+    .yt-player-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid var(--line);
+      margin-top: 10px;
+    }
+    .yt-player-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
     @media (max-width: 760px) {
       .chapter-list { grid-template-columns: 1fr; }
     }
@@ -2844,6 +2921,10 @@
 
       const driveId = extractGoogleDriveFileId(rawUrl);
       const streamUrl = driveId ? `/api/pdf?id=${encodeURIComponent(driveId)}` : String(rawUrl || "").trim();
+      const pdfResumeKey = "examdesk_pdf_page_v1_" + (driveId || encodeURIComponent(String(title || rawUrl || "pdf")).slice(0, 80));
+      let savedPage = 1;
+      try { savedPage = Math.max(1, parseInt(localStorage.getItem(pdfResumeKey) || "1", 10) || 1); } catch {}
+      let hasRestoredInitialPage = false;
 
       const modal = document.createElement("div");
       modal.id = "readerModal";
@@ -2891,14 +2972,15 @@
       let activeRenderTask = null;
       let zoomDebounceTimer = null;
 
-      const closeModal = () => {
+      const closeModal = (fromPopState = false) => {
         closed = true;
         if (zoomDebounceTimer) clearTimeout(zoomDebounceTimer);
         try { activeRenderTask?.cancel?.(); } catch {}
-        modal.remove();
+        releaseModalHistory(modal, fromPopState);
       };
-      el("closePdfModalBtn").addEventListener("click", closeModal);
-      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+      registerModalHistory(modal, closeModal);
+      el("closePdfModalBtn").addEventListener("click", () => closeModal(false));
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
 
       el("btnPdfFullscreen")?.addEventListener("click", () => {
         box?.classList.toggle("pdf-modal-fullscreen");
@@ -2953,10 +3035,18 @@
           return { page: info.page, renderVp, canvas };
         });
 
-        // Step B: Restore exact scroll position IMMEDIATELY (zero Page-1 flash!)
-        if (prevRatio > 0) {
-          const newMax = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-          viewport.scrollTop = Math.round(newMax * prevRatio);
+        // Step B: Restore exact saved page (on reopen/refresh) or zoom scroll position IMMEDIATELY
+        if (!hasRestoredInitialPage && savedPage > 1 && slots[savedPage - 1]) {
+          hasRestoredInitialPage = true;
+          centerPageIdx = savedPage - 1;
+          viewport.scrollTop = Math.max(0, slots[savedPage - 1].canvas.offsetTop - 8);
+          if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `${savedPage} / ${pdfDoc.numPages} (Resumed)`;
+        } else {
+          hasRestoredInitialPage = true;
+          if (prevRatio > 0) {
+            const newMax = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+            viewport.scrollTop = Math.round(newMax * prevRatio);
+          }
         }
 
         // Step C: Render visible page first, then outward
@@ -3003,6 +3093,9 @@
           if (c.offsetTop <= mid) cur = idx + 1;
         });
         if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `${cur} / ${pdfDoc.numPages}`;
+        if (hasRestoredInitialPage) {
+          try { localStorage.setItem(pdfResumeKey, String(cur)); } catch {}
+        }
       }, { passive: true });
 
       const loadDocument = async () => {
@@ -3020,7 +3113,8 @@
           pdfDoc = await task.promise;
           if (closed) return;
           if (overlay) overlay.style.display = "none";
-          if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `1 / ${pdfDoc.numPages}`;
+          savedPage = Math.min(savedPage, pdfDoc.numPages);
+          if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `${savedPage} / ${pdfDoc.numPages}`;
           await renderAllPages();
         } catch (err) {
           if (closed) return;
@@ -3033,6 +3127,36 @@
       el("btnRetryPdfLoad")?.addEventListener("click", loadDocument);
       loadDocument();
       recordNoteRead();
+    }
+
+    let edActiveModalCloser = null;
+    let edModalRef = null;
+    let edCurrentPage = "home";
+    let edCurrentSubId = null;
+
+    function registerModalHistory(modal, closeFn) {
+      edModalRef = modal;
+      edActiveModalCloser = closeFn;
+      try {
+        if (!history.state || !history.state.edModal) {
+          history.pushState({ edView: edCurrentPage, subId: edCurrentSubId, edModal: true }, "");
+        }
+      } catch {}
+    }
+
+    function releaseModalHistory(modal, fromPopState = false) {
+      if (edModalRef === modal) {
+        edModalRef = null;
+        edActiveModalCloser = null;
+      }
+      if (modal && modal.parentNode) modal.remove();
+      if (!fromPopState) {
+        try {
+          if (history.state && history.state.edModal) {
+            history.back();
+          }
+        } catch {}
+      }
     }
 
     function openReaderModal(title, badge, content) {
@@ -3054,8 +3178,10 @@
         </div>
       `;
       document.body.appendChild(modal);
-      el("closeModalBtn").addEventListener("click", () => modal.remove());
-      modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+      const closeModal = (fromPopState = false) => releaseModalHistory(modal, fromPopState);
+      registerModalHistory(modal, closeModal);
+      el("closeModalBtn").addEventListener("click", () => closeModal(false));
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
       recordNoteRead();
     }
 
@@ -3200,51 +3326,51 @@
                   </div>
                 </div>
 
-                <!-- D. DON'T CONFUSE THESE! (TRAP PAIRS) -->
-                <div class="hub-card" id="homeTrapCard">
+                <!-- D. VISUAL MEMORY HACK / MNEMONIC CARD -->
+                <div class="hub-card" id="homeHackCard">
                   <div class="hub-card-head">
-                    <div class="hub-card-title">⚠️ Don't Confuse These!</div>
-                    <div style="display:flex;align-items:center;gap:6px;">
-                      <span class="hub-pill" id="trapCategoryBadge">Polity</span>
-                      <span class="small" id="trapCounter">1 / 10</span>
+                    <div class="hub-card-title">🧠 Memory Hack of the Moment</div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="hub-pill" id="hackSubjectBadge">Geography</span>
+                      <div style="display:flex;gap:6px;align-items:center;">
+                        <button type="button" class="ghost" id="btnPrevHack" style="padding:6px 12px;font-size:12.5px;">← Prev</button>
+                        <button type="button" class="ghost" id="btnNextHack" style="padding:6px 12px;font-size:12.5px;">Next Hack →</button>
+                      </div>
                     </div>
                   </div>
-                  <div class="trap-grid">
-                    <div class="trap-col">
-                      <div class="trap-col-head" id="trapLeftHead"></div>
-                      <div class="trap-col-body" id="trapLeftBody"></div>
-                    </div>
-                    <div class="trap-vs-pill">VS</div>
-                    <div class="trap-col">
-                      <div class="trap-col-head" id="trapRightHead"></div>
-                      <div class="trap-col-body" id="trapRightBody"></div>
-                    </div>
-                  </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
-                    <span class="small" id="trapTipText">Classic look-alike exam trap</span>
-                    <div style="display:flex;gap:6px;align-items:center;">
-                      <button type="button" class="ghost" id="btnPrevTrap" style="padding:6px 12px;font-size:12.5px;">← Prev</button>
-                      <button type="button" class="ghost" id="btnNextTrap" style="padding:6px 12px;font-size:12.5px;">Next Trap →</button>
-                    </div>
+                  <div class="hack-box">
+                    <div class="hack-mnemonic" id="hackMnemonicText"></div>
+                    <div class="hack-decode" id="hackDecodeText"></div>
                   </div>
                 </div>
               </div>
 
-              <!-- 3. VISUAL MEMORY HACK / MNEMONIC CARD -->
-              <div class="hub-card" id="homeHackCard">
+              <!-- 3. DON'T CONFUSE THESE! (TRAP PAIRS — LAST ON HOMEPAGE) -->
+              <div class="hub-card" id="homeTrapCard">
                 <div class="hub-card-head">
-                  <div class="hub-card-title">🧠 Memory Hack of the Moment</div>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="hub-pill" id="hackSubjectBadge">Geography</span>
-                    <div style="display:flex;gap:6px;align-items:center;">
-                    <button type="button" class="ghost" id="btnPrevHack" style="padding:6px 12px;font-size:12.5px;">← Prev</button>
-                    <button type="button" class="ghost" id="btnNextHack" style="padding:6px 12px;font-size:12.5px;">Next Hack →</button>
-                  </div>
+                  <div class="hub-card-title">⚠️ Don't Confuse These!</div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="hub-pill" id="trapCategoryBadge">Polity</span>
+                    <span class="small" id="trapCounter">1 / 10</span>
                   </div>
                 </div>
-                <div class="hack-box">
-                  <div class="hack-mnemonic" id="hackMnemonicText"></div>
-                  <div class="hack-decode" id="hackDecodeText"></div>
+                <div class="trap-grid">
+                  <div class="trap-col">
+                    <div class="trap-col-head" id="trapLeftHead"></div>
+                    <div class="trap-col-body" id="trapLeftBody"></div>
+                  </div>
+                  <div class="trap-vs-pill">VS</div>
+                  <div class="trap-col">
+                    <div class="trap-col-head" id="trapRightHead"></div>
+                    <div class="trap-col-body" id="trapRightBody"></div>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
+                  <span class="small" id="trapTipText">Classic look-alike exam trap</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button type="button" class="ghost" id="btnPrevTrap" style="padding:6px 12px;font-size:12.5px;">← Prev</button>
+                    <button type="button" class="ghost" id="btnNextTrap" style="padding:6px 12px;font-size:12.5px;">Next Trap →</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -3650,6 +3776,19 @@
       return div;
     }
 
+    function buildCaSearchQuery(chapter) {
+      const monthsList = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const mIdx = monthsList.findIndex(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
+      const now = new Date();
+      if (mIdx !== -1) {
+        const matchedMonth = monthsList[mIdx];
+        const targetYear = mIdx <= now.getMonth() ? now.getFullYear() : (now.getFullYear() - 1);
+        return `India current affairs ${matchedMonth} ${targetYear} schemes appointments awards|India ${matchedMonth} ${targetYear} defence science economy banking sports summits`;
+      }
+      const yr = now.getFullYear();
+      return `India ${chapter} ${yr} current affairs|${chapter} India ${yr - 1} ${yr}`;
+    }
+
     function buildChapterAIRequest(sub, chapter) {
       const subId = sub?.id || "";
       const subShort = (sub?.title || "Exam").split(" (")[0];
@@ -3662,30 +3801,32 @@
       } else if (subId === "english") {
         focus = `Explain "${chapter}" (${subShort}) clearly for SSC exams: core rules, common error traps/exceptions, and crisp examples.`;
       } else if (subId === "ca") {
-        const months2026 = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-        const matchedMonth = months2026.find(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
-        if (matchedMonth) {
-          focus = `Provide verified ${matchedMonth} 2026 Current Affairs for Indian competitive exams (SSC CGL, UPSC Prelims, RRB NTPC) strictly organized under these 12 sections:
-### 1. National News & Government Schemes
-### 2. International Affairs & Summits
-### 3. Important Appointments
+        const monthsList = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        const mIdx = monthsList.findIndex(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
+        const now = new Date();
+        if (mIdx !== -1) {
+          const matchedMonth = monthsList[mIdx];
+          const targetYear = mIdx <= now.getMonth() ? now.getFullYear() : (now.getFullYear() - 1);
+          focus = `Provide verified, authentic ${matchedMonth} ${targetYear} Current Affairs for SSC & Railway exams (SSC CGL, CHSL, RRB NTPC, Group D) strictly organized under these 12 topics:
+### 1. National & International Events
+### 2. Government Schemes & Policies
+### 3. Appointments & Resignations
 ### 4. Awards & Honours
-### 5. Sports & Championships
-### 6. Science & Technology
-### 7. Defence Exercises & Operations
-### 8. Reports, Rankings & Indexes
-### 9. Important Days & Themes
-### 10. Books & Authors
-### 11. Obituaries
-### 12. State News
-Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headlines. NEVER fabricate names, awards, locations, or years, and never present old 2022–2024 events as ${matchedMonth} 2026 news.`;
-          return { display, prompt: focus, caSearchQuery: `India current affairs ${matchedMonth} 2026 schemes appointments awards sports` };
+### 5. Sports
+### 6. Defence Exercises & Developments
+### 7. Science & Technology
+### 8. Banking & Finance
+### 9. Economy
+### 10. Important Days & Themes
+### 11. Reports & Indices
+### 12. Summits & Agreements
+Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news headlines. NEVER fabricate names, awards, locations, or years, and never present events from other months or older years as ${matchedMonth} ${targetYear} news.`;
+          return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
         } else {
-          const now = new Date();
           const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
           const fmtMY = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-          focus = `Summarize verified Current Affairs for "${chapter}" strictly from the last 12 months (${fmtMY(past)} to ${fmtMY(now)}) ONLY for SSC, UPSC & Railway exams. Use ONLY verified facts and the attached live news headlines—never fabricate names, years, or locations, and exclude outdated 2022–2024 news.`;
-          return { display, prompt: focus, caSearchQuery: `India ${chapter} 2026 current affairs` };
+          focus = `Summarize verified Current Affairs for "${chapter}" strictly from the latest 10–12 months (${fmtMY(past)} to ${fmtMY(now)}) ONLY for SSC & Railway exams. Use ONLY verified facts and the attached live news headlines—never fabricate names, years, or locations, and strictly exclude outdated news older than 12 months.`;
+          return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
         }
       } else if (subId === "ga" || subId === "static_gk") {
         focus = `Summarize "${chapter}" (${subShort}) for SSC & Railway exams: most important exam facts, key names/dates/articles, and easy memory hooks.`;
@@ -4353,8 +4494,9 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
       let submitted = false;
       let secondsLeft = Number(timeMins) > 0 ? Number(timeMins) * 60 : 0;
 
-      const closeModal = () => { stopQuizTimer(); modal.remove(); };
-      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+      const closeModal = (fromPopState = false) => { stopQuizTimer(); releaseModalHistory(modal, fromPopState); };
+      registerModalHistory(modal, closeModal);
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
 
       let htmlOut = `
         <div class="quiz-topbar" style="position:static;margin-bottom:14px;">
@@ -4465,8 +4607,14 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
       }
     }
 
-    function go(page, autoFocusAI = true) {
+    function go(page, autoFocusAI = true, opts = {}) {
       stopQuizTimer();
+      if (!opts.fromPopState && page !== edCurrentPage) {
+        try {
+          history.pushState({ edView: page, subId: page === "subjectView" ? edCurrentSubId : null }, "", "#" + page);
+        } catch {}
+      }
+      edCurrentPage = page;
       document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
       el(page)?.classList.remove('hidden');
       document.querySelectorAll('#nav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
@@ -4715,6 +4863,177 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
       });
     }
 
+    const CHAPTER_VIDEO_STORAGE_KEY = "examdesk_chapter_videos_v1";
+    const CHAPTER_YOUTUBE_VIDEOS = {
+      // Maths
+      "percentage": "VifihwD7Zz4",
+      "profit, loss & discount": "SPPbgDg9dOU",
+      "profit & loss": "SPPbgDg9dOU",
+      "number system": "ju6rhlbWSXY",
+      "simplification & surds": "ju6rhlbWSXY",
+      "trigonometry": "nOH3AOZGExo",
+      "heights & distances": "nOH3AOZGExo",
+      "mensuration 2d": "FufH0oRtthY",
+      "mensuration 3d": "FufH0oRtthY",
+      "geometry (lines, triangles, circles)": "F0lAEIURUaw",
+      "algebra": "F0lAEIURUaw",
+      "coordinate geometry": "F0lAEIURUaw",
+      "__default_maths": "GEM3QiT6QgM",
+      // Reasoning
+      "analogy": "2x7GdSIsNTg",
+      "coding-decoding": "Ju0Mk46wZno",
+      "blood relations": "6uUWbFxxWys",
+      "direction & distance": "v_gEhBhhJ-A",
+      "syllogism": "rakKZFIe9EM",
+      "statement & conclusion": "K83uBTBwb0c",
+      "statement & assumption": "K83uBTBwb0c",
+      "statement & course of action": "K83uBTBwb0c",
+      "__default_reasoning": "2x7GdSIsNTg",
+      // English
+      "noun": "jlGImtAkl_g",
+      "tenses": "mly5surR8ec",
+      "direct & indirect speech (narration)": "dHQermxTTf0",
+      "__default_english": "mly5surR8ec",
+      // General Awareness
+      "__default_ga": "SBisjcRCMRY",
+      // General Science
+      "__default_gs": "jrWhJSGb0h8",
+      // Static GK
+      "books & authors": "THAebJBs2Lc",
+      "sports, trophies & cups": "CuVKfELsDtY",
+      "national parks, wildlife sanctuaries & biosphere reserves": "0S0Pv3S-Zx4",
+      "__default_static_gk": "xZJiRHoQ2Uw",
+      // Computer
+      "__default_computer": "Ab8H3ZMpbPE",
+      // Current Affairs
+      "february": "G2RN1l12GzM",
+      "april": "U2SqUuphYEw",
+      "may": "YQ6llQabfTM",
+      "june": "sso-TwtN98U",
+      "september": "ubhD1kQKkfc",
+      "october": "nckkKElk5A4",
+      "olympics, asian & commonwealth games": "YnzU9h0FC80",
+      "cricket tournaments & winners": "YnzU9h0FC80",
+      "badminton, chess & tennis winners": "YnzU9h0FC80",
+      "__default_ca": "nckkKElk5A4"
+    };
+
+    function extractYouTubeVideoId(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      try {
+        const u = new URL(s.startsWith("http") ? s : "https://" + s);
+        if (u.hostname.includes("youtu.be")) {
+          return u.pathname.replace(/^\/+/, "").split("/")[0].slice(0, 11);
+        }
+        const v = u.searchParams.get("v");
+        if (v) return v.slice(0, 11);
+        const m = u.pathname.match(/\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
+        if (m) return m[1];
+      } catch {}
+      const fallback = s.match(/([a-zA-Z0-9_-]{11})/);
+      return fallback ? fallback[1] : "";
+    }
+
+    function loadCustomChapterVideos() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(CHAPTER_VIDEO_STORAGE_KEY) || "{}");
+        return obj && typeof obj === "object" ? obj : {};
+      } catch { return {}; }
+    }
+
+    function saveCustomChapterVideo(subId, chapter, videoId) {
+      const map = loadCustomChapterVideos();
+      const key = `${subId}::${chapter}`;
+      if (videoId) map[key] = videoId;
+      else delete map[key];
+      try { localStorage.setItem(CHAPTER_VIDEO_STORAGE_KEY, JSON.stringify(map)); } catch {}
+    }
+
+    function getChapterVideoId(sub, chapter) {
+      const subId = sub?.id || "";
+      const custom = loadCustomChapterVideos();
+      if (custom[`${subId}::${chapter}`]) return custom[`${subId}::${chapter}`];
+      const chLow = String(chapter || "").trim().toLowerCase();
+      if (CHAPTER_YOUTUBE_VIDEOS[`${subId}::${chLow}`]) return CHAPTER_YOUTUBE_VIDEOS[`${subId}::${chLow}`];
+      if (CHAPTER_YOUTUBE_VIDEOS[chLow]) return CHAPTER_YOUTUBE_VIDEOS[chLow];
+      // Section/topic smart fallback for GA & GS
+      if (subId === "ga" && Array.isArray(sub?.sections)) {
+        const sec = sub.sections.find(s => Array.isArray(s.chapters) && s.chapters.includes(chapter));
+        const sn = (sec?.name || "").toLowerCase();
+        if (sn.includes("history")) return "LPuWoqQNUuM";
+        if (sn.includes("geography")) return "vZvckhklhZU";
+        if (sn.includes("economy") || sn.includes("economic")) return "favybdH2VOY";
+        if (sn.includes("polity")) return "SBisjcRCMRY";
+      }
+      if (subId === "gs" && Array.isArray(sub?.sections)) {
+        const sec = sub.sections.find(s => Array.isArray(s.chapters) && s.chapters.includes(chapter));
+        const sn = (sec?.name || "").toLowerCase();
+        if (sn.includes("physics")) return "vMGNGpE-LSs";
+        if (sn.includes("chemistry")) return "EsLPhCOL_zM";
+        if (sn.includes("biology")) return "jrWhJSGb0h8";
+      }
+      return CHAPTER_YOUTUBE_VIDEOS[`__default_${subId}`] || "SBisjcRCMRY";
+    }
+
+    function openYoutubeVideoModal(sub, chapter) {
+      const existing = el("readerModal");
+      if (existing) existing.remove();
+      const videoId = getChapterVideoId(sub, chapter);
+      const isAdmin = profile?.role === "admin";
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1&playsinline=1`;
+
+      const modal = document.createElement("div");
+      modal.id = "readerModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="quiz-modal-box" style="max-width:860px;padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span class="tag">${escapeHtml(sub.title.split(' (')[0])} • VIDEO CLASS</span>
+            <button type="button" class="ghost" id="closeVideoModalBtn">Close ✕</button>
+          </div>
+          <h3 style="margin:10px 0 4px;font-size:17px;">▶️ ${escapeHtml(chapter)}</h3>
+          <div class="small">Playing inside ExamDesk — your study session stays in-app.</div>
+          <div class="yt-player-wrap">
+            <iframe id="examdeskYtFrame" src="${embedUrl}" title="${escapeHtml(chapter)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+          </div>
+          ${isAdmin ? `
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
+              <button type="button" class="ghost" id="btnToggleAdminVidEdit" style="font-size:12.5px;padding:6px 10px;">✏️ Edit Video Link (Admin)</button>
+              <div id="adminVidEditRow" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <input type="text" id="adminVidUrlInput" placeholder="Paste YouTube link or Video ID..." value="${escapeHtml(videoId)}" style="flex:1;min-width:200px;">
+                <button type="button" id="btnSaveAdminVid">Save Link</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      const closeModal = (fromPopState = false) => releaseModalHistory(modal, fromPopState);
+      registerModalHistory(modal, closeModal);
+      el("closeVideoModalBtn").addEventListener("click", () => closeModal(false));
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
+
+      if (isAdmin) {
+        el("btnToggleAdminVidEdit")?.addEventListener("click", () => {
+          el("adminVidEditRow")?.classList.toggle("hidden");
+        });
+        el("btnSaveAdminVid")?.addEventListener("click", () => {
+          const newId = extractYouTubeVideoId(el("adminVidUrlInput")?.value || "");
+          if (!newId) {
+            alert("Please enter a valid YouTube link or 11-character Video ID.");
+            return;
+          }
+          saveCustomChapterVideo(sub.id, chapter, newId);
+          const iframe = el("examdeskYtFrame");
+          if (iframe) iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(newId)}?rel=0&modestbranding=1&playsinline=1`;
+          el("adminVidEditRow")?.classList.add("hidden");
+        });
+      }
+    }
+
     function openChapterResourcesModal(sub, chapter, matches) {
       const existing = el("readerModal");
       if (existing) existing.remove();
@@ -4744,11 +5063,13 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
         </div>
       `;
       document.body.appendChild(modal);
-      el("closeModalBtn").addEventListener("click", () => modal.remove());
-      modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+      const closeModal = (fromPopState = false) => releaseModalHistory(modal, fromPopState);
+      registerModalHistory(modal, closeModal);
+      el("closeModalBtn").addEventListener("click", () => closeModal(false));
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
       modal.querySelectorAll("button[data-modal-open]").forEach(b => {
         b.addEventListener("click", () => {
-          modal.remove();
+          releaseModalHistory(modal, true);
           openContent(b.dataset.modalOpen);
         });
       });
@@ -4776,16 +5097,18 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
         </div>
       `;
       document.body.appendChild(modal);
-      el("closeModalBtn").addEventListener("click", () => modal.remove());
-      modal.addEventListener("click", e => { if (e.target === modal) modal.remove(); });
+      const closeModal = (fromPopState = false) => releaseModalHistory(modal, fromPopState);
+      registerModalHistory(modal, closeModal);
+      el("closeModalBtn").addEventListener("click", () => closeModal(false));
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
       el("btnModalAskAI").addEventListener("click", () => {
-        modal.remove();
+        closeModal(false);
         go("ai", false);
         const req = buildChapterAIRequest(sub, chapter);
         askExamDeskAI(req.prompt, false, req.display, req.caSearchQuery || "");
       });
       el("btnModalAllLib").addEventListener("click", () => {
-        modal.remove();
+        closeModal(false);
         openFilteredLibrary({
           type: sub.filterType || "",
           search: sub.searchTerm || "",
@@ -4794,11 +5117,18 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
       });
     }
 
-    function openSubjectSection(subId) {
+    function openSubjectSection(subId, opts = {}) {
       const sub = EXAM_SUBJECTS.find(s => s.id === subId);
       if (!sub) return;
+      const changedSub = edCurrentSubId !== subId;
+      edCurrentSubId = subId;
       renderSubjectSyllabus(sub);
-      go("subjectView");
+      if (!opts.fromPopState && edCurrentPage === "subjectView" && changedSub) {
+        try {
+          history.pushState({ edView: "subjectView", subId }, "", "#subjectView");
+        } catch {}
+      }
+      go("subjectView", true, opts);
     }
 
     function renderSubjectSyllabus(sub, activeSecIdx = 0, activeSubSecIdx = 0) {
@@ -4879,10 +5209,14 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
                       : ''
                   }</span>
                 </div>
-                <div class="chapter-btns">
-                  <button type="button" class="secondary" data-chap-notes="${escapeHtml(chap)}" data-sub-id="${sub.id}">Notes</button>
-                  <button type="button" style="background:var(--green);" data-chap-quiz="${escapeHtml(chap)}">🧩 Quiz</button>
-                  <button type="button" data-chap-ai="${escapeHtml(chap)}" data-sub-title="${escapeHtml(sub.title)}">✨ AI</button>
+                <div class="chap-menu-wrap">
+                  <button type="button" class="chap-menu-btn" data-chap-menu-btn="${escapeHtml(chap)}" aria-expanded="false" title="Chapter options">⋮</button>
+                  <div class="chap-menu-dropdown hidden" data-chap-menu-panel="${escapeHtml(chap)}">
+                    <button type="button" class="chap-menu-item" data-chap-watch="${escapeHtml(chap)}">▶️ Watch Video</button>
+                    <button type="button" class="chap-menu-item" data-chap-notes="${escapeHtml(chap)}" data-sub-id="${sub.id}">📄 Notes PDF</button>
+                    <button type="button" class="chap-menu-item" data-chap-quiz="${escapeHtml(chap)}">🧩 Practice Quiz</button>
+                    <button type="button" class="chap-menu-item" data-chap-ai="${escapeHtml(chap)}" data-sub-title="${escapeHtml(sub.title)}">✨ Ask AI</button>
+                  </div>
                 </div>
               </div>
             `;
@@ -4987,7 +5321,36 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
           const chapter = btn.dataset.chapAi;
           go("ai", false);
           const req = buildChapterAIRequest(sub, chapter);
-          askExamDeskAI(req.prompt, false, req.display);
+          askExamDeskAI(req.prompt, false, req.display, req.caSearchQuery || "");
+        });
+      });
+
+      host.querySelectorAll("button[data-chap-watch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const chapter = btn.dataset.chapWatch;
+          openYoutubeVideoModal(sub, chapter);
+        });
+      });
+
+      host.querySelectorAll("button[data-chap-menu-btn]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wrap = btn.closest(".chap-menu-wrap");
+          const panel = wrap?.querySelector(".chap-menu-dropdown");
+          const willOpen = panel ? panel.classList.contains("hidden") : false;
+          document.querySelectorAll(".chap-menu-dropdown").forEach(p => p.classList.add("hidden"));
+          document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+          if (panel && willOpen) {
+            panel.classList.remove("hidden");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      host.querySelectorAll(".chap-menu-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".chap-menu-dropdown").forEach(p => p.classList.add("hidden"));
+          document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
         });
       });
     }
@@ -5213,15 +5576,17 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
         return 'Match SSC CGL Tier-2 Computer Knowledge standard. Test OSI/TCP layers, protocols, SQL/DBMS, memory hierarchy, or shortcuts with close options.';
       }
       if (id === "ca") {
-        const months2026 = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-        const matchedMonth = months2026.find(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
-        if (matchedMonth) {
-          return `STRICT CURRENT AFFAIRS MONTH LOCK: Every question MUST strictly cover verified events, appointments, summits, schemes, awards, or sports from ${matchedMonth} 2026 ONLY. NEVER ask about earlier years (2022–2025) or other months.`;
-        }
+        const monthsList = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        const mIdx = monthsList.findIndex(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
         const now = new Date();
+        if (mIdx !== -1) {
+          const matchedMonth = monthsList[mIdx];
+          const targetYear = mIdx <= now.getMonth() ? now.getFullYear() : (now.getFullYear() - 1);
+          return `STRICT CURRENT AFFAIRS MONTH LOCK: Every question MUST strictly cover real, verified ${matchedMonth} ${targetYear} events ONLY across SSC & Railway categories (National & International events, Government schemes & policies, Appointments & resignations, Awards & honours, Sports, Defence exercises & developments, Science & technology, Banking & finance, Economy, Important days, Reports & indices, Summits & agreements). NEVER ask about other months or older years.`;
+        }
         const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
         const fmtMY = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-        return `STRICT CURRENT AFFAIRS RECENCY LOCK: Every question on "${chapter}" MUST strictly cover events from ONLY the last 10–12 months (${fmtMY(past)} to ${fmtMY(now)}). NEVER ask outdated 2022, 2023, or 2024 news.`;
+        return `STRICT CURRENT AFFAIRS RECENCY LOCK: Every question on "${chapter}" MUST strictly cover real, verified events from ONLY the latest 10–12 months (${fmtMY(past)} to ${fmtMY(now)}). NEVER ask outdated news older than 12 months.`;
       }
       return `Match UPSC Prelims, SSC CGL & RRB NTPC standard on "${chapter}". Include specific articles, chronology, sites, dynasties, treaties, or UPSC-style 2-statement ("Consider the following statements: 1... 2... Which is/are correct?") questions with close, tricky options. NEVER ask basic school trivia.`;
     }
@@ -5256,7 +5621,7 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
               prompt: compactPrompt,
               temperature: 0.5,
               jsonMode: true,
-              caSearchQuery: sub?.id === "ca" ? `India ${chapter} 2026 current affairs` : ""
+              caSearchQuery: sub?.id === "ca" ? buildCaSearchQuery(chapter) : ""
             })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -5351,15 +5716,16 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
       `;
       document.body.appendChild(modal);
 
-      const closeModal = () => {
+      const closeModal = (fromPopState = false) => {
         cancelled = true;
         abortCtrl.abort();
         if (loadTimer) clearInterval(loadTimer);
         stopQuizTimer();
-        modal.remove();
+        releaseModalHistory(modal, fromPopState);
       };
-      el("closeQuizModalBtn").addEventListener("click", closeModal);
-      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+      registerModalHistory(modal, closeModal);
+      el("closeQuizModalBtn").addEventListener("click", () => closeModal(false));
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
 
       const updateLoader = (pct, statusText, subText) => {
         if (cancelled) return;
@@ -5836,9 +6202,11 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
         return [];
       };
 
-      function createZeroRepeatQueue({ id, starters, getSig, prefetchThreshold, buildPrompt, validateItem }) {
+      function createZeroRepeatQueue({ id, starters, getSig, prefetchThreshold, buildPrompt, validateItem, enable7DayMix = false }) {
         const SEEN_KEY = `examdesk_home_seen_${id}_v1`;
+        const SEEN7D_KEY = `examdesk_home_seen7d_${id}_v1`;
         const BUF_KEY = `examdesk_home_buf_${id}_v1`;
+        const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
         const loadSet = () => {
           try {
@@ -5848,6 +6216,15 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
         };
         const saveSet = (setObj) => {
           try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(setObj).slice(-600))); } catch {}
+        };
+        const loadHistory7d = () => {
+          try {
+            const arr = JSON.parse(localStorage.getItem(SEEN7D_KEY) || "[]");
+            return Array.isArray(arr) ? arr.filter(e => e && e.sig) : [];
+          } catch { return []; }
+        };
+        const saveHistory7d = (arr) => {
+          try { localStorage.setItem(SEEN7D_KEY, JSON.stringify(arr.slice(-500))); } catch {}
         };
         const loadBuf = () => {
           try {
@@ -5860,12 +6237,43 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
         };
 
         const seen = loadSet();
+        let history7d = enable7DayMix ? loadHistory7d() : [];
+        let drawCount = 0;
+
+        const recycleExpired7d = () => {
+          if (!enable7DayMix) return;
+          const now = Date.now();
+          const kept = [];
+          const bufSigs = new Set(buffer.map(x => normalizeQuestionTextKey(getSig(x))));
+          let changed = false;
+          for (const entry of history7d) {
+            if (now - (entry.seenAt || 0) >= SEVEN_DAYS_MS) {
+              seen.delete(entry.sig);
+              if (entry.item && validateItem(entry.item) && !bufSigs.has(entry.sig)) {
+                bufSigs.add(entry.sig);
+                buffer.push(entry.item);
+              }
+              changed = true;
+            } else {
+              kept.push(entry);
+            }
+          }
+          if (changed) {
+            history7d = kept;
+            saveHistory7d(history7d);
+            saveSet(seen);
+            saveBuf(buffer);
+          }
+        };
+
         let buffer = loadBuf().filter(it => {
           const sig = normalizeQuestionTextKey(getSig(it));
           return sig && !seen.has(sig);
         });
 
-        // Seed only unseen starters if buffer is empty and user hasn't exhausted them
+        if (enable7DayMix) recycleExpired7d();
+
+        // Seed only unseen starters if buffer is empty
         if (buffer.length === 0) {
           const unseenStarters = shuffleArray(starters.slice()).filter(it => {
             const sig = normalizeQuestionTextKey(getSig(it));
@@ -5901,7 +6309,33 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
           return inFlight;
         };
 
+        const pickRecent6dItem = () => {
+          if (!enable7DayMix || !history7d.length) return null;
+          const now = Date.now();
+          const eligible = history7d
+            .filter(e => e.item && validateItem(e.item) && (now - (e.seenAt || 0) < SEVEN_DAYS_MS))
+            .sort((a, b) => (a.lastRevisedAt || a.seenAt || 0) - (b.lastRevisedAt || b.seenAt || 0));
+          if (!eligible.length) return null;
+          const chosen = eligible[0];
+          chosen.lastRevisedAt = now;
+          saveHistory7d(history7d);
+          return chosen.item;
+        };
+
         const next = async () => {
+          if (enable7DayMix) recycleExpired7d();
+          const slotIn10 = drawCount % 10;
+          drawCount++;
+
+          // 3 out of every 10 cards come from the previous 6 days for spaced repetition
+          if (enable7DayMix && (slotIn10 === 2 || slotIn10 === 5 || slotIn10 === 8)) {
+            const revItem = pickRecent6dItem();
+            if (revItem) {
+              if (buffer.length <= prefetchThreshold) refill();
+              return revItem;
+            }
+          }
+
           buffer = buffer.filter(it => {
             const sig = normalizeQuestionTextKey(getSig(it));
             return sig && !seen.has(sig);
@@ -5916,12 +6350,23 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
               return sig && !seen.has(sig);
             });
           }
-          if (buffer.length === 0) return null;
+          if (buffer.length === 0) {
+            // Graceful fallback if AI is offline/rate-limited
+            const revFallback = pickRecent6dItem();
+            if (revFallback) return revFallback;
+            return starters.length ? starters[Math.floor(Math.random() * starters.length)] : null;
+          }
           const item = buffer.shift();
           const sig = normalizeQuestionTextKey(getSig(item));
           if (sig) {
             seen.add(sig);
             saveSet(seen);
+            if (enable7DayMix) {
+              const now = Date.now();
+              history7d = history7d.filter(e => e.sig !== sig);
+              history7d.push({ sig, item, seenAt: now, lastRevisedAt: now });
+              saveHistory7d(history7d);
+            }
           }
           saveBuf(buffer);
           if (buffer.length <= prefetchThreshold) {
@@ -6162,6 +6607,7 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
 
       const fcQueue = createZeroRepeatQueue({
         id: "flashcard",
+        enable7DayMix: true,
         starters: FLASHCARD_STARTERS,
         getSig: x => x?.q,
         prefetchThreshold: 3,
@@ -6262,6 +6708,7 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
 
       const trapQueue = createZeroRepeatQueue({
         id: "trap",
+        enable7DayMix: true,
         starters: TRAP_STARTERS,
         getSig: x => `${x?.lHead || ""} vs ${x?.rHead || ""}`,
         prefetchThreshold: 3,
@@ -6326,6 +6773,7 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
 
       const hackQueue = createZeroRepeatQueue({
         id: "hack",
+        enable7DayMix: true,
         starters: HACK_STARTERS,
         getSig: x => x?.title,
         prefetchThreshold: 3,
@@ -7236,10 +7684,11 @@ Use ONLY verified ${matchedMonth} 2026 facts and the attached live news headline
       `;
       document.body.appendChild(modal);
 
-      const closeEdit = () => modal.remove();
-      el("closeEditModalBtn").addEventListener("click", closeEdit);
-      el("cancelEditBtn").addEventListener("click", closeEdit);
-      modal.addEventListener("click", e => { if (e.target === modal) closeEdit(); });
+      const closeEdit = (fromPopState = false) => releaseModalHistory(modal, fromPopState);
+      registerModalHistory(modal, closeEdit);
+      el("closeEditModalBtn").addEventListener("click", () => closeEdit(false));
+      el("cancelEditBtn").addEventListener("click", () => closeEdit(false));
+      modal.addEventListener("click", e => { if (e.target === modal) closeEdit(false); });
 
       el("editContentForm").addEventListener("submit", async ev => {
         ev.preventDefault();
@@ -7429,8 +7878,43 @@ ${ADMIN_SUPABASE_SQL}`);
       renderStudentListFiltered();
     }
 
+    /* Global click handler to close open chapter ⋮ menus */
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".chap-menu-wrap")) {
+        document.querySelectorAll(".chap-menu-dropdown").forEach(p => p.classList.add("hidden"));
+        document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+      }
+    });
+
+    /* Phone Back Button stays inside ExamDesk */
+    window.addEventListener("popstate", (e) => {
+      if (edActiveModalCloser && el("readerModal")) {
+        const closer = edActiveModalCloser;
+        closer(true);
+        return;
+      }
+      const openMenus = document.querySelectorAll(".chap-menu-dropdown:not(.hidden)");
+      if (openMenus.length) {
+        openMenus.forEach(p => p.classList.add("hidden"));
+        document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+      }
+      const st = e.state || {};
+      if (st.edView === "subjectView" && st.subId) {
+        openSubjectSection(st.subId, { fromPopState: true });
+      } else if (st.edView) {
+        go(st.edView, false, { fromPopState: true });
+      } else {
+        go("home", false, { fromPopState: true });
+      }
+    });
+
     /* Bootstrap */
     document.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (!history.state || !history.state.edView) {
+          history.replaceState({ edView: "home" }, "", "#home");
+        }
+      } catch {}
       initTheme();
       mountApp();
       updateThemeIcon();
