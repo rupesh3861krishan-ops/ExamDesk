@@ -3623,7 +3623,7 @@
                 <!-- TAB 1B: CHAPTER YOUTUBE VIDEO LINKS -->
                 <div id="adminTabVideos" class="card hidden">
                   <h3 style="margin-top:0;">▶️ Chapter YouTube Video Links</h3>
-                  <p class="small">Paste a chapter-specific YouTube link below. Videos play strictly inside ExamDesk with zero unrelated one-shot fallbacks.</p>
+                  <p class="small">Add one or multiple chapter-specific YouTube links below (or paste multiple links separated by commas/newlines). Videos play strictly inside ExamDesk.</p>
                   <div class="grid">
                     <div class="field">
                       <label for="vidSubSelect">1. Subject</label>
@@ -3638,16 +3638,30 @@
                       <select id="vidChapSelect"></select>
                     </div>
                   </div>
+                  <div class="grid">
+                    <div class="field">
+                      <label for="vidLabelInput">4. Video Title / Part Label (optional)</label>
+                      <input id="vidLabelInput" type="text" placeholder="e.g. Part 1: Concept / Revision">
+                    </div>
+                    <div class="field">
+                      <label for="vidTeacherInput">5. Teacher / Channel (optional)</label>
+                      <input id="vidTeacherInput" type="text" placeholder="e.g. Parmar Sir / Bhutesh Sir">
+                    </div>
+                  </div>
                   <div class="field">
-                    <label for="vidUrlInput">4. YouTube Link or Video ID</label>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                      <input id="vidUrlInput" type="text" placeholder="https://www.youtube.com/watch?v=... or youtu.be/..." style="flex:1;min-width:220px;">
-                      <button type="button" id="btnSaveAdminChapterVid">Save Video Link</button>
-                      <button type="button" class="ghost" id="btnRemoveAdminChapterVid">Remove Link</button>
+                    <label for="vidUrlInput">6. YouTube Link(s) or Video ID(s)</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
+                      <textarea id="vidUrlInput" rows="2" placeholder="Paste 1 or multiple YouTube links (separated by new line or comma)..." style="flex:1;min-width:220px;"></textarea>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="btnSaveAdminChapterVid">+ Add Video(s)</button>
+                        <button type="button" class="ghost" id="btnRemoveAdminChapterVid">Clear Custom Videos</button>
+                      </div>
                     </div>
                   </div>
                   <div id="adminVideoNotice"></div>
-                  <h4 style="margin:18px 0 8px;">Linked Chapter Videos</h4>
+                  <h4 style="margin:18px 0 8px;">Videos for Selected Chapter</h4>
+                  <div id="adminSelectedChapterVideos" class="small" style="margin-bottom:16px;">Select a chapter above.</div>
+                  <h4 style="margin:18px 0 8px;">All Admin-Linked Chapter Videos</h4>
                   <div id="adminLinkedVideosList" class="small">Loading...</div>
                 </div>
 
@@ -4919,21 +4933,60 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
       return fallback ? fallback[1] : "";
     }
 
+    function normalizeCustomVideoList(rawVal) {
+      if (!rawVal) return [];
+      if (typeof rawVal === "string") {
+        const id = extractYouTubeVideoId(rawVal);
+        return id ? [{ label: "Video 1", id, teacher: "Admin Linked" }] : [];
+      }
+      if (Array.isArray(rawVal)) {
+        const out = [];
+        const seen = new Set();
+        rawVal.forEach((item, idx) => {
+          const id = extractYouTubeVideoId(typeof item === "string" ? item : item?.id);
+          if (id && !seen.has(id)) {
+            seen.add(id);
+            out.push({
+              label: (typeof item === "object" && item?.label) ? String(item.label).trim() : `Video ${out.length + 1}`,
+              id,
+              teacher: (typeof item === "object" && item?.teacher) ? String(item.teacher).trim() : "Admin Linked"
+            });
+          }
+        });
+        return out;
+      }
+      return [];
+    }
+
     function loadCustomChapterVideos() {
       const map = {};
       try {
         const localObj = JSON.parse(localStorage.getItem(CHAPTER_VIDEO_STORAGE_KEY) || "{}");
-        if (localObj && typeof localObj === "object") Object.assign(map, localObj);
+        if (localObj && typeof localObj === "object") {
+          for (const [k, v] of Object.entries(localObj)) {
+            const norm = normalizeCustomVideoList(v);
+            if (norm.length) map[k] = norm;
+          }
+        }
       } catch {}
       // Also read any synced video items from Supabase content table
       if (Array.isArray(items)) {
         for (const it of items) {
           if (it && it.type === "video" && it.published !== false) {
-            const vid = extractYouTubeVideoId(it.file_path || "");
-            const chMatch = String(it.body || "").match(/\[Chapter:\s*([^\]]+)\]/i);
+            const bodyStr = String(it.body || "");
+            const chMatch = bodyStr.match(/\[Chapter:\s*([^\]]+)\]/i);
             const chName = (chMatch ? chMatch[1] : it.title || "").trim();
-            if (vid && it.subject && chName) {
-              map[`${it.subject}::${chName}`] = vid;
+            if (!it.subject || !chName) continue;
+            let parsedList = [];
+            const jsonMatch = bodyStr.match(/\[VIDEOS_JSON:([\s\S]*?)\]/i);
+            if (jsonMatch) {
+              try { parsedList = normalizeCustomVideoList(JSON.parse(jsonMatch[1])); } catch {}
+            }
+            if (!parsedList.length) {
+              parsedList = normalizeCustomVideoList(it.file_path || "");
+            }
+            if (parsedList.length) {
+              map[`${it.subject}::${chName}`] = parsedList;
             }
           }
         }
@@ -4941,13 +4994,13 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
       return map;
     }
 
-    async function saveCustomChapterVideo(subId, chapter, videoId) {
-      const cleanId = extractYouTubeVideoId(videoId);
+    async function saveCustomChapterVideosList(subId, chapter, videoEntries) {
+      const cleanList = normalizeCustomVideoList(videoEntries);
       const localMap = (() => {
         try { return JSON.parse(localStorage.getItem(CHAPTER_VIDEO_STORAGE_KEY) || "{}") || {}; } catch { return {}; }
       })();
       const key = `${subId}::${chapter}`;
-      if (cleanId) localMap[key] = cleanId;
+      if (cleanList.length) localMap[key] = cleanList;
       else delete localMap[key];
       try { localStorage.setItem(CHAPTER_VIDEO_STORAGE_KEY, JSON.stringify(localMap)); } catch {}
 
@@ -4955,14 +5008,14 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
       if (db && profile?.role === "admin") {
         try {
           const existing = (allAdminItems || []).find(x => x.type === "video" && x.subject === subId && (x.title === chapter || String(x.body || "").includes(`[Chapter: ${chapter}]`)));
-          if (cleanId) {
+          if (cleanList.length) {
             const payload = {
               title: chapter,
               subject: subId,
               exam: "Both",
               type: "video",
-              body: `[Chapter: ${chapter}] YouTube Video`,
-              file_path: `https://www.youtube.com/watch?v=${cleanId}`,
+              body: `[Chapter: ${chapter}] [VIDEOS_JSON:${JSON.stringify(cleanList)}]`,
+              file_path: `https://www.youtube.com/watch?v=${cleanList[0].id}`,
               published: true
             };
             if (existing?.id) {
@@ -4979,18 +5032,1130 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
       }
     }
 
-    function getChapterVideoId(sub, chapter) {
+    async function addCustomChapterVideos(subId, chapter, rawUrlsText, customLabel = "", customTeacher = "") {
+      const rawTokens = String(rawUrlsText || "").split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      const newIds = [];
+      const seenNew = new Set();
+      for (const tok of rawTokens) {
+        const vid = extractYouTubeVideoId(tok);
+        if (vid && !seenNew.has(vid)) {
+          seenNew.add(vid);
+          newIds.push(vid);
+        }
+      }
+      if (!newIds.length) return 0;
+
+      const existingMap = loadCustomChapterVideos();
+      const currentList = (existingMap[`${subId}::${chapter}`] || []).slice();
+      const existingIds = new Set(currentList.map(v => v.id));
+
+      let added = 0;
+      newIds.forEach((vid) => {
+        if (!existingIds.has(vid)) {
+          existingIds.add(vid);
+          const partNum = currentList.length + 1;
+          const label = customLabel
+            ? (newIds.length > 1 ? `${customLabel} (${added + 1})` : customLabel)
+            : `Part ${partNum}`;
+          currentList.push({
+            label,
+            id: vid,
+            teacher: customTeacher || "Admin Linked"
+          });
+          added++;
+        }
+      });
+      await saveCustomChapterVideosList(subId, chapter, currentList);
+      return added;
+    }
+
+    const CHAPTER_YOUTUBE_VIDEOS = {
+      // Mathematics — Section A: Number System & Simplification
+      "maths::Number System": [
+        { label: "Part 1: Number System", id: "YrQe3_YbCqg", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 2: Number System", id: "kMl1Rbl6wm8", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 3: Classification", id: "C-_Z0U2g79A", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 4: Base Conversion", id: "KK80DIROly0", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Divisibility Rules": [
+        { label: "Divisibility Rules", id: "V98bvvXqfgA", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Remainder Theorem": [
+        { label: "Remainder Theorem", id: "AKM7d8J-BSQ", teacher: "Aditya Ranjan Sir" }
+      ],
+      "maths::Unit Digit & Factors": [
+        { label: "Part 1: Unit Digit", id: "ndBtv2m7r9s", teacher: "Aditya Ranjan Sir" },
+        { label: "Part 2: Factors (Part 1)", id: "8FN2ldLt-jw", teacher: "Aditya Ranjan Sir" },
+        { label: "Part 3: Factors (Part 2)", id: "BZ1_RQazajY", teacher: "Aditya Ranjan Sir" }
+      ],
+      "maths::HCF & LCM": [
+        { label: "HCF & LCM (All Types)", id: "faBOc_VVBQs", teacher: "Aditya Ranjan Sir" }
+      ],
+      "maths::Simplification & BODMAS": [
+        { label: "Simplification & BODMAS", id: "-AmxoCo9egk", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Surds & Indices": [
+        { label: "Surds & Indices", id: "vC1Q-nfKV8Q", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Decimal Fractions": [
+        { label: "Decimal & Fraction Concepts", id: "-WR2QTT6KEM", teacher: "Parmar SSC" }
+      ],
+      "maths::Recurring Decimals": [
+        { label: "Recurring Decimals Concepts", id: "-WR2QTT6KEM", teacher: "Parmar SSC" }
+      ],
+
+      // Mathematics — Section B: Commercial Arithmetic
+      "maths::Percentage": [
+        { label: "Part 1: Complete Percentage", id: "uEou5LVZPHw", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 2: Quick Revision", id: "7MgG2vrt758", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Profit & Loss": [
+        { label: "Part 1: Complete Profit & Loss", id: "GdNPL1BviKU", teacher: "Bhutesh Sir (PARMAR SSC)" },
+        { label: "Part 2: Dishonest Shopkeeper", id: "chIHWb0VT5M", teacher: "Bhutesh Sir (PARMAR CLIPS)" }
+      ],
+      "maths::Discount": [
+        { label: "Discount Concepts + Types", id: "yNpaUFdl8Cw", teacher: "Aditya Ranjan Sir" }
+      ],
+      "maths::Simple Interest (SI)": [
+        { label: "Part 1: Complete Simple Interest", id: "i-D_BEIV64E", teacher: "Bhutesh Sir (PARMAR SSC)" },
+        { label: "Part 2: Installments (SI & CI)", id: "LyQZd-5TAaE", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Compound Interest (CI)": [
+        { label: "Part 1: Complete Compound Interest", id: "lXqjrJ8CbXQ", teacher: "Bhutesh Sir (PARMAR SSC)" },
+        { label: "Part 2: Installments (SI & CI)", id: "LyQZd-5TAaE", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Ratio & Proportion": [
+        { label: "Ratio & Proportion", id: "M7mi9Redm20", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Partnership": [
+        { label: "Partnership", id: "z56uboRBV2s", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Problems on Ages": [
+        { label: "Problems on Ages", id: "iLfkCFtXqjI", teacher: "Aditya Ranjan Sir" }
+      ],
+      "maths::Mixture & Alligation": [
+        { label: "Mixture & Alligation", id: "VPRC6yrKsyg", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Average": [
+        { label: "Part 1: Average Concepts", id: "O4rkXanBNp8", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 2: Average in AP", id: "qOE12-rfwwQ", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Time & Work": [
+        { label: "Time & Work", id: "Aykuz2qVoyA", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Pipes & Cisterns": [
+        { label: "Pipes & Cisterns", id: "4d1t296rdQw", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Time, Speed & Distance": [
+        { label: "Part 1: General Concepts", id: "LKLLCqsWpIo", teacher: "Bhutesh Sir (PARMAR SSC)" },
+        { label: "Part 2: Relative Speed", id: "VAnz1FS2BXc", teacher: "Bhutesh Sir (PARMAR CLIPS)" },
+        { label: "Part 3: Linear & Circular Races", id: "XB8JehoduoI", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Problems on Trains": [
+        { label: "Problems on Trains", id: "eWyIL_FoF5M", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Boats & Streams": [
+        { label: "Boats & Streams", id: "vntJDZkjYB0", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+
+      // Mathematics — Section C: Advance Maths
+      "maths::Algebra": [
+        { label: "Complete Algebra", id: "Dp71SV3Hizo", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Linear Equations": [
+        { label: "Linear Equations", id: "9BhRLvyCUQM", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Quadratic Equations": [
+        { label: "Quadratic Equations", id: "kw_HTMHBn6Q", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Trigonometry": [
+        { label: "Part 1: All Concepts", id: "fQwiypApAPM", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 2: Complete Revision", id: "sucJgFbXIf4", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Heights & Distances": [
+        { label: "Part 1: Height & Distance", id: "u1U23qyXx0w", teacher: "Maths Mania" },
+        { label: "Part 2: Basic to Advanced", id: "-LOU_taW_D4", teacher: "Maths Mania" }
+      ],
+      "maths::Lines & Angles": [
+        { label: "Lines & Angles", id: "PUngRAlGje8", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Triangles": [
+        { label: "Complete Triangles", id: "i5tC2J_cSEg", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Circles": [
+        { label: "Complete Circles", id: "miEC2CUvAgc", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Polygons & Quadrilaterals": [
+        { label: "Polygons & Quadrilaterals", id: "PUngRAlGje8", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Mensuration 2D": [
+        { label: "Complete Mensuration 2D", id: "DhmYVzNm1eA", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Mensuration 3D": [
+        { label: "Complete Mensuration 3D", id: "Sdt4s37uIRM", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+      "maths::Coordinate Geometry": [
+        { label: "Coordinate Geometry", id: "H82IlzPWkIg", teacher: "Bhutesh Sir (PARMAR SSC)" }
+      ],
+
+      // Mathematics — Section D: Statistics, Probability & DI
+      "maths::Bar Graph & Line Graph DI": [
+        { label: "Part 1: Complete DI", id: "CxuYpoEyK5M", teacher: "Aditya Ranjan Sir" },
+        { label: "Part 2: Bar, Line & Mixed DI", id: "IqBEKSzo2Y4", teacher: "Aditya Ranjan Sir" }
+      ],
+      "maths::Pie Chart & Table DI": [
+        { label: "Part 1: Pie Chart & Bar DI", id: "VknbMLNXXBY", teacher: "Aditya Ranjan Sir" },
+        { label: "Part 2: Table & Pie DI", id: "IqBEKSzo2Y4", teacher: "Aditya Ranjan Sir" }
+      ],
+      "maths::Mean, Median & Mode": [
+        { label: "Part 1: Mean, Median & Mode", id: "O6kBwWhFUYs", teacher: "Bhutesh Sir (PARMAR SSC)" },
+        { label: "Part 2: Complete Statistics", id: "_gUZjiqGnS0", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Variance & Standard Deviation": [
+        { label: "Part 1: Variance & SD", id: "_gUZjiqGnS0", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 2: Standard Deviation", id: "GNj-yIlnLcc", teacher: "Gagan Pratap Sir" }
+      ],
+      "maths::Elementary Probability": [
+        { label: "Part 1: Probability", id: "FCCc4gP8XRo", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 2: Probability", id: "T6EWjFXmx3E", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+      "maths::Permutation & Combination": [
+        { label: "Part 1: P&C Basics", id: "G94uHr-X0e8", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 2: Permutations", id: "X0M6WTTKXhY", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 3: Combinations", id: "Y1FXf62Z_OU", teacher: "Bhutesh Sir (e1 coaching)" },
+        { label: "Part 4: Advanced P&C", id: "huOvOZPVcvY", teacher: "Bhutesh Sir (e1 coaching)" }
+      ],
+
+      // Reasoning — Section A: Verbal & Number Reasoning
+      "reasoning::Analogy": [
+        { label: "Part 1: Analogy (New Pattern One Shot)", id: "2x7GdSIsNTg", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Analogy (FRB 2026 One Shot)", id: "28AKohgTsW0", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Classification (Odd One Out)": [
+        { label: "Part 1: Classification Complete Concept", id: "r-I5S6XGEao", teacher: "Bharat Sir (Careerwill)" },
+        { label: "Part 2: Odd One Out Concepts", id: "Ma_Fbu70bl8", teacher: "Sahil Tiwari Sir (Adda247)" }
+      ],
+      "reasoning::Number Series": [
+        { label: "Part 1: Number & Letter Series (FRB 2026)", id: "SMQ8KKjIQCk", teacher: "Kamal Sir (PARMAR SSC)" },
+        { label: "Part 2: Complete Series Revision", id: "Dm2-ndUlhW0", teacher: "Kamal Sir (e1 coaching)" }
+      ],
+      "reasoning::Letter Series": [
+        { label: "Part 1: Letter Series Concepts", id: "CLGmsmuNx7E", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Alphabetical Series", id: "KWOgETD7Pwg", teacher: "Maths Mania" }
+      ],
+      "reasoning::Missing Number": [
+        { label: "Part 1: Alphabet & Missing Number", id: "N96tjx-59v0", teacher: "Kamal Sir (e1 coaching)" },
+        { label: "Part 2: Missing Number Concepts", id: "W08AHQRZFpE", teacher: "Vinay Sir (Adda247)" }
+      ],
+      "reasoning::Coding-Decoding": [
+        { label: "Part 1: Coding-Decoding Concepts", id: "Ju0Mk46wZno", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Coding-Decoding (FRB 2026 One Shot)", id: "7sTLzmyrR9k", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Blood Relations": [
+        { label: "Part 1: Blood Relations (FRB 2026 One Shot)", id: "vHlo2OvJXxk", teacher: "Kamal Sir (PARMAR SSC)" },
+        { label: "Part 2: Blood Relations Quick Revision", id: "rknj5SOvTGU", teacher: "Kamal Sir (e1 coaching)" }
+      ],
+      "reasoning::Direction & Distance Sense": [
+        { label: "Part 1: Direction & Distance One Shot", id: "qShYJQWBkgk", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Direction & Distance (FRB 2026)", id: "OyKIg1zJ4Gs", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Order & Ranking": [
+        { label: "Part 1: Order & Ranking One Shot", id: "V-Z_USTfbW8", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Order & Ranking (FRB 2026)", id: "JWMPPY-z_W0", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Sitting Arrangement": [
+        { label: "Part 1: Sitting Arrangement Basic", id: "pjrdncPeeEU", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Sitting Arrangement (FRB 2026)", id: "2cpHv7Lh_38", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Mathematical Operations": [
+        { label: "Part 1: Mathematical Operations (FRB 2026)", id: "jr_zmpBCKJU", teacher: "Kamal Sir (PARMAR SSC)" },
+        { label: "Part 2: Mathematical Operations Revision", id: "f9cGaU5Q35g", teacher: "Kamal Sir (e1 coaching)" }
+      ],
+      "reasoning::Dictionary Order & Word Formation": [
+        { label: "Part 1: Dictionary & Word Formation", id: "fQDeaTkuIlQ", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Meaningful Word Formation", id: "pvB5Cy5FPvc", teacher: "Maths Mania" }
+      ],
+
+      // Reasoning — Section B: Logical & Analytical Reasoning
+      "reasoning::Syllogism": [
+        { label: "Part 1: Syllogism One Shot", id: "rakKZFIe9EM", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Syllogism (FRB 2026 One Shot)", id: "JJztEJRxxVM", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Venn Diagrams": [
+        { label: "Part 1: Venn Diagram One Shot", id: "aIBay0B6Cs4", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Venn Diagram Concepts", id: "dbLlP22xcFI", teacher: "Vikramjeet Sir" }
+      ],
+      "reasoning::Statement & Assumptions": [
+        { label: "Part 1: Analytical Reasoning One Shot", id: "K83uBTBwb0c", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Statement & Assumptions", id: "NkNe45zUuTo", teacher: "Maths Mania" }
+      ],
+      "reasoning::Statement & Conclusions": [
+        { label: "Part 1: Analytical Reasoning One Shot", id: "K83uBTBwb0c", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Statement & Conclusions", id: "Eca9-4j7yeE", teacher: "Maths Mania" }
+      ],
+      "reasoning::Statement & Arguments": [
+        { label: "Part 1: Statement All Chapters One Shot", id: "dqkNuxW19Xk", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Analytical Reasoning (FRB 2026)", id: "cgpdhnvP1E8", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Cause & Effect": [
+        { label: "Part 1: Analytical Reasoning One Shot", id: "KrrBaKEfeR4", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Analytical Reasoning (FRB 2026)", id: "cgpdhnvP1E8", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Assertion & Reason": [
+        { label: "Part 1: Assertion & Reason Concepts", id: "qCEiQjnrboU", teacher: "Kamal Sir (PARMAR SSC)" },
+        { label: "Part 2: Analytical Reasoning One Shot", id: "K83uBTBwb0c", teacher: "Piyush Varshney Sir" }
+      ],
+      "reasoning::Data Sufficiency": [
+        { label: "Data Sufficiency Concepts", id: "vZVxTTY8q3k", teacher: "Maths Mania" }
+      ],
+      "reasoning::Inequalities": [
+        { label: "Part 1: Inequality One Shot 2026", id: "yDsh6abKFjw", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Complete Inequalities", id: "XKjScM2t0Zk", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Calendar": [
+        { label: "Part 1: Calendar One Shot", id: "QAQu7Gt1iRo", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Calendar One Shot", id: "YduXr6ebqRU", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Clock": [
+        { label: "Part 1: Clock Reasoning One Shot", id: "DmdHVxTVx9o", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Clock Reasoning One Shot", id: "apW9xro9w04", teacher: "Kamal Sir (PARMAR SSC)" },
+        { label: "Part 3: All Types of Clock Questions", id: "2AUYkNAf7OQ", teacher: "Maths Mania" }
+      ],
+
+      // Reasoning — Section C: Non-Verbal & Spatial Reasoning
+      "reasoning::Dice": [
+        { label: "Part 1: Dice One Shot 2026", id: "sJiEVDLmSys", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Unfolding of Dice", id: "hlettPzYZ34", teacher: "Maths Mania" }
+      ],
+      "reasoning::Cube Cutting": [
+        { label: "Part 1: Cube & Cuboid Full Introduction", id: "JRQ3_CAEHSg", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Cube One Shot", id: "e5m3QMGm3tE", teacher: "Sahil Tiwari Sir (Adda247)" }
+      ],
+      "reasoning::Counting of Figures": [
+        { label: "Part 1: Counting of Figures One Shot 2026", id: "ASkUM0jPN8U", teacher: "Piyush Varshney Sir" },
+        { label: "Part 2: Counting of Figures (FRB 2026)", id: "wZuRSsoXw5k", teacher: "Kamal Sir (PARMAR SSC)" }
+      ],
+      "reasoning::Mirror Image": [
+        { label: "Part 1: Mirror & Water Image", id: "Lw7OPUWicQ8", teacher: "Sahil Tiwari Sir (Adda247)" },
+        { label: "Part 2: Non-Verbal Reasoning One Shot", id: "sOdQQjEQUWA", teacher: "Piyush Varshney Sir" }
+      ],
+      "reasoning::Water Image": [
+        { label: "Part 1: Water & Mirror Image", id: "nUIDOEL0S4E", teacher: "Vikramjeet Sir (SelectionWay)" },
+        { label: "Part 2: Mirror & Water Image Concepts", id: "NwWm-n8pblc", teacher: "Shobhit Bhardwaj Sir (RWA)" }
+      ],
+      "reasoning::Paper Folding & Cutting": [
+        { label: "Part 1: Paper Folding & Cutting", id: "5K8ZXBezMQI", teacher: "Shobhit Bhardwaj Sir (RWA)" },
+        { label: "Part 2: Paper Folding & Cutting", id: "54UMaqjs-QM", teacher: "Vikramjeet Sir (SelectionWay)" }
+      ],
+      "reasoning::Embedded Figures": [
+        { label: "Part 1: Embedded Figures", id: "7bLPmOphnS8", teacher: "Vikramjeet Sir (SelectionWay)" },
+        { label: "Part 2: Embedded Figure Concepts", id: "RdrCED6xq4Y", teacher: "Shobhit Bhardwaj Sir (RWA)" }
+      ],
+      "reasoning::Figure Completion & Series": [
+        { label: "Part 1: Non-Verbal Series (FRB 2026)", id: "XHXOwF4hfw4", teacher: "Kamal Sir (PARMAR SSC)" },
+        { label: "Part 2: Figure Series Problems", id: "9wRb2qnoZmg", teacher: "Maths Mania" }
+      ],
+
+      // English — Section A: Core Grammar & Usage
+      "english::Noun": [
+        { label: "Part 1: Noun Complete Concept", id: "Z_jlvxQEGHA", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Noun in One Video", id: "jlGImtAkl_g", teacher: "Rani Ma'am" },
+        { label: "Part 3: Noun Full Concept", id: "0sC-fLY1WiM", teacher: "Nimisha Bansal Ma'am" }
+      ],
+      "english::Pronoun": [
+        { label: "Part 1: Pronoun Complete Concept", id: "rN5-V5RJslU", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Pronoun (Basic to Advance)", id: "EqQ18WlMa3s", teacher: "Rani Ma'am" },
+        { label: "Part 3: Pronoun Concepts", id: "8OTsTVlKokA", teacher: "Nimisha Bansal Ma'am" }
+      ],
+      "english::Subject-Verb Agreement (Syntax)": [
+        { label: "Part 1: Subject-Verb Agreement Complete", id: "yqqhv9t0WSE", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Subject-Verb Agreement Marathon", id: "-d-8cBkE77k", teacher: "Nimisha Bansal Ma'am" },
+        { label: "Part 3: Subject-Verb Agreement in 3 Hours", id: "7FWOB_QJES8", teacher: "Rani Ma'am" }
+      ],
+      "english::Tenses": [
+        { label: "Part 1: Complete Tenses", id: "RA94k_N0FA8", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: All Tenses in 4 Hours", id: "mly5surR8ec", teacher: "Rani Ma'am" },
+        { label: "Part 3: Tenses Marathon", id: "GkGPXYMKLWw", teacher: "Nimisha Bansal Ma'am" }
+      ],
+      "english::Conditional Sentences": [
+        { label: "Part 1: Conditionals Complete Chapter", id: "ttQPuSWSaDk", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Conditional Sentences", id: "KT0PSdENsXQ", teacher: "Rani Ma'am" }
+      ],
+      "english::Verb (Finite & Non-Finite)": [
+        { label: "Part 1: Complete Verb Chapter", id: "MgQxizsVmwQ", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Finite vs Non-Finite Verbs", id: "JDLcYKS0PTU", teacher: "Tarun Grover Sir" },
+        { label: "Part 3: Gerunds, Infinitives & Participles", id: "RtgxPZ5oljk", teacher: "Rani Ma'am" },
+        { label: "Part 4: Complete Verb Concepts", id: "evk85DOEdj8", teacher: "Aman Sir" }
+      ],
+      "english::Adjective": [
+        { label: "Part 1: Adjectives Complete Concept", id: "9-dFEBkaWi4", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Adjective in 2 Hours", id: "6CIModa7Mw4", teacher: "Rani Ma'am" },
+        { label: "Part 3: Complete Adjective Concepts", id: "j6BGg9QH7jA", teacher: "Aman Sir" }
+      ],
+      "english::Adverb": [
+        { label: "Adverb Complete Chapter", id: "rRivEur4rOU", teacher: "Tarun Grover Sir" }
+      ],
+      "english::Degree of Comparison": [
+        { label: "Part 1: Degree of Adjective", id: "xpwlNGmMcFM", teacher: "Rani Ma'am" },
+        { label: "Part 2: Degrees of Comparison", id: "4zCGUdMd3bw", teacher: "Persona Institute" }
+      ],
+      "english::Prepositions": [
+        { label: "Part 1: Prepositions Complete Chapter", id: "vC2_hacfr7I", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Preposition Complete Concepts", id: "giJwWSd5Rjg", teacher: "Aman Sir" }
+      ],
+      "english::Fixed Prepositions": [
+        { label: "Part 1: Fixed Preposition for Beginners", id: "brx_HKIssT8", teacher: "Rani Ma'am" },
+        { label: "Part 2: Top 100 Fixed Prepositions", id: "FB24EooAC5g", teacher: "Rani Ma'am" },
+        { label: "Part 3: Fixed Prepositions (Eduquity Pattern)", id: "8pLmoW688W8", teacher: "Rani Ma'am" }
+      ],
+      "english::Conjunctions": [
+        { label: "Part 1: Conjunction Complete Chapter", id: "iK70j0zsh9E", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Conjunction Complete Grammar", id: "D2_OE-0Ou2k", teacher: "Aman Sir" }
+      ],
+      "english::Articles": [
+        { label: "Articles Complete Chapter", id: "XbB3KxP-jH4", teacher: "Tarun Grover Sir" }
+      ],
+      "english::Active & Passive Voice": [
+        { label: "Part 1: Active Passive Voice Complete", id: "51t1crYstIE", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Active & Passive Voice (Basic to Advance)", id: "DWtZhiREy5A", teacher: "Rani Ma'am" },
+        { label: "Part 3: Active Passive Voice (Latest Pattern)", id: "jmLZLUxa9Q0", teacher: "Aman Sir" }
+      ],
+      "english::Direct & Indirect Speech (Narration)": [
+        { label: "Part 1: Direct / Indirect Narration", id: "Yd-q2F5sRco", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Narration Complete Topic", id: "X14Gh2ogHSU", teacher: "Nimisha Bansal Ma'am" },
+        { label: "Part 3: Narration in English Grammar", id: "dHQermxTTf0", teacher: "Rani Ma'am" },
+        { label: "Part 4: Narration New Pattern", id: "UCmH3oWcEGA", teacher: "Aman Sir" }
+      ],
+      "english::Spot the Error": [
+        { label: "Part 1: Error Detection All Concepts", id: "S3LM19TY9wk", teacher: "Nimisha Bansal Ma'am" },
+        { label: "Part 2: Spotting Errors Trending Questions", id: "KjElI_Xfxxk", teacher: "Tarun Grover Sir" },
+        { label: "Part 3: 1000+ Important Spotting Errors", id: "Rvz1KKWasH4", teacher: "Rani Ma'am" }
+      ],
+      "english::Sentence Improvement": [
+        { label: "Part 1: Sentence Improvement (Eduquity Pattern)", id: "dTO5OkNTx_k", teacher: "Rani Ma'am" },
+        { label: "Part 2: Topic Wise Sentence Improvement", id: "lrFr2rSj-2M", teacher: "Rani Ma'am" }
+      ],
+
+      // English — Section B: Vocabulary Power
+      "english::Synonyms": [
+        { label: "Part 1: Top 100 Most Repeated Synonyms", id: "Rc-6Z9-680s", teacher: "Rani Ma'am" },
+        { label: "Part 2: 1000+ Important Synonyms", id: "wbPhE1N1bPw", teacher: "Rani Ma'am" }
+      ],
+      "english::Antonyms": [
+        { label: "Part 1: Top 100 Antonyms", id: "zyxWfYf3TJQ", teacher: "Rani Ma'am" },
+        { label: "Part 2: Synonyms & Antonyms Marathon", id: "NbP_MvO2Mgk", teacher: "Rani Ma'am" }
+      ],
+      "english::One-Word Substitution (OWS)": [
+        { label: "Part 1: One Word Substitution", id: "zgP26LxELDg", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Top 100 Important OWS", id: "6Tn8JMlRTA0", teacher: "Rani Ma'am" }
+      ],
+      "english::Idioms & Phrases": [
+        { label: "Part 1: Idioms & Phrases", id: "J81mNC6_GiA", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Top 100 Idioms & Phrases", id: "mkBeXAhPdF4", teacher: "Rani Ma'am" }
+      ],
+      "english::Spelling Correction": [
+        { label: "600+ Important Spelling Errors", id: "xQuijkwWVlc", teacher: "Rani Ma'am" }
+      ],
+      "english::Phrasal Verbs": [
+        { label: "Part 1: Phrasal Verbs Complete Video", id: "gw3e7vEnFhE", teacher: "Rani Ma'am" },
+        { label: "Part 2: Top 100 Phrasal Verbs", id: "TZ_X-PCwJcA", teacher: "Rani Ma'am" }
+      ],
+      "english::Homonyms & Confusing Words": [
+        { label: "Part 1: Homonyms Class 1", id: "ED6FRv-DGpg", teacher: "Rani Ma'am" },
+        { label: "Part 2: Homonyms & Homophones", id: "pv0Gbr1P39Y", teacher: "Rani Ma'am" },
+        { label: "Part 3: Commonly Confused Words", id: "zxUPvHTfgkk", teacher: "Tarun Grover Sir" }
+      ],
+
+      // English — Section C: Comprehension & Ordering
+      "english::Cloze Test": [
+        { label: "Part 1: How to Solve Cloze Tests", id: "Wj6g7zTYZSs", teacher: "Nimisha Bansal Ma'am" },
+        { label: "Part 2: Cloze Test Marathon (Basic to Advance)", id: "eR5exK1LCuY", teacher: "Rani Ma'am" }
+      ],
+      "english::Reading Comprehension": [
+        { label: "Part 1: How to Solve RC with 100% Accuracy", id: "A1YRLGBd0VM", teacher: "Nimisha Bansal Ma'am" },
+        { label: "Part 2: RC Strategy & Tips", id: "SP-ItSWNfIc", teacher: "Nimisha Bansal Ma'am" }
+      ],
+      "english::Para Jumbles (PQRS)": [
+        { label: "Part 1: Complete Sentence Rearrangement", id: "Gh6-zKMCZyQ", teacher: "Tarun Grover Sir" },
+        { label: "Part 2: Para Jumbles All Tricks", id: "CHWzPBXH4_8", teacher: "Nimisha Bansal Ma'am" }
+      ],
+      "english::Fill in the Blanks": [
+        { label: "Part 1: Top 500+ Fill in the Blanks", id: "ahCn6eYrzXk", teacher: "Rani Ma'am" },
+        { label: "Part 2: Golden Rules Fill in the Blanks", id: "ONA8Ze9FLB4", teacher: "Neetu Singh Ma'am" }
+      ],
+      "ga::Prehistoric Age (Stone & Chalcolithic Age)": [
+        { label: "Stone Age & Indus Valley (FRB 2.0)", id: "W92i4SbDtTA", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Indus Valley Civilization": [
+        { label: "Indus Valley Civilization (FRB 2.0)", id: "W92i4SbDtTA", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Vedic Age": [
+        { label: "Vedic Age (FRB 2.0)", id: "yDDuqjNjBbE", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Mahajanapadas & Magadha": [
+        { label: "Ancient History Revision (Mahajanapadas & Magadha)", id: "yu-z5cp8hnk", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Buddhism": [
+        { label: "Jainism & Buddhism (FRB 2.0)", id: "fYO0r7F2mTI", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Jainism": [
+        { label: "Jainism & Buddhism (FRB 2.0)", id: "fYO0r7F2mTI", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Foreign Invasions (Persian & Alexander)": [
+        { label: "Ancient History Revision (Foreign Invasions)", id: "yu-z5cp8hnk", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Mauryan Empire": [
+        { label: "Complete Mauryan Empire", id: "pLPKWjBclqY", teacher: "Bookstawa" }
+      ],
+      "ga::Post-Mauryan & Sangam Age": [
+        { label: "Part 1: Post-Mauryan & Ancient History Revision", id: "yu-z5cp8hnk", teacher: "Parmar Sir (Parmar Clips)" },
+        { label: "Part 2: Sangam Age & South India History", id: "IWdj_lv-OVo", teacher: "Bookstawa" }
+      ],
+      "ga::Gupta Empire": [
+        { label: "Part 1: Gupta Empire (Ancient History Revision)", id: "yu-z5cp8hnk", teacher: "Parmar Sir (Parmar Clips)" },
+        { label: "Part 2: Gupta Period Complete", id: "IvY9gIDAH30", teacher: "BrainBot" }
+      ],
+      "ga::Post-Gupta & South Indian Dynasties": [
+        { label: "Part 1: South India Dynasties (Pallavas, Chalukyas, Cholas)", id: "IWdj_lv-OVo", teacher: "Bookstawa" },
+        { label: "Part 2: Chola Empire Explained", id: "E-TvUBdOBgk", teacher: "StudyIQ IAS" }
+      ],
+      "ga::Early Medieval India (Tripartite Struggle & Rajputs)": [
+        { label: "Tripartite Struggle & Early Medieval", id: "yu-z5cp8hnk", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Arab & Turkish Invasions (Ghazni & Ghori)": [
+        { label: "Islamic Invasions (FRB 2.0)", id: "m09IXGC-YYE", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Delhi Sultanate": [
+        { label: "Delhi Sultanate (FRB 2.0)", id: "7dNQKUJ-meo", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Vijayanagara & Bahmani Kingdoms": [
+        { label: "Vijayanagara & Bahmani Kingdom (FRB 2.0)", id: "2WSN2axHNKc", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Bhakti & Sufi Movements": [
+        { label: "Bhakti & Sufi Movements (FRB 2.0)", id: "mhDV_UI_4So", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Mughal Empire": [
+        { label: "Mughal Dynasty (FRB 2.0)", id: "WbWKTJp7Pco", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Maratha Empire & Regional States": [
+        { label: "Decline of Mughals & Marathas", id: "DvcimlKlJXM", teacher: "UPSC Wallah" }
+      ],
+      "ga::Advent of Europeans & British Expansion": [
+        { label: "Advent of Europeans & Modern History Revision", id: "hTz6V6zXgNM", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::British Economic Policies & Tribal/Peasant Revolts": [
+        { label: "Civil Uprisings & Tribal Revolts", id: "Q65MfhnQMQU", teacher: "GS History by Aadesh Singh" }
+      ],
+      "ga::Revolt of 1857": [
+        { label: "Revolt of 1857 (FRB 2.0)", id: "lEGzN46UdSg", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Socio-Religious Reform Movements": [
+        { label: "Socio-Religious Reform Movements (FRB 2.0)", id: "lWoQKVCkw1s", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Indian National Movement (1885\u20131919)": [
+        { label: "Part 1: Indian National Congress (FRB 2.0)", id: "ZsYW0A0kiG8", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: INC Formation & Moderate Phase", id: "EQvRgswndro", teacher: "Bookstawa" }
+      ],
+      "ga::Gandhian Era (1919\u20131947)": [
+        { label: "Part 1: Gandhian Era (FRB 2.0)", id: "pfBMpfQCuCU", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Freedom Struggle 1930\u20131947 (FRB 2.0)", id: "E7yseTo_vew", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Revolutionary Movements & Subhas Chandra Bose": [
+        { label: "Part 1: Revolutionary Movements (Phase I & II)", id: "3oruWvIRjF4", teacher: "UPSC Wallah" },
+        { label: "Part 2: Netaji Subhas Chandra Bose", id: "sGdKLmJHwPo", teacher: "Naveen Sir (RWA)" }
+      ],
+      "ga::Governor-Generals & Viceroys": [
+        { label: "Governor-Generals & Viceroys of India", id: "FHzmrrr92eY", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Constitutional Development & Independence (1773\u20131947)": [
+        { label: "Part 1: Important Constitutional Acts (FRB 2.0)", id: "TNFwUdBFnf4", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: All British Acts 1773\u20131935", id: "17QO-keFiAY", teacher: "Bookstawa" }
+      ],
+      "ga::Making of the Constitution": [
+        { label: "Making of the Constitution (FRB 2.0)", id: "h78FO-RN7xY", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Preamble & Sources of Constitution": [
+        { label: "Salient Features & Preamble (FRB 2.0)", id: "caXa9zlyZGk", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Union, Territory & Citizenship": [
+        { label: "Part I & II: Union, Territory & Citizenship (FRB 2.0)", id: "S3B27-Jw4-E", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Fundamental Rights (Art. 12\u201335)": [
+        { label: "Fundamental Rights Art. 12\u201335 (FRB 2.0)", id: "CRtcMXUC904", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Directive Principles (DPSP)": [
+        { label: "DPSP & Fundamental Duties (FRB 2.0)", id: "XVCoXCHRUNU", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Fundamental Duties": [
+        { label: "Fundamental Duties & DPSP (FRB 2.0)", id: "XVCoXCHRUNU", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::President & Vice-President": [
+        { label: "President & Vice-President (FRB 2.0)", id: "nUyMFo1uQ8s", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Prime Minister & Council of Ministers": [
+        { label: "PM & Council of Ministers (FRB 2.0)", id: "Kws3GzCNwk8", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Parliament (Lok Sabha & Rajya Sabha)": [
+        { label: "Part 1: Parliament (FRB 2.0)", id: "q8xYxFN2ejo", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Parliament & Its Committees (FRB 2.0)", id: "EDrbEdbxhI4", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Governor, CM & State Legislature": [
+        { label: "Governor, CM & State Legislature (FRB 2.0)", id: "ZOA3qAqEsKQ", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Supreme Court & High Courts": [
+        { label: "Part 1: Supreme Court (FRB 2.0)", id: "qV4K0eleKz0", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: High Court Art. 214\u2013231", id: "X9_CKCMzVVE", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Constitutional & Non-Constitutional Bodies": [
+        { label: "Constitutional & Non-Constitutional Bodies (FRB 2.0)", id: "-KZuIaCOKW4", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Panchayati Raj & Municipalities": [
+        { label: "Part 1: Local Bodies (FRB 2.0)", id: "k-ZQ30ZbGsg", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Panchayati Raj System", id: "8XaLtT_3RaE", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Emergency Provisions": [
+        { label: "Emergency Provisions (Art. 352, 356, 360)", id: "ybM_60YPwcw", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Constitutional Amendments": [
+        { label: "Part 1: All Important Constitutional Amendments", id: "7FC0ar8RIVU", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Constitutional Amendments Revision", id: "FzSEtvt-uN0", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Schedules & Important Articles": [
+        { label: "Part 1: All 12 Schedules of Constitution", id: "xQDGWOgQJa4", teacher: "Parmar Sir (Parmar Clips)" },
+        { label: "Part 2: Preamble, Schedules & Sources", id: "EJiE_CJrp3o", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Universe and Solar System": [
+        { label: "Universe & Solar System (FRB 2.0)", id: "h4_KZPk5_xM", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Earth: Shape, Size, Latitudes and Longitudes": [
+        { label: "Latitudes, Longitudes, Solstice & Eclipse (FRB 2.0)", id: "OA0kBzLbXMk", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Motions of Earth: Rotation and Revolution": [
+        { label: "Motions of Earth, Solstice & Eclipse (FRB 2.0)", id: "OA0kBzLbXMk", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Interior of Earth, Rocks and Minerals": [
+        { label: "Part 1: Interior of Earth (FRB 2.0)", id: "Q7gjlhygCOY", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Rocks & Minerals (FRB 2.0)", id: "gc4CLX0ETNs", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Landforms: Mountains, Plateaus and Plains": [
+        { label: "Part 1: Landforms in Geography", id: "owEtOtrgtWI", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Types of Mountains (Fold, Block, Volcanic)", id: "kgC1i0eeHMY", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Earthquakes and Volcanoes": [
+        { label: "Part 1: Geomorphology (FRB 2.0)", id: "8rEEbF_SXXo", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Volcanoes & Earthquakes Masterclass", id: "cddTzGWusy8", teacher: "RWA SSC EXAMS" }
+      ],
+      "ga::Atmosphere: Structure, Composition and Layers": [
+        { label: "Atmosphere Structure & Layers (FRB 2.0)", id: "bRfxR4LPLVg", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Winds, Pressure Belts, Humidity, Clouds and Rainfall": [
+        { label: "Winds, Pressure Belts & Cyclones (FRB 2.0)", id: "FppChq3CdUw", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Oceans: Ocean Floor, Tides, Waves and Ocean Currents": [
+        { label: "Oceans & Ocean Currents (FRB 2.0)", id: "FppChq3CdUw", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::India: Location, Size, Boundaries and Neighbouring Countries": [
+        { label: "India: Location, Size & Boundaries (FRB 2.0)", id: "RF2AMiuuYXY", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Physiographic Divisions of India": [
+        { label: "Physiographic Divisions & Himalayas (FRB 2.0)", id: "7DJGt6gHXc8", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Himalayas and Mountain Ranges of India": [
+        { label: "Himalayas & Mountain Ranges (FRB 2.0)", id: "7DJGt6gHXc8", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Peninsular Plateau, Northern Plains, Coastal Plains and Islands": [
+        { label: "Peninsular Plateau, Plains & Islands (FRB 2.0)", id: "XR5-ZncjNr0", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Indian River Systems and Drainage": [
+        { label: "Part 1: Himalayan River System (FRB 2.0)", id: "QqralPR8J68", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Peninsular Rivers (FRB 2.0)", id: "H5sllkxazLM", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Lakes, Dams and Waterfalls of India": [
+        { label: "Dams, Waterfalls & Lakes of India (FRB 2.0)", id: "_J2oIct7Lqg", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Indian Climate and Monsoon": [
+        { label: "Part 1: Indian Monsoon (FRB 2.0)", id: "4u-4JEov-MM", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Indian Climate (FRB)", id: "KKAIV68qsqw", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Soils of India": [
+        { label: "Soils & Agriculture of India (FRB 2.0)", id: "B6_yag9NKkM", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Natural Vegetation, Forests and Wildlife": [
+        { label: "Forests & Grasslands (FRB 2.0)", id: "VvtcB-KsRCA", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Indian Agriculture, Crops and Irrigation": [
+        { label: "Part 1: Soil & Agriculture (FRB 2.0)", id: "B6_yag9NKkM", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Cropping Seasons of India", id: "vKGesT6_ufU", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Minerals and Energy Resources of India": [
+        { label: "Minerals and Ores of India", id: "_jivKgfQkDI", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Industries, Transport, Communication and Major Ports": [
+        { label: "Transport System, Highways, Railways & Ports", id: "5eqyEnVIW3E", teacher: "StudyIQ IAS" }
+      ],
+      "ga::Population, Census and Human Geography of India": [
+        { label: "Part 1: Human Geography & Population (FRB 2.0)", id: "qI2dzMIrB3g", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Census of India Explained", id: "c5WJvxIPLRo", teacher: "Parcham Classes" }
+      ],
+      "ga::Continents and Oceans of the World": [
+        { label: "Continents & Oceans (FRB 2.0)", id: "gc4CLX0ETNs", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Major Mountains, Plateaus and Plains of the World": [
+        { label: "Part 1: World Plateaus & Mapping", id: "fL-oyjN4EEM", teacher: "Parcham Classes" },
+        { label: "Part 2: World Mountains, Plateaus & Plains", id: "6eHpqQgwi7Q", teacher: "Krati Ma'am (SSC Wallah)" }
+      ],
+      "ga::Major Rivers, Lakes and Waterfalls of the World": [
+        { label: "World Mapping: Rivers, Lakes & Waterfalls", id: "FEuSURHQSXs", teacher: "PW OnlyIAS" }
+      ],
+      "ga::Deserts and Grasslands of the World": [
+        { label: "Part 1: Grasslands & Forests (FRB 2.0)", id: "VvtcB-KsRCA", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: World Deserts & Grasslands Mapping", id: "alFdT9Z19Jc", teacher: "RWA SSC EXAMS" }
+      ],
+      "ga::Important Seas, Gulfs, Bays, Straits and Canals": [
+        { label: "Part 1: Major Straits of the World", id: "WMr7Ly8mCmY", teacher: "PW OnlyIAS" },
+        { label: "Part 2: Important Seas & Surrounding Countries", id: "UbbWSE0VqTo", teacher: "Dewashish Sir" }
+      ],
+      "ga::National Income (GDP, GNP, NNP)": [
+        { label: "National Income (GDP, GNP, NDP, NNP)", id: "KoPJvHpaqw8", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::Five-Year Plans & NITI Aayog": [
+        { label: "Part 1: Five-Year Plans (FRB)", id: "S_l2AjYwOeQ", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Five-Year Plans Quick Revision", id: "RoG1NQZvcJY", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "ga::RBI & Monetary Policy": [
+        { label: "Monetary Policy & RBI (FRB)", id: "LBOlBmEV8Y4", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Banking System in India": [
+        { label: "Part 1: Banking System in India (FRB)", id: "izB6rtSirkg", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Money & Banking Complete", id: "oUmibbkRjro", teacher: "Bookstawa" }
+      ],
+      "ga::Inflation & Money Market": [
+        { label: "Inflation, Money Market & Unemployment (FRB)", id: "IGzWeT2mHKg", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Union Budget & Fiscal Policy": [
+        { label: "Union Budget & Fiscal Policy (FRB)", id: "jFrz9DZQ-90", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Taxation System & GST": [
+        { label: "Taxation System & GST (FRB)", id: "jFrz9DZQ-90", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Poverty & Unemployment": [
+        { label: "Poverty & Balance of Payments (FRB)", id: "2k7DQ5dFP_Y", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::Government Welfare Schemes": [
+        { label: "Part 1: Government Schemes Part 1", id: "QwWl4nen9ro", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Government Schemes Part 2", id: "3XTgdtuig4E", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "ga::International Economic Organizations (IMF, World Bank, WTO)": [
+        { label: "Part 1: International Organisations (WTO, ADB, NDB, BRICS)", id: "OYp7Qi2NwGQ", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: IMF vs World Bank Explained", id: "pLse8_JL5S4", teacher: "Parcham Classes" }
+      ],
+      "static_gk::Classical Dances of India": [
+        { label: "Classical Dances of India", id: "6Ah7KPcZE3o", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Folk Dances of Indian States": [
+        { label: "Folk Dances of India (One Shot)", id: "_G8xV9QSP0w", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Classical Music & Gharanas": [
+        { label: "Music Gharanas (Founders & Exponents)", id: "LQY4wps4HSI", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Famous Musicians & Musical Instruments": [
+        { label: "Part 1: Musical Instruments & Exponents", id: "6OW7YA9V7mk", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Musical Instruments & Tricks", id: "SH6Wss0z6dU", teacher: "Crazy GkTrick" }
+      ],
+      "static_gk::Fairs & Festivals of India": [
+        { label: "Fairs & Festivals of India (FRB 2.0)", id: "7kZ-CIknLYo", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Famous Temples, Caves & Monuments": [
+        { label: "Part 1: Temples of India", id: "0R4f-Z-4phg", teacher: "Parmar Sir (Parmar Clips)" },
+        { label: "Part 2: Temple Architecture (Nagara, Dravida, Vesara)", id: "35Cho1OWsRk", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "static_gk::UNESCO World Heritage Sites in India": [
+        { label: "Part 1: UNESCO World Heritage Sites", id: "3slJiHVhcyI", teacher: "Sonveer Sir (RWA)" },
+        { label: "Part 2: World Heritage Sites Through Maps", id: "nDzIo9hDHio", teacher: "StudyIQ IAS" }
+      ],
+      "static_gk::Indian Paintings & Handicrafts": [
+        { label: "Part 1: Folk Paintings of India", id: "XyngWQcnURM", teacher: "Krati Ma'am (SSC Wallah)" },
+        { label: "Part 2: Indian Handicrafts", id: "iuu63V1D0lA", teacher: "GS History by Aadesh Singh" }
+      ],
+      "static_gk::National Parks & Wildlife Sanctuaries": [
+        { label: "Part 1: All National Parks with Tricks", id: "fn8lk0-VKtE", teacher: "Parmar Sir (Parmar Clips)" },
+        { label: "Part 2: State-wise National Parks with Maps", id: "e0kdw3z8NbY", teacher: "Parcham Classes" }
+      ],
+      "static_gk::Tiger Reserves & Biosphere Reserves": [
+        { label: "Part 1: Biosphere Reserves of India", id: "uVY1UlgojTo", teacher: "Parmar Sir (Parmar Clips)" },
+        { label: "Part 2: Tiger Reserves in India", id: "G7gCJANmiAI", teacher: "Parcham Classes" }
+      ],
+      "static_gk::Ramsar Wetlands in India": [
+        { label: "Ramsar Sites & Wetlands of India", id: "CFvMheoczW8", teacher: "Parcham Classes" }
+      ],
+      "static_gk::Major Dams & River Valley Projects": [
+        { label: "Major Dams, Waterfalls & Lakes (FRB 2.0)", id: "_J2oIct7Lqg", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Indian Cities on River Banks": [
+        { label: "Indian Cities on River Banks (Memory Tricks)", id: "aeZhM2D0gEc", teacher: "Parcham Classes" }
+      ],
+      "static_gk::Mountain Passes of India": [
+        { label: "Mountain Passes of India", id: "XOh000_-1e4", teacher: "Parcham Classes" }
+      ],
+      "static_gk::Bharat Ratna & Padma Awards": [
+        { label: "Awards & Honours (Bharat Ratna & Padma)", id: "60GV2cIdIss", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Nobel Prize & International Awards": [
+        { label: "Awards & Honours (Nobel & International)", id: "60GV2cIdIss", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Literary & Film Awards": [
+        { label: "Awards & Honours (Literary & Film)", id: "60GV2cIdIss", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Famous Books & Authors": [
+        { label: "Famous Books & Authors", id: "OJHkUuuXiQs", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "static_gk::Sports Cups & Trophies": [
+        { label: "Sports Rules, Dimensions & Trophies", id: "KaQ_QsxUju8", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "static_gk::Sports Terminology & Important Stadiums": [
+        { label: "Sports Terminology, Dimensions & Stadiums", id: "KaQ_QsxUju8", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "static_gk::Famous Sports Personalities": [
+        { label: "Sports Personalities, Rules & Trophies", id: "KaQ_QsxUju8", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "static_gk::International Organizations & Headquarters": [
+        { label: "Part 1: International Organisations (Hotshot)", id: "OYp7Qi2NwGQ", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: UN & International Organisations (Tricks)", id: "hKu56D9Ff4g", teacher: "Parcham Classes" }
+      ],
+      "static_gk::First in India & First in the World": [
+        { label: "First in India & First in the World", id: "Z-DgVDyxt6Y", teacher: "IndoLogus" }
+      ],
+      "static_gk::Important Days & Their Themes": [
+        { label: "Important Days & Themes (Jan\u2013Oct)", id: "07-gRiJLr44", teacher: "Jeet Rana GS" }
+      ],
+      // General Science — Section A: Physics
+      "gs::Units & Measurements": [
+        { label: "Part 1: Units & Measurements", id: "02-U18r7yaM", teacher: "Neeraj Sir (Science Magnet)" },
+        { label: "Part 2: Measurement & Instruments", id: "sjeH5G6BhSs", teacher: "Neeraj Sir (Science Magnet)" }
+      ],
+      "gs::Motion & Force": [
+        { label: "Motion & Force", id: "RtIuw7MPNBU", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Gravitation & Matter": [
+        { label: "Gravitation & Matter", id: "hbNf3-tDGEE", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Work, Energy & Power": [
+        { label: "Part 1: Work, Energy & Power", id: "hbNf3-tDGEE", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Work, Energy & Power (Deep Dive)", id: "szsnCtA7JKw", teacher: "Neeraj Sir (Science Magnet)" }
+      ],
+      "gs::Heat & Temperature": [
+        { label: "Heat & Temperature", id: "pPz_lD_AmQE", teacher: "Shilpi Mishra Ma'am (SSC Wallah)" }
+      ],
+      "gs::Sound": [
+        { label: "Sound", id: "4Q8RppeE_Wc", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Light & Optics": [
+        { label: "Part 1: Light & Optics", id: "7UJ3hQ4YZuA", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Light & Optics", id: "82vmz6rw4x8", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Electricity": [
+        { label: "Electricity", id: "m4VvObg35KQ", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Magnetism & Energy": [
+        { label: "Magnetism & Energy", id: "Ws_eAh6BJz8", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      // General Science — Section B: Chemistry
+      "gs::Matter & Its States": [
+        { label: "Matter & Its States", id: "Hjo6HWjQnE8", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Atomic Structure & Periodic Table": [
+        { label: "Part 1: Atomic Structure", id: "DZIgrznRLFE", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Periodic Table", id: "s0wxaOralP8", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Chemical Reactions & Bonding": [
+        { label: "Chemical Reactions & Bonding", id: "7ZPQWpDCpoI", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Acids, Bases & Salts": [
+        { label: "Acids, Bases & Salts", id: "9ayL7Xw0x5Q", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Metals & Non-Metals": [
+        { label: "Metals & Non-Metals", id: "0qbm5S3olqk", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Carbon & Its Compounds": [
+        { label: "Carbon & Its Compounds", id: "PdDmCE3qXho", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Fuels & Polymers": [
+        { label: "Part 1: Fuels & Polymers", id: "6iHdAvnTBcE", teacher: "Pushpendra Sir (SelectionWay)" },
+        { label: "Part 2: Fuels & Polymers (Revision)", id: "5PdzRT_57j4", teacher: "Rahul Palliwal Sir (RWA)" }
+      ],
+      "gs::Everyday Chemistry": [
+        { label: "Part 1: Everyday Chemistry", id: "uNqjXAuItIY", teacher: "Neeraj Sir (Science Magnet)" },
+        { label: "Part 2: Chemistry in Everyday Life", id: "MrhM9nTsAt8", teacher: "Rahul Palliwal Sir (RWA)" }
+      ],
+      // General Science — Section C: Biology
+      "gs::Cell Biology": [
+        { label: "Cell Biology", id: "mhpx97beE30", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Plant & Animal Tissues": [
+        { label: "Part 1: Plant & Animal Tissues", id: "7qQ0MFAxA9c", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Tissues (Revision)", id: "fB7_bgU3_cQ", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Plant Kingdom & Physiology": [
+        { label: "Plant Kingdom & Physiology", id: "aTZFQvljoIo", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Animal Kingdom": [
+        { label: "Animal Kingdom", id: "adz-Y1lA9wg", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Human Body Systems": [
+        { label: "Part 1: Human Body Systems", id: "68V2KiydmKg", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Human Body Systems", id: "XPpEGHPv0lo", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Nervous & Endocrine Systems": [
+        { label: "Part 1: Nervous & Endocrine Systems", id: "MZcpdWb2wfI", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Nervous & Endocrine (Revision)", id: "sz50zndUp0A", teacher: "Neeraj Sir (Science Magnet)" }
+      ],
+      "gs::Reproduction": [
+        { label: "Reproduction", id: "mmRCPGE1_XI", teacher: "Parmar Sir (Parmar Clips)" }
+      ],
+      "gs::Genetics & Evolution": [
+        { label: "Part 1: Genetics & Evolution", id: "UW3WdBm0BFI", teacher: "Parmar Sir (Parmar SSC)" },
+        { label: "Part 2: Genetics & Evolution", id: "aOZVavF4VfE", teacher: "Parmar Sir (Parmar Officers)" }
+      ],
+      "gs::Nutrition & Vitamins": [
+        { label: "Nutrition & Vitamins", id: "chD7ZnUW99w", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      "gs::Diseases & Environment": [
+        { label: "Diseases & Environment", id: "SiQIkhi_nas", teacher: "Parmar Sir (Parmar SSC)" }
+      ],
+      // Computer Knowledge — Section A: Computer Basics & Architecture
+      "computer::History & Generations of Computers": [
+        { label: "Part 1: History of Computer", id: "x5dMS7SV-90", teacher: "Shivam Sir (RWA)" },
+        { label: "Part 2: Generations of Computer", id: "j07WkODFGeU", teacher: "Banking by RWA" }
+      ],
+      "computer::Types of Computers": [
+        { label: "Part 1: Classification of Computers", id: "cSU2Q3kGV4Y", teacher: "Shivam Sir (RWA SSC EXAMS)" },
+        { label: "Part 2: Types & Sizes of Computers", id: "JlRzFHZjBNo", teacher: "Naveen Sir (RWA)" }
+      ],
+      "computer::CPU Architecture & Motherboards": [
+        { label: "CPU Architecture (ALU, CU & Registers)", id: "5WP-tlxwvQ4", teacher: "Shivam Sir (RWA SSC EXAMS)" }
+      ],
+      "computer::Input Devices": [
+        { label: "Part 1: Input & Output Devices", id: "kbN_vsDES-o", teacher: "Shivam Sir (Haryana Exams RWA)" },
+        { label: "Part 2: Hardware & Input Devices", id: "x8JExVlr7ik", teacher: "Naveen Sir (RWA)" }
+      ],
+      "computer::Output Devices": [
+        { label: "Output Devices (Printers, Plotters & Monitors)", id: "JPgIG9sw6KU", teacher: "Shivam Sir (RWA)" }
+      ],
+      "computer::Computer Memory (Primary & Secondary)": [
+        { label: "Part 1: Computer Memory", id: "gZk0FSl49JE", teacher: "Shivam Sir (Haryana Exams RWA)" },
+        { label: "Part 2: Primary & Secondary Memory", id: "h2wZ82kRtb4", teacher: "Shivam Sir (RWA)" }
+      ],
+      "computer::Cache Memory & Registers": [
+        { label: "Part 1: CPU Registers & Cache", id: "5WP-tlxwvQ4", teacher: "Shivam Sir (RWA SSC EXAMS)" },
+        { label: "Part 2: RAM, ROM & Cache Memory", id: "j8hVRx2AFP0", teacher: "Khan Sir (Khan GS Research Centre)" }
+      ],
+      "computer::Computer Number System (Binary, Octal, Hex)": [
+        { label: "Part 1: Computer Number System", id: "kg9md382JIo", teacher: "Priyanka Ma'am (Haryana Exams RWA)" },
+        { label: "Part 2: Number Conversion Tricks", id: "v7ZoxNfQYjc", teacher: "Priyanka Ma'am (RWA)" }
+      ],
+      // Computer Knowledge — Section B: Software & MS Office
+      "computer::Operating Systems": [
+        { label: "Part 1: Operating System & Types", id: "JDpv3Fl9NHs", teacher: "Shivam Sir (RWA)" },
+        { label: "Part 2: Windows Operating System", id: "5xe0wxl7xVY", teacher: "Shivam Sir (RWA)" }
+      ],
+      "computer::MS Word & Shortcuts": [
+        { label: "Part 1: MS Word Complete", id: "5GUmf4Qt5fg", teacher: "Shivam Sir (RWA)" },
+        { label: "Part 2: Important Shortcut Keys", id: "34m9tEtC4Bk", teacher: "RWA" }
+      ],
+      "computer::MS Excel Formulas & Functions": [
+        { label: "Part 1: MS Excel All Formulas", id: "7_Em1K85mHs", teacher: "Shivam Sir (RWA)" },
+        { label: "Part 2: MS Excel Complete", id: "q29b4a3SNNg", teacher: "RWA" }
+      ],
+      "computer::MS PowerPoint": [
+        { label: "Part 1: MS PowerPoint", id: "2kQTZ7pfHK4", teacher: "Shivam Sir (Haryana Exams RWA)" },
+        { label: "Part 2: PowerPoint Complete", id: "iHhp1skwoXQ", teacher: "Shivam Sir (RWA)" }
+      ],
+      "computer::DBMS Basics": [
+        { label: "Part 1: Database Management System", id: "0nZnwqm16q8", teacher: "Priyanka Ma'am (Haryana Exams RWA)" },
+        { label: "Part 2: DBMS Complete Concepts", id: "uXGF3CapKto", teacher: "Ravi Sir (Target with Ankit)" }
+      ],
+      "computer::File Extensions & Software Types": [
+        { label: "Part 1: Software & Its Types", id: "muaJW12H3Y8", teacher: "Shivam Sir (RWA)" },
+        { label: "Part 2: Computer File Extensions", id: "TXvr3_5d33U", teacher: "Pravin Sir (Quick Tricks By Sahil Sir)" }
+      ],
+      // Computer Knowledge — Section C: Internet, Networking & Cyber Security
+      "computer::Computer Networks (LAN, MAN, WAN)": [
+        { label: "Part 1: Networking (LAN, MAN, WAN)", id: "1_B0SZ-sDvU", teacher: "RBE Revolution By Education" },
+        { label: "Part 2: Basics of Computer Networks", id: "01FSl3a39jI", teacher: "Dheerendra Sir" }
+      ],
+      "computer::Network Topologies & Devices": [
+        { label: "Part 1: Network Topology", id: "Xl99_Bqm5qY", teacher: "Shivam Sir (RWA)" },
+        { label: "Part 2: Network Devices", id: "aroqOFEf9BY", teacher: "Shivam Sir (RWA)" }
+      ],
+      "computer::OSI Model (7 Layers) & TCP/IP": [
+        { label: "Part 1: TCP/IP & OSI Model", id: "GFgGBli2BSU", teacher: "Haryana Exams RWA" },
+        { label: "Part 2: OSI Model 7 Layers", id: "fp1fkfiDJms", teacher: "Priyanka Ma'am (Haryana Exams RWA)" }
+      ],
+      "computer::Internet Protocols (HTTP, HTTPS, FTP, DNS)": [
+        { label: "Part 1: HTTP, HTTPS, FTP, SMTP, DNS & Ports", id: "jRq80z7RGoc", teacher: "Ashok Sir (Your Pathshala)" },
+        { label: "Part 2: Network Protocols Overview", id: "HHz57EQfzM8", teacher: "KriSilo Knowledge" }
+      ],
+      "computer::Web Browsers, Search Engines & Email": [
+        { label: "Part 1: Email, Internet & Web", id: "PzzfbtLFPzs", teacher: "Shivam Sir (UPSSSC EXAMS RWA)" },
+        { label: "Part 2: WWW, URL, HTTP vs HTTPS", id: "H7bDwI5nUl8", teacher: "Technology Gyan" }
+      ],
+      "computer::Computer Viruses & Malware": [
+        { label: "Part 1: Malware, Virus, Worm & Trojan", id: "FTLy5n6kua0", teacher: "Priyanka Ma'am (Rajasthan Exams RWA)" },
+        { label: "Part 2: Malware & Phishing", id: "aqPqu--5kIo", teacher: "Shivam Sir (RWA SSC EXAMS)" }
+      ],
+      "computer::Cyber Security, Firewall & Encryption": [
+        { label: "Part 1: Cyber Security & Protection", id: "sTpbWQS2xo8", teacher: "Shivam Sir (RWA SSC EXAMS)" },
+        { label: "Part 2: Firewall, Encryption & Security", id: "7lJQ32cUgiQ", teacher: "Priyanka Ma'am (Rajasthan Exams RWA)" }
+      ],
+      // Current Affairs — Section A: National & Governance
+      "ca::Latest Constitutional & PSU Appointments": [
+        { label: "Part 1: Latest Appointments 2026", id: "K4TJCON9efs", teacher: "Crazy GkTrick" },
+        { label: "Part 2: Appointments (Jan\u2013June 2026) with Tricks", id: "chDe9OSSJx8", teacher: "Parcham Classes" }
+      ],
+      "ca::Armed Forces & Chief Appointments": [
+        { label: "Part 1: Important Defence Appointments 2026", id: "dZm2YLFPrX8", teacher: "Gagan Sir (Punjab Testbook)" },
+        { label: "Part 2: Chief of Defence Staff (CDS) & Chiefs", id: "8-BdBH5XDw4", teacher: "RBE Revolution By Education" }
+      ],
+      "ca::Central Government Schemes": [
+        { label: "Part 1: Government Schemes (Shot Series)", id: "QwWl4nen9ro", teacher: "Parmar Sir (PARMAR SSC)" },
+        { label: "Part 2: Government Schemes (Jan\u2013June 2026)", id: "oH3iIGJXR34", teacher: "Parcham Classes" }
+      ],
+      "ca::State Government Schemes & Portals": [
+        { label: "Part 1: State Government Schemes 2026", id: "KgUr5XznPWs", teacher: "IndoLogus" },
+        { label: "Part 2: Government Apps & Portals 2026", id: "pxRxJw8CxsI", teacher: "Jeet Rana GS" }
+      ],
+      "ca::Union Budget Highlights": [
+        { label: "Budget 2026-2027 in a Glimpse", id: "SfR6bvDVeq4", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::Economic Survey Highlights": [
+        { label: "Economic Survey 2026-27 Key Highlights", id: "S_NyJxvcbQs", teacher: "SSC Wallah" }
+      ],
+      "ca::New Bills, Acts & Supreme Court Judgments": [
+        { label: "Part 1: Government Bills & Acts (2024\u2013Jan 2026)", id: "4iyb5cWgItE", teacher: "RBE Revolution By Education" },
+        { label: "Part 2: Parliament Monsoon Session 2026 Bills", id: "DF2wKeNzwtg", teacher: "Judiciary Gold By Toprankers" },
+        { label: "Part 3: Landmark Supreme Court Judgments 2026", id: "PYRPwajRHNQ", teacher: "StudyIQ Judiciary" }
+      ],
+      // Current Affairs — Section B: International, Defence & Science
+      "ca::International Summits (G20, BRICS, SCO, QUAD)": [
+        { label: "Part 1: Summits 2026 (Venue & Theme)", id: "ye6X60yLhQw", teacher: "IndoLogus" },
+        { label: "Part 2: BRICS Summit 2026 Highlights", id: "btuRXO4tuCw", teacher: "Parcham Classes" }
+      ],
+      "ca::Global Indices & India's Rankings": [
+        { label: "Part 1: Reports & Index 2026", id: "FNiqmNSYS9Q", teacher: "Parmar Sir (PARMAR RAILWAY)" },
+        { label: "Part 2: Index & Ranking (Jan\u2013June 2026)", id: "rxVpoeX6QCY", teacher: "Parcham Classes" }
+      ],
+      "ca::ISRO Space Missions": [
+        { label: "Part 1: Space Missions (Shot Series)", id: "GDUBixTXJXY", teacher: "Parmar Sir (PARMAR SSC)" },
+        { label: "Part 2: Important Space Missions 2026", id: "EKT1U9GX0nQ", teacher: "SSC LAB" }
+      ],
+      "ca::DRDO Missile & Defence Tests": [
+        { label: "Part 1: Defence Current Affairs 2026", id: "hfg1nss2FcA", teacher: "Parmar Sir (PARMAR RAILWAY)" },
+        { label: "Part 2: DRDO Missile, Aircraft & Navy Updates", id: "TZprNP-WMSI", teacher: "Indo Pathshala" }
+      ],
+      "ca::Joint Military Exercises": [
+        { label: "Part 1: Military Exercises 2026 (Army, Navy, Airforce)", id: "nx-lI6mt-vM", teacher: "IndoLogus" },
+        { label: "Part 2: Military Exercises (Jan\u2013June 2026)", id: "yPHReCKTHO8", teacher: "Parcham Classes" }
+      ],
+      "ca::World Leaders, Currencies & Capitals": [
+        { label: "Part 1: Countries, Capitals & Currencies 2026", id: "1e9knlzqbVo", teacher: "Aman Sir (SSC LAB)" },
+        { label: "Part 2: Important Presidents & PMs 2026", id: "ntGDRk4tvyw", teacher: "Current Affairs Updated" }
+      ],
+      // Current Affairs — Section C: Sports & Honours
+      "ca::Olympics, Asian & Commonwealth Games": [
+        { label: "Part 1: Asian Games 2026 with Memory Hints", id: "ulL5RhNQFH0", teacher: "Parcham Classes" },
+        { label: "Part 2: Commonwealth Games 2026 Highlights", id: "6XMFTEQ5r2s", teacher: "Parcham Classes" }
+      ],
+      "ca::Cricket Tournaments & Winners": [
+        { label: "Part 1: Major Cricket Tournaments (T20 WC, IPL, WPL)", id: "HcGiPy8Jpqg", teacher: "Ashutosh Sir (Adda247 SSC)" },
+        { label: "Part 2: ICC Men's T20 World Cup 2026", id: "XXeBIWpO3wA", teacher: "Current Affairs Updated" }
+      ],
+      "ca::Badminton, Chess & Tennis Winners": [
+        { label: "Part 1: Grand Slams 2026 Winners & Tricks", id: "VEcLhUt8F_c", teacher: "Akshay Sir (Crazy GkTrick)" },
+        { label: "Part 2: Sports CA (Tennis, Badminton, Chess)", id: "YnzU9h0FC80", teacher: "Parcham Classes" }
+      ],
+      "ca::National Sports Awards (Khel Ratna & Arjuna)": [
+        { label: "National Sports Awards 2026", id: "mzLoAlLz1nU", teacher: "Parcham Classes" }
+      ],
+      "ca::National Film Awards & Oscars": [
+        { label: "Part 1: 98th Oscar Awards 2026", id: "O_FmUiWDz0E", teacher: "Akshay Sir (Crazy GkTrick)" },
+        { label: "Part 2: BAFTA & Film Awards 2026", id: "xxLMyxTzUic", teacher: "Ravi Aditi Classes" }
+      ],
+      "ca::Important Days & Themes": [
+        { label: "Part 1: Important Days & Themes 2026", id: "07-gRiJLr44", teacher: "Jeet Rana GS" },
+        { label: "Part 2: Important Days (Jan\u2013Dec)", id: "YpgS_sKEieU", teacher: "Parmar Sir (PARMAR CLIPS)" }
+      ],
+      // Current Affairs — Section D: Monthly PDFs (Jan–Nov 2026 by Parmar Sir)
+      "ca::January": [
+        { label: "January 2026 Monthly Current Affairs", id: "xCFWaNvDTRU", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::February": [
+        { label: "February 2026 Monthly Current Affairs", id: "bcLv828Xxj4", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::March": [
+        { label: "March 2026 Monthly Current Affairs", id: "DCfPMngm43I", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::April": [
+        { label: "April 2026 Monthly Current Affairs", id: "RZWgoe65dfI", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::May": [
+        { label: "May 2026 Monthly Current Affairs", id: "E9kW3HceszI", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::June": [
+        { label: "June 2026 Monthly Current Affairs", id: "ku03r4J_qBk", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::July": [
+        { label: "July 2026 Monthly Current Affairs", id: "eD2poCOHwqo", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::August": [
+        { label: "August 2026 Monthly Current Affairs", id: "O22NhssrMr0", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::September": [
+        { label: "September 2026 Monthly Current Affairs", id: "XGVkwDfzVeU", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::October": [
+        { label: "October 2026 Monthly Current Affairs", id: "ln7HZmWlNkU", teacher: "Parmar Sir (PARMAR SSC)" }
+      ],
+      "ca::November": [
+        { label: "November 2026 Monthly Current Affairs", id: "hsmsr_pci5U", teacher: "Parmar Sir (PARMAR SSC)" }
+      ]
+    };
+
+    function getChapterVideoEntries(sub, chapter) {
       const subId = sub?.id || "";
+      const key = `${subId}::${chapter}`;
       const map = loadCustomChapterVideos();
-      return map[`${subId}::${chapter}`] || "";
+      const customList = Array.isArray(map[key]) ? map[key] : [];
+      const presetRaw = CHAPTER_YOUTUBE_VIDEOS[key];
+      const presetList = !presetRaw ? [] : (typeof presetRaw === "string" ? [{ label: "Lecture", id: presetRaw, teacher: "" }] : (Array.isArray(presetRaw) ? presetRaw.filter(v => v && v.id) : []));
+      const combined = [];
+      const seen = new Set();
+      for (const v of [...presetList, ...customList]) {
+        if (v && v.id && !seen.has(v.id)) {
+          seen.add(v.id);
+          combined.push(v);
+        }
+      }
+      return combined;
+    }
+
+    function getChapterVideoId(sub, chapter) {
+      return getChapterVideoEntries(sub, chapter)[0]?.id || "";
     }
 
     function openYoutubeVideoModal(sub, chapter) {
       const existing = el("readerModal");
       if (existing) existing.remove();
-      const videoId = getChapterVideoId(sub, chapter);
+      const entries = getChapterVideoEntries(sub, chapter);
+      let activeIdx = 0;
+      const activeEntry = entries[activeIdx] || null;
+      const videoId = activeEntry?.id || "";
       const isAdmin = profile?.role === "admin";
       const embedUrl = videoId ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1&playsinline=1` : "";
+
+      const renderPartPills = () => {
+        if (entries.length <= 1) return "";
+        return `<div id="ytPartPills" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px;">${entries.map((e, idx) => `<button type="button" data-yt-part="${idx}" style="font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);cursor:pointer;${idx === activeIdx ? 'background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700;' : 'background:var(--card);color:var(--ink);'}">${escapeHtml(e.label || `Part ${idx + 1}`)}</button>`).join("")}</div>`;
+      };
 
       const modal = document.createElement("div");
       modal.id = "readerModal";
@@ -5002,9 +6167,10 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
             <button type="button" class="ghost" id="closeVideoModalBtn">Close ✕</button>
           </div>
           <h3 style="margin:10px 0 4px;font-size:17px;">▶️ ${escapeHtml(chapter)}</h3>
+          ${renderPartPills()}
           <div id="ytModalPlayerArea">
             ${videoId ? `
-              <div class="small">Playing inside ExamDesk — your study session stays in-app.</div>
+              <div class="small" id="ytTeacherSubtitle">${activeEntry.teacher ? `By <b>${escapeHtml(activeEntry.teacher)}</b> • ` : ""}Playing inside ExamDesk — stays in-app.</div>
               <div class="yt-player-wrap">
                 <iframe id="examdeskYtFrame" src="${embedUrl}" title="${escapeHtml(chapter)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
               </div>
@@ -5014,17 +6180,40 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
           </div>
           ${isAdmin ? `
             <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
-              <button type="button" class="ghost" id="btnToggleAdminVidEdit" style="font-size:12.5px;padding:6px 10px;">✏️ ${videoId ? 'Edit' : 'Add'} Video Link (Admin)</button>
-              <div id="adminVidEditRow" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-                <input type="text" id="adminVidUrlInput" placeholder="Paste YouTube link or Video ID..." value="${escapeHtml(videoId)}" style="flex:1;min-width:200px;">
-                <button type="button" id="btnSaveAdminVid">Save Link</button>
-                ${videoId ? `<button type="button" class="ghost" id="btnRemoveAdminVid">Remove</button>` : ""}
+              <button type="button" class="ghost" id="btnToggleAdminVidEdit" style="font-size:12.5px;padding:6px 10px;">➕ Add / Manage Video Links (Admin)</button>
+              <div id="adminVidEditRow" class="hidden" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input type="text" id="adminVidLabelInput" placeholder="Label (e.g. Part ${entries.length + 1})" style="flex:1;min-width:140px;">
+                  <input type="text" id="adminVidUrlInput" placeholder="Paste YouTube link or Video ID..." style="flex:2;min-width:200px;">
+                  <button type="button" id="btnSaveAdminVid">+ Add Video</button>
+                </div>
+                ${(loadCustomChapterVideos()[`${sub.id}::${chapter}`] || []).length ? `<button type="button" class="ghost" id="btnRemoveAdminVid" style="align-self:flex-start;font-size:12px;">Clear Custom Videos for Chapter</button>` : ""}
               </div>
             </div>
           ` : ""}
         </div>
       `;
       document.body.appendChild(modal);
+
+      modal.querySelectorAll("button[data-yt-part]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.ytPart) || 0;
+          const chosen = entries[idx];
+          if (!chosen) return;
+          activeIdx = idx;
+          modal.querySelectorAll("button[data-yt-part]").forEach((b, i) => {
+            const on = i === activeIdx;
+            b.style.background = on ? "var(--primary)" : "var(--card)";
+            b.style.color = on ? "#fff" : "var(--ink)";
+            b.style.borderColor = on ? "var(--primary)" : "var(--line)";
+            b.style.fontWeight = on ? "700" : "500";
+          });
+          const frame = el("examdeskYtFrame");
+          if (frame) frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(chosen.id)}?rel=0&modestbranding=1&playsinline=1`;
+          const subEl = el("ytTeacherSubtitle");
+          if (subEl) subEl.innerHTML = `${chosen.teacher ? `By <b>${escapeHtml(chosen.teacher)}</b> • ` : ""}Playing inside ExamDesk — stays in-app.`;
+        });
+      });
 
       const closeModal = (fromPopState = false) => releaseModalHistory(modal, fromPopState);
       registerModalHistory(modal, closeModal);
@@ -5036,26 +6225,20 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
           el("adminVidEditRow")?.classList.toggle("hidden");
         });
         el("btnSaveAdminVid")?.addEventListener("click", async () => {
-          const newId = extractYouTubeVideoId(el("adminVidUrlInput")?.value || "");
-          if (!newId) {
-            alert("Please enter a valid YouTube link or 11-character Video ID.");
+          const rawUrl = el("adminVidUrlInput")?.value || "";
+          const labelVal = (el("adminVidLabelInput")?.value || "").trim();
+          const added = await addCustomChapterVideos(sub.id, chapter, rawUrl, labelVal, "Admin Linked");
+          if (!added) {
+            alert("Please enter a valid new YouTube link or 11-character Video ID.");
             return;
           }
-          await saveCustomChapterVideo(sub.id, chapter, newId);
-          el("adminVidEditRow")?.classList.add("hidden");
-          const area = el("ytModalPlayerArea");
-          if (area) {
-            const newUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(newId)}?rel=0&modestbranding=1&playsinline=1`;
-            area.innerHTML = `
-              <div class="small">Playing inside ExamDesk — your study session stays in-app.</div>
-              <div class="yt-player-wrap">
-                <iframe id="examdeskYtFrame" src="${newUrl}" title="${escapeHtml(chapter)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
-              </div>`;
-          }
+          releaseModalHistory(modal, true);
+          openYoutubeVideoModal(sub, chapter);
         });
         el("btnRemoveAdminVid")?.addEventListener("click", async () => {
-          await saveCustomChapterVideo(sub.id, chapter, "");
-          closeModal(false);
+          await saveCustomChapterVideosList(sub.id, chapter, []);
+          releaseModalHistory(modal, true);
+          openYoutubeVideoModal(sub, chapter);
         });
       }
     }
@@ -7525,16 +8708,66 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
         const chaps = sec?.chapters || [];
         const vidMap = loadCustomChapterVideos();
         chapSel.innerHTML = chaps.map(ch => {
-          const has = !!vidMap[`${subObj.id}::${ch}`];
+          const has = !!(vidMap[`${subObj.id}::${ch}`] || CHAPTER_YOUTUBE_VIDEOS[`${subObj.id}::${ch}`]);
           return `<option value="${escapeHtml(ch)}">${has ? "✓ " : ""}${escapeHtml(ch)}</option>`;
         }).join("");
         syncInputWithSelection();
       };
 
+      const renderSelectedChapterVideos = () => {
+        const host = el("adminSelectedChapterVideos");
+        if (!host) return;
+        const sId = subSel.value;
+        const ch = chapSel.value;
+        const key = `${sId}::${ch}`;
+        const customList = loadCustomChapterVideos()[key] || [];
+        const presetRaw = CHAPTER_YOUTUBE_VIDEOS[key];
+        const presetList = !presetRaw ? [] : (typeof presetRaw === "string" ? [{ label: "Lecture", id: presetRaw, teacher: "" }] : (Array.isArray(presetRaw) ? presetRaw : []));
+
+        if (!customList.length && !presetList.length) {
+          host.innerHTML = '<div class="notice">No videos linked to this chapter yet. Paste a YouTube link above to add one or multiple videos.</div>';
+          return;
+        }
+        let htmlOut = "";
+        presetList.forEach(v => {
+          htmlOut += `
+            <div class="contentitem">
+              <div>
+                <b>${escapeHtml(v.label || "Built-in Video")}</b>
+                <div class="small">${v.teacher ? escapeHtml(v.teacher) + " • " : ""}Built-in ID: <code>${escapeHtml(v.id)}</code></div>
+              </div>
+              <span class="tag">Built-in</span>
+            </div>
+          `;
+        });
+        customList.forEach((v, idx) => {
+          htmlOut += `
+            <div class="contentitem">
+              <div>
+                <b>${escapeHtml(v.label || ("Custom Video " + (idx + 1)))}</b>
+                <div class="small">${escapeHtml(v.teacher || "Admin Linked")} • ID: <code>${escapeHtml(v.id)}</code></div>
+              </div>
+              <button type="button" class="ghost" data-del-single-idx="${idx}">Remove</button>
+            </div>
+          `;
+        });
+        host.innerHTML = htmlOut;
+        host.querySelectorAll("button[data-del-single-idx]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const idx = Number(btn.dataset.delSingleIdx);
+            const nextList = customList.filter((_, i) => i !== idx);
+            await saveCustomChapterVideosList(sId, ch, nextList);
+            fillChapters();
+            renderSelectedChapterVideos();
+            renderLinkedList();
+          });
+        });
+      };
+
       const syncInputWithSelection = () => {
-        const vidMap = loadCustomChapterVideos();
-        const existingId = vidMap[`${subSel.value}::${chapSel.value}`] || "";
-        if (el("vidUrlInput")) el("vidUrlInput").value = existingId ? `https://www.youtube.com/watch?v=${existingId}` : "";
+        if (el("vidUrlInput")) el("vidUrlInput").value = "";
+        if (el("vidLabelInput")) el("vidLabelInput").value = "";
+        renderSelectedChapterVideos();
       };
 
       const renderLinkedList = () => {
@@ -7543,28 +8776,30 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
         const vidMap = loadCustomChapterVideos();
         const entries = Object.entries(vidMap);
         if (!entries.length) {
-          host.innerHTML = '<div class="notice">No chapter videos linked yet. Select a subject & chapter above to add one.</div>';
+          host.innerHTML = '<div class="notice">No custom admin-linked videos yet. Select a subject & chapter above to add one or multiple links.</div>';
           return;
         }
-        host.innerHTML = entries.map(([k, vid]) => {
+        host.innerHTML = entries.map(([k, list]) => {
           const [sId, ...rest] = k.split("::");
           const chName = rest.join("::");
           const subObj = EXAM_SUBJECTS.find(s => s.id === sId);
+          const vids = Array.isArray(list) ? list : [];
           return `
             <div class="contentitem">
               <div>
-                <b>${escapeHtml(chName)}</b>
-                <div class="small">${escapeHtml(subObj ? subObj.title.split(' (')[0] : sId)} • Video ID: <code>${escapeHtml(vid)}</code></div>
+                <b>${escapeHtml(chName)}</b> <span class="tag">${vids.length} Video${vids.length === 1 ? "" : "s"}</span>
+                <div class="small">${escapeHtml(subObj ? subObj.title.split(' (')[0] : sId)} • ${vids.map(v => `${escapeHtml(v.label || "Video")}: <code>${escapeHtml(v.id)}</code>`).join(", ")}</div>
               </div>
-              <button type="button" class="ghost" data-del-vid-key="${escapeHtml(k)}">Remove</button>
+              <button type="button" class="ghost" data-del-vid-key="${escapeHtml(k)}">Clear All</button>
             </div>
           `;
         }).join("");
         host.querySelectorAll("button[data-del-vid-key]").forEach(btn => {
           btn.addEventListener("click", async () => {
             const [sId, ...rest] = btn.dataset.delVidKey.split("::");
-            await saveCustomChapterVideo(sId, rest.join("::"), "");
+            await saveCustomChapterVideosList(sId, rest.join("::"), []);
             fillChapters();
+            renderSelectedChapterVideos();
             renderLinkedList();
           });
         });
@@ -7576,18 +8811,24 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
         secSel.addEventListener("change", fillChapters);
         chapSel.addEventListener("change", syncInputWithSelection);
         el("btnSaveAdminChapterVid")?.addEventListener("click", async () => {
-          const vid = extractYouTubeVideoId(el("vidUrlInput")?.value || "");
-          if (!vid) return msg("adminVideoNotice", "Please paste a valid YouTube link or 11-character Video ID.");
-          await saveCustomChapterVideo(subSel.value, chapSel.value, vid);
-          msg("adminVideoNotice", `Saved video link for "${chapSel.value}"!`, false);
+          const rawUrls = el("vidUrlInput")?.value || "";
+          const labelVal = (el("vidLabelInput")?.value || "").trim();
+          const teacherVal = (el("vidTeacherInput")?.value || "").trim();
+          const added = await addCustomChapterVideos(subSel.value, chapSel.value, rawUrls, labelVal, teacherVal);
+          if (!added) return msg("adminVideoNotice", "Please paste at least one valid new YouTube link or 11-character Video ID.");
+          if (el("vidUrlInput")) el("vidUrlInput").value = "";
+          if (el("vidLabelInput")) el("vidLabelInput").value = "";
+          msg("adminVideoNotice", `Added ${added} video link${added === 1 ? "" : "s"} to "${chapSel.value}"!`, true);
           fillChapters();
+          renderSelectedChapterVideos();
           renderLinkedList();
         });
         el("btnRemoveAdminChapterVid")?.addEventListener("click", async () => {
-          await saveCustomChapterVideo(subSel.value, chapSel.value, "");
+          await saveCustomChapterVideosList(subSel.value, chapSel.value, []);
           if (el("vidUrlInput")) el("vidUrlInput").value = "";
-          msg("adminVideoNotice", `Removed video link for "${chapSel.value}".`, false);
+          msg("adminVideoNotice", `Cleared custom video links for "${chapSel.value}".`, true);
           fillChapters();
+          renderSelectedChapterVideos();
           renderLinkedList();
         });
       }
