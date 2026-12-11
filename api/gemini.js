@@ -20,7 +20,10 @@ async function fetchSingleRssQuery(queryText) {
       const dateM = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
       const title = (titleM?.[1] || titleM?.[2] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
       const pubDate = (dateM?.[1] || "").trim().slice(0, 16);
-      if (title) items.push({ title, line: `- ${title}${pubDate ? ` (${pubDate})` : ""}` });
+      const low = title.toLowerCase();
+      if (title && !/(bankersadda|adda247|testbook|oliveboard|finology|gktoday|affairscloud|jagran\s*josh)/i.test(low)) {
+        items.push({ title, line: `- ${title}${pubDate ? ` (${pubDate})` : ""}` });
+      }
     }
     return items;
   } catch {
@@ -78,7 +81,7 @@ module.exports = async function handler(req, res) {
   if (caSearchQuery) {
     const newsLines = await fetchVerifiedNewsContext(String(caSearchQuery));
     if (newsLines) {
-      finalPrompt = `${finalPrompt}\n\nVERIFIED REAL NEWS HEADLINES FROM GOOGLE NEWS INDIA (use ONLY these verified facts, dates, names, and locations—NEVER invent or guess unverified names, awards, or years; if a category has no verified item in the headlines, state "No verified major update in fetched headlines" instead of fabricating):\n${newsLines}`;
+      finalPrompt = `${finalPrompt}\n\nLIVE GOOGLE NEWS INDIA HEADLINES FOR REFERENCE (use these together with your verified knowledge of that month/period for SSC & Railway exams; cover all requested categories with real, authentic events and NEVER write "No verified major update in fetched headlines"):\n${newsLines}`;
     }
   }
 
