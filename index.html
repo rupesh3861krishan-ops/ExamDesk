@@ -3988,6 +3988,7 @@
                   </div>
                   <div class="vault-list hidden" id="mistakeVaultList"></div>
                 </div>
+              <div id="vaultReattemptHost"></div>
             </div>
           </section>
 
@@ -4079,6 +4080,7 @@
                   <div id="mockBuilderStatus" class="small"></div>
                   <button type="button" id="btnLaunchMiniMock" style="margin-top:auto;">🚀 Start Custom Mini-Mock →</button>
                 </div>
+              <div id="mockHistoryHost"></div>
             </div>
           </section>
 
@@ -4217,18 +4219,6 @@
                 </div>
               </div>
 
-              <!-- APPEARANCE (DARK / LIGHT MODE) -->
-              <div class="card dash-theme-card" id="dashAppearanceCard">
-                <div>
-                  <span class="tag">APPEARANCE</span>
-                  <h3 style="margin:5px 0 2px;font-size:16px;">Theme Mode</h3>
-                  <p class="small" style="margin:0;">Switch between Light Mode and Dark Mode anytime.</p>
-                </div>
-                <button type="button" class="theme-switch-pill" id="themeToggle" aria-pressed="false" title="Toggle Dark/Light Mode">
-                  <span id="themeToggleLabel">☀️ Light Mode</span>
-                  <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
-                </button>
-              </div>
 
               <!-- ADMIN CARD (kept intact) -->
               <div class="card hidden" id="adminCard">
@@ -5047,11 +5037,16 @@ HOW TO ANSWER (CRITICAL):
 
         const activeTitle = activeGroup.sub ? `${activeGroup.sub.icon} ${activeGroup.sub.title}` : "📚 Other Quizzes";
         attemptedSectionsHtml = `
-          <div style="margin-top:20px;">
-            <h3 style="margin:0 0 6px;">Attempted Chapter Quizzes by Subject</h3>
-            <div class="small">Select a subject tab to view attempted chapters and reattempt.</div>
+          <div class="card" style="margin-top:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <div>
+                <span class="tag">CHAPTER QUIZZES</span>
+                <h3 style="margin:6px 0 2px;">🔄 Reattempt Test</h3>
+              </div>
+            </div>
+            <div class="small">Select a subject tab to view your attempted chapters and reattempt.</div>
             ${tabsHtml}
-            <div class="syllabus-section-card" style="margin-top:8px;">
+            <div class="syllabus-section-card" style="margin-top:10px;">
               <div class="syllabus-section-head">
                 <h3>${escapeHtml(activeTitle)}</h3>
                 <span class="tag">${activeGroup.chapters.length} Chapter${activeGroup.chapters.length === 1 ? "" : "s"}</span>
@@ -5061,18 +5056,32 @@ HOW TO ANSWER (CRITICAL):
           </div>
         `;
       }
+      if (!attemptedSectionsHtml) {
+        attemptedSectionsHtml = `
+          <div class="card" style="margin-top:4px;">
+            <span class="tag">CHAPTER QUIZZES</span>
+            <h3 style="margin:6px 0 2px;">🔄 Reattempt Test</h3>
+            <p class="small" style="margin:4px 0 0;">No attempted chapter quizzes yet. Attempt any chapter quiz in Study Library to reattempt it here.</p>
+          </div>
+        `;
+      }
 
-      const fullProgressPageHtml = bannerHtml + subjectBreakdownHtml + attemptedSectionsHtml;
+      const fullProgressPageHtml = bannerHtml + subjectBreakdownHtml;
       const progressHost = el("progressPageContainer");
       if (progressHost) {
         progressHost.innerHTML = fullProgressPageHtml;
-        progressHost.querySelectorAll("button[data-prog-sub-tab]").forEach(btn => {
+      }
+
+      const vaultReattemptHost = el("vaultReattemptHost");
+      if (vaultReattemptHost) {
+        vaultReattemptHost.innerHTML = attemptedSectionsHtml;
+        vaultReattemptHost.querySelectorAll("button[data-prog-sub-tab]").forEach(btn => {
           btn.addEventListener("click", () => {
             window._activeProgressSubId = btn.dataset.progSubTab;
             renderProgressBanner();
           });
         });
-        progressHost.querySelectorAll("button[data-reattempt-sub]").forEach(btn => {
+        vaultReattemptHost.querySelectorAll("button[data-reattempt-sub]").forEach(btn => {
           btn.addEventListener("click", () => {
             const targetSub = EXAM_SUBJECTS.find(s => s.id === btn.dataset.reattemptSub);
             if (targetSub) openChapterMCQQuiz(targetSub, btn.dataset.reattemptChap);
@@ -5143,6 +5152,7 @@ HOW TO ANSWER (CRITICAL):
 
       renderDashboardAvatar();
       renderMistakeVault();
+      renderMockHistory();
     }
 
     function getAvatarStorageKey() {
@@ -5297,7 +5307,141 @@ HOW TO ANSWER (CRITICAL):
       });
     }
 
-    function openCustomExamModal(title, badge, qs, timeMins, negMark, onFinishExtra) {
+    function getMockHistoryKey() {
+      return `examdesk_mock_history_${getActiveUserKey()}_v1`;
+    }
+
+    function loadMockHistory() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(getMockHistoryKey()) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function saveMockHistory(arr) {
+      try { localStorage.setItem(getMockHistoryKey(), JSON.stringify(arr.slice(0, 30))); } catch {}
+    }
+
+    function recordMockAttempt({ mockId, badge, mins, neg, qs, correct, wrong, net }) {
+      const list = loadMockHistory();
+      const nowLabel = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      if (mockId) {
+        const idx = list.findIndex(m => m.id === mockId);
+        if (idx >= 0) {
+          list[idx].latestNet = net;
+          list[idx].latestCorrect = correct;
+          list[idx].latestWrong = wrong;
+          list[idx].bestNet = Math.max(Number(list[idx].bestNet ?? net), net);
+          list[idx].attempts = Number(list[idx].attempts || 1) + 1;
+          list[idx].lastDate = nowLabel;
+          const updated = list.splice(idx, 1)[0];
+          list.unshift(updated);
+          saveMockHistory(list);
+          renderMockHistory();
+          return;
+        }
+      }
+      const entry = {
+        id: "mock_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        badge: String(badge || "Mixed Mock"),
+        count: qs.length,
+        mins: Number(mins || 0),
+        neg: Number(neg || 0),
+        latestNet: net,
+        bestNet: net,
+        latestCorrect: correct,
+        latestWrong: wrong,
+        attempts: 1,
+        lastDate: nowLabel,
+        qs: qs.map(q => ({
+          subject: q.subject || "Mixed",
+          q: q.q,
+          options: Array.isArray(q.options) ? q.options : [],
+          answer: Number(q.answer || 0),
+          explanation: q.explanation || ""
+        }))
+      };
+      list.unshift(entry);
+      saveMockHistory(list);
+      renderMockHistory();
+    }
+
+    function renderMockHistory() {
+      const host = el("mockHistoryHost");
+      if (!host) return;
+      const list = loadMockHistory();
+      if (!list.length) {
+        host.innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <span class="tag">ATTEMPTED MOCKS</span>
+                <h3 style="margin:6px 0 2px;">📝 Attempted Mock Tests</h3>
+              </div>
+              <span class="hub-pill">0 Mocks</span>
+            </div>
+            <p class="small" style="margin:4px 0 0;">No custom mini-mocks attempted yet. Build and submit a mock above to save and reattempt it here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = list.map((m, idx) => {
+        const acc = m.count ? Math.round((Number(m.latestCorrect || 0) / m.count) * 100) : 0;
+        return `
+          <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="tag">${m.attempts || 1} Attempt${(m.attempts || 1) === 1 ? "" : "s"}</span>
+                <span class="small">${escapeHtml(m.lastDate || "")}</span>
+              </div>
+              <button type="button" class="ghost" data-del-mock="${escapeHtml(m.id)}" title="Remove mock" style="padding:4px 8px;font-size:12px;">✕</button>
+            </div>
+            <div>
+              <h4 style="margin:0 0 4px;font-size:15px;">${escapeHtml(m.badge)}</h4>
+              <div class="small">
+                Latest: <b>${m.latestNet}/${m.count}</b> (${acc}% accuracy) • Best: <b>${m.bestNet}/${m.count}</b>
+              </div>
+              <div class="small" style="margin-top:2px;">
+                ${m.count} Qs • ${m.mins ? `${m.mins} min` : "No timer"} • ${m.neg ? `-${m.neg} negative` : "No negative"}
+              </div>
+            </div>
+            <button type="button" class="secondary" data-reattempt-mock="${idx}" style="width:100%;padding:9px 12px;font-size:13px;">🔄 Reattempt Mock</button>
+          </div>
+        `;
+      }).join("");
+
+      host.innerHTML = `
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span class="tag">ATTEMPTED MOCKS</span>
+              <h3 style="margin:6px 0 2px;">📝 Attempted Mock Tests</h3>
+            </div>
+            <span class="hub-pill">${list.length} Mock${list.length === 1 ? "" : "s"}</span>
+          </div>
+          <div class="chapter-list">${cardsHtml}</div>
+        </div>
+      `;
+
+      host.querySelectorAll("button[data-reattempt-mock]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = list[Number(btn.dataset.reattemptMock)];
+          if (item && Array.isArray(item.qs) && item.qs.length) {
+            openCustomExamModal("🧪 Custom Mini-Mock", item.badge, item.qs, item.mins, item.neg, null, { mockId: item.id });
+          }
+        });
+      });
+      host.querySelectorAll("button[data-del-mock]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const next = loadMockHistory().filter(x => x.id !== btn.dataset.delMock);
+          saveMockHistory(next);
+          renderMockHistory();
+        });
+      });
+    }
+
+    function openCustomExamModal(title, badge, qs, timeMins, negMark, onFinishExtra, opts = {}) {
       stopQuizTimer();
       const existing = el("readerModal");
       if (existing) existing.remove();
@@ -5401,6 +5545,18 @@ HOW TO ANSWER (CRITICAL):
             <div class="small" style="margin-top:4px;">${breakdown}</div>
           </div>
         `;
+        if (String(title || "").includes("Custom Mini-Mock")) {
+          recordMockAttempt({
+            mockId: opts?.mockId || "",
+            badge,
+            mins: timeMins,
+            neg: negMark,
+            qs,
+            correct,
+            wrong,
+            net
+          });
+        }
         el("btnSubmitCustomQuiz")?.classList.add("hidden");
         el("btnDoneCustomQuiz")?.classList.remove("hidden");
       };
@@ -5440,7 +5596,8 @@ HOW TO ANSWER (CRITICAL):
       el('topProfileBtn')?.classList.toggle('active', page === 'dashboard' || page === 'account' || page === 'admin');
       el('fabAskAi')?.classList.toggle('hidden', page === 'ai');
       if (page === 'library') loadLibrary();
-      if (page === 'vault') renderMistakeVault();
+      if (page === 'vault') { renderMistakeVault(); renderProgressBanner(); }
+      if (page === 'mocks') renderMockHistory();
       if (page === 'progress') renderProgressBanner();
       if (page === 'admin') loadAdmin();
       if (page === 'dashboard') { renderProgressBanner(); renderDashboardAvatar(); }
