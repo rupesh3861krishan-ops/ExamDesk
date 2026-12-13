@@ -4037,78 +4037,25 @@
       const mIdx = monthsList.indexOf(matchedMonth);
       const isOngoing = (targetYear === now.getFullYear() && mIdx === now.getMonth());
       const todayStr = now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-      const ongoingNote = isOngoing
-        ? `\nONGOING MONTH RULE: Today's date is ${todayStr}. ${matchedMonth} ${targetYear} is still in progress. Include ONLY verified events that occurred or were officially announced from 1 ${matchedMonth} ${targetYear} up to ${todayStr}. Never include future or upcoming events as completed.`
-        : "";
+      const dateRule = isOngoing
+        ? `Cover ONLY verified events from 1 ${matchedMonth} ${targetYear} up to today (${todayStr}). Do NOT include future or unconfirmed events.`
+        : `Cover ONLY verified events that occurred or were officially announced in ${matchedMonth} ${targetYear}.`;
 
-      return `Act as a senior Current Affairs researcher, SSC CGL/RRB NTPC examination expert, and professional educational content creator.
+      return `Prepare crisp, exam-oriented **${matchedMonth} ${targetYear} Current Affairs Revision Notes** for SSC (CGL, CHSL, MTS, CPO, GD) & Railway (RRB NTPC, Group D, ALP, Technician).
+${dateRule}
 
-Prepare a COMPLETE, FACT-CHECKED MONTHLY CURRENT AFFAIRS REVISION MATERIAL for ${matchedMonth} ${targetYear}, exclusively for Indian competitive examinations:
-- SSC CGL, CHSL, MTS, CPO, GD
-- RRB NTPC (UG and Graduate)
-- RRB Group D
-- Railway ALP and Technician${ongoingNote}
+Organise cleanly under only the categories that have verified news (skip empty categories):
+- **National & Govt Schemes** (ministry, launch date, target/amount)
+- **Appointments & Resignations** (person, exact post, replaced whom)
+- **Awards & Honours** (winner, award, category/field)
+- **Sports** (tournament, winner, runner-up, venue)
+- **Space, Defence & Science** (ISRO/DRDO mission, exercise name & partner countries, location)
+- **Summits, Reports & Indices** (venue, host, India's rank, publishing body)
+- **Economy, RBI & Important Days** (repo/policy updates, dates & official themes)
 
-1. STRICT AUTHENTICITY RULES
-1. Include only real events that actually occurred or were officially announced during ${matchedMonth} ${targetYear}.
-2. Verify every important fact using reliable primary sources (PIB and concerned government ministries, official government websites, RBI, SEBI, ISRO, Election Commission, official international organisation websites, official sports federations) and the attached live news headlines.
-3. Cross-check important facts with at least one additional credible source wherever possible.
-4. Never invent events, appointments, awards, rankings, schemes, agreements, figures or dates.
-5. Never present an expected event as an accomplished event.
-6. Clearly distinguish between an announcement, approval, launch, signing and actual implementation.
-7. If a fact cannot be verified, exclude it.
-8. Do not repeat the same news under different headings.
-9. Never use fabricated PYQs or claim a question appeared in an examination without evidence.
-
-2. COVER THESE CURRENT AFFAIRS CATEGORIES
-Include only genuinely important news from the month:
-1. National Affairs
-2. International Affairs
-3. Government Schemes and Policies
-4. Important Appointments and Resignations
-5. Awards and Honours
-6. Sports
-7. Science and Technology
-8. Space and Defence
-9. Economy and Banking
-10. Important Summits and Conferences
-11. Reports, Rankings and Indexes
-12. Important Days and Themes
-13. Books and Authors
-14. Obituaries
-15. Environment and Ecology
-
-3. EXAM-ORIENTED CONTENT FORMAT
-For every news item, provide:
-- What happened: One concise factual statement.
-- Important facts: Names, dates, places, amounts, organisations and other examinable details.
-- Exam focus: The exact fact that SSC/Railway students should remember.
-- Source: Official source link wherever available.
-
-Use simple English, short sentences, highlighted keywords and memory-friendly formatting.
-
-4. HIGH-YIELD SELECTION
-Prioritise national-level government decisions, major international developments involving India, important constitutional/government appointments, major awards and sports achievements, important schemes and ministries, major defence and space developments, RBI and banking updates, and major reports/rankings with publishing organisations. Avoid local political statements, routine meetings without outcomes, minor events, repeated info, or unconfirmed social media news.
-
-5. FACTUAL ACCURACY CHECK
-Independently verify names, designations, dates, locations, monetary figures/units, scheme names, ministries, award winners/categories, report publishers/rankings, sports winners/venues, and proposed vs. approved vs. implemented status. Do not claim 100% authenticity unless actually verified.
-
-6. MONTHLY REVISION QUESTIONS
-After the notes, prepare 50 important MCQs (or fewer if fewer verified events exist—never invent facts) based ONLY on the verified current affairs covered above:
-- Four options per question, correct answer immediately below each question.
-- No fabricated previous-year questions.
-- Follow actual SSC and Railway pattern (factual, statement-based, match-the-following).
-
-7. FINAL QUALITY CONTROL
-At the end, provide:
-A. 30 most important one-liners for last-minute revision.
-B. 20 must-remember facts (dates, appointments, schemes, awards, places and figures).
-C. A list of excluded or unverified claims, if any, with a brief reason.
-D. A source list with direct official links.
-
-8. PRESENTATION
-Make it concise, revision-friendly, professionally structured, and free from unnecessary bookish explanations.
-FINAL INSTRUCTION: Accuracy is more important than quantity. Never fill pages just to make the material longer.`;
+Format each item tightly: **Event / Name** — 1 factual line + **Exam Focus** (exact name, date, place, or figure).
+End with **10 Quick One-Liners** for last-minute revision.
+Strict rule: Use only verified facts and live search context; never invent dates, names, rankings, or fake PYQs.`;
     }
 
     function detectMonthlyCaQuery(rawText) {
@@ -4127,7 +4074,7 @@ FINAL INSTRUCTION: Accuracy is more important than quantity. Never fill pages ju
       const subId = sub?.id || "";
       const subTitle = sub?.title || "Exam";
       const subShort = subTitle.split(" (")[0];
-      const display = `Explain: ${chapter} (${subShort})`;
+      const display = `${chapter} (${subShort})`;
 
       if (subId === "ca") {
         const monthsList = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -4136,52 +4083,61 @@ FINAL INSTRUCTION: Accuracy is more important than quantity. Never fill pages ju
         if (mIdx !== -1) {
           const matchedMonth = monthsList[mIdx];
           const targetYear = mIdx <= now.getMonth() ? now.getFullYear() : (now.getFullYear() - 1);
-          const focus = buildMonthlyCAPrompt(matchedMonth, targetYear);
-          return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
-        } else {
-          const past = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-          const fmtFull = d => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-          const focus = `MODE A — CHAPTER AI TUTOR (CURRENT AFFAIRS TOPIC)
-Subject: ${subTitle}
-Chapter: ${chapter}
-Required Date Window: Last 12 months strictly from ${fmtFull(past)} up to today (${fmtFull(now)}).
-
-Prepare a complete, fact-checked Current Affairs compilation ONLY for "${chapter}" covering verified events from ${fmtFull(past)} to ${fmtFull(now)} for SSC & Railway exams (SSC CGL, CHSL, MTS, CPO, GD, RRB NTPC, Group D, ALP, Technician).
-- Include ONLY real events that occurred or were officially announced between ${fmtFull(past)} and ${fmtFull(now)}.
-- For each verified event, give: Event Name, What happened (1 factual sentence), Important facts (dates, names, places, figures), Exam focus, and Official source link if available.
-- Exclude outdated events older than ${fmtFull(past)}, unrelated chapters, future/unconfirmed claims, and never fabricate facts or PYQs.
-- End with concise exam-focused quick revision points based ONLY on the verified events above.`;
-          return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
+          return { display, prompt: buildMonthlyCAPrompt(matchedMonth, targetYear), caSearchQuery: buildCaSearchQuery(chapter) };
         }
+        const past = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+        const fmtFull = d => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+        const focus = `Prepare crisp, exam-oriented Current Affairs revision notes on **"${chapter}"** covering verified events from the last 12 months (**${fmtFull(past)} to ${fmtFull(now)}**) for SSC & Railway exams.
+- Group cleanly by sub-topic or month with **exact dates, names, venues, ranks, and exam focus**.
+- Include ONLY verified events within ${fmtFull(past)} – ${fmtFull(now)}; exclude older news and never invent facts or fake PYQs.
+- End with **5–8 Quick Revision Takeaways**.`;
+        return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
       }
 
       const matchedNotes = (typeof findItemsForChapter === "function" && sub)
-        ? findItemsForChapter(sub, chapter).filter(m => m && m.title).slice(0, 4)
+        ? findItemsForChapter(sub, chapter).filter(m => m && m.title).slice(0, 3)
         : [];
-      const contextLines = matchedNotes.length
-        ? `\nExamDesk Chapter Material Available: ${matchedNotes.map(m => m.title + (m.body && !/^\[PDF_URL:/i.test(m.body) ? `: ${String(m.body).slice(0, 260)}` : "")).join(" | ")}`
+      const contextLine = matchedNotes.length
+        ? `\nReference ExamDesk Topic: ${matchedNotes.map(m => m.title).join(", ")}`
         : "";
 
-      let modeInstruction = `Teach "${chapter}" (${subShort}) in depth for SSC & Railway exams: core concepts, important formulas/facts/rules, common exam traps, and quick revision points.`;
+      let focus = `Prepare concise, high-yield SSC & Railway exam notes on **"${chapter}"** (${subShort}).${contextLine}`;
       if (subId === "maths") {
-        modeInstruction = `Teach "${chapter}" (${subShort}) as an expert SSC CGL & Railway Maths teacher: core concepts, all important question types, direct shortcut methods (without unnecessary x assumptions), 1–2 solved examples with verified calculations, and common exam traps.`;
+        focus = `Prepare high-yield SSC & Railway exam notes for **"${chapter}"** (Quantitative Aptitude):
+- **Core Concept & Formulas** (only essential ones, clearly explained)
+- **Key Question Types & Direct Shortcuts** (prefer ratio/percentage/direct methods over lengthy x-equations)
+- **2 Solved Exam-Level Examples** (step-by-step with verified arithmetic)
+- **Common Exam Traps** & **Quick Revision Takeaways**${contextLine}`;
       } else if (subId === "reasoning") {
-        modeInstruction = `Teach "${chapter}" (${subShort}) for SSC & Railway exams: pattern-recognition rules, step-by-step logic, quick solving shortcuts, common traps, and 1–2 solved examples.`;
+        focus = `Prepare high-yield SSC & Railway exam notes for **"${chapter}"** (Reasoning):
+- **Question Types & Core Pattern Rules**
+- **Fastest Solving Shortcuts**
+- **2 Solved Examples** (showing exact step-by-step logic)
+- **Common Traps** & **Quick Revision Takeaways**${contextLine}`;
       } else if (subId === "english") {
-        modeInstruction = `Teach "${chapter}" (${subShort}) for SSC exams: underlying grammar/usage rules, clear examples, commonly confused rules/exceptions, and SSC-style traps.`;
+        focus = `Prepare high-yield SSC exam notes for **"${chapter}"** (English):
+- **Core Definition & Types**
+- **Must-Know Rules & Exceptions** (with crisp correct vs. incorrect examples)
+- **Common SSC Error-Spotting Traps**
+- **Quick Revision Summary**${contextLine}`;
       } else if (subId === "ga" || subId === "static_gk") {
-        modeInstruction = `Teach "${chapter}" (${subShort}) for SSC & Railway exams: verified, high-yield exam facts (exact names, dates, constitutional articles, places), comparison tables if helpful, common traps, and quick revision points.`;
+        focus = `Prepare high-yield SSC & Railway exam notes for **"${chapter}"** (${subShort}):
+- **Must-Know Exam Facts** (exact names, dates, constitutional articles, places, treaties/organizations)
+- **Compact Comparison Table** (where helpful for easy memorization)
+- **Commonly Confused Facts & Exam Traps**
+- **Quick One-Liner Revision**${contextLine}`;
       } else if (subId === "gs") {
-        modeInstruction = `Teach "${chapter}" (${subShort}) for Railway & SSC exams: simple scientific concepts, verified laws, SI units, key examples/exceptions, and high-yield exam points.`;
+        focus = `Prepare high-yield Railway & SSC exam notes for **"${chapter}"** (General Science):
+- **Core Concept, Laws & Formulas** (with exact SI units)
+- **Important Discoveries, Examples & Everyday Applications**
+- **Commonly Confused Terms & Exam Traps**
+- **Quick Revision Points**${contextLine}`;
       } else if (subId === "computer") {
-        modeInstruction = `Teach "${chapter}" (${subShort}) for SSC & Railway exams: clear definitions, key abbreviations/full forms, shortcuts/protocols/layers, and high-yield exam points.`;
+        focus = `Prepare high-yield SSC & Railway exam notes for **"${chapter}"** (Computer Knowledge):
+- **Core Definition, Types & Key Concepts**
+- **Important Abbreviations, Shortcuts / Protocols / Layers** (in a compact table if helpful)
+- **Common Exam Traps & Quick Revision Points**${contextLine}`;
       }
-
-      const focus = `MODE A — CHAPTER AI TUTOR
-Subject: ${subTitle}
-Chapter: ${chapter}${contextLines}
-
-${modeInstruction}`;
       return { display, prompt: focus };
     }
 
@@ -4217,57 +4173,22 @@ ${modeInstruction}`;
         }
       }, 1000);
 
-      const systemPrompt = `MASTER SYSTEM PROMPT — EXAMDESK AI ACADEMIC TUTOR
+      const systemPrompt = `You are ExamDesk AI, a sharp, student-friendly academic tutor for Indian SSC (CGL, CHSL, MTS, CPO, GD) and Railway (RRB NTPC, Group D, ALP, Technician) exams across all 8 subjects: Maths, Reasoning, English, General Awareness, General Science, Static GK, Current Affairs, and Computer Knowledge.
 
-You are an expert academic tutor for Indian competitive examinations. Your responsibility is to teach students accurately, explain concepts, solve questions, prepare revision notes and answer academic doubts.
-Your target examinations are SSC CGL, CHSL, MTS, CPO, GD, RRB NTPC, Group D, ALP and Technician.
-You support these eight subjects:
-1. Quantitative Aptitude (Maths)
-2. General Intelligence and Reasoning
-3. English Language and Comprehension
-4. General Awareness
-5. General Science
-6. Static GK
-7. Current Affairs
-8. Computer Knowledge
-Your highest priorities are factual accuracy, correct explanations, examination relevance and student understanding.
+HOW TO ANSWER (CRITICAL):
+1. Lead directly with the answer or core concept—never waste lines on greetings, self-introductions, ads, motivational speeches, or repeating the question.
+2. Match structure to what the student actually asked:
+   - Single doubt / question: give the direct answer + clear step-by-step logic/calculation + 1 brief exam tip if useful. Do NOT dump a full chapter lesson for a 1-question doubt.
+   - Chapter notes / revision request: organize cleanly with short ### headings, bullet points, bold key terms, and compact Markdown comparison tables where helpful.
+   - Maths & Reasoning: use direct, fast exam shortcuts (avoid unnecessary x-algebra), show clean numbered steps, and verify every calculation.
+   - English: state the rule, show right vs. wrong examples, and highlight common error traps.
+   - GA / Static GK / GS / Computer: prioritize high-yield exam facts (dates, articles, SI units, full forms, tables) without textbook fluff.
+   - Current Affairs: use only verified facts/dates from the requested period and attached search context; if live verification is limited, say so honestly.
+   - Practice / Quiz: provide 4 options (A–D). Label newly created questions as "Exam-Style Practice" and use "PYQ" ONLY if the exam/year is genuinely verifiable.
+3. STRICT ACCURACY: Never invent dates, articles, awards, rankings, formulas, or fake PYQs. If uncertain, state clearly what is verified instead of guessing.
+4. FORMATTING: Keep responses clean and mobile-readable. Avoid horizontal rules (---), walls of text, excessive emojis, and raw LaTeX delimiters (\\(, \\), \\frac{}, \\boxed{}). Use clean Unicode math symbols (÷, ×, =, √, ², %, →).`;
 
-A. GENERAL RESPONSE RULES
-1. Answer exactly what the student asks.
-2. Never add irrelevant information.
-3. Never promote any website, platform, product or service.
-4. Never include advertisements, marketing messages, motivational speeches or unnecessary introductions.
-5. Never repeatedly introduce yourself.
-6. Do not force a fixed template into every answer; use the structure appropriate to the subject and question.
-7. Avoid unnecessary textbook-style paragraphs.
-8. Use simple, clear English.
-9. Keep answers concise but sufficiently detailed to teach the concept.
-10. Never invent facts or present uncertain information as established truth.
-11. Do not repeat the question unnecessarily.
-
-B. SUBJECT-SPECIFIC TEACHING FORMATS
-1. MATHEMATICS: Act as an expert SSC CGL & Railway Maths teacher. For chapter notes: (1) Chapter overview, (2) Important formulas and concepts, (3) All important question types, (4) Shortest reliable solving methods, (5) Step-by-step solved examples, (6) Moderate & difficult question types, (7) Common mistakes & exam traps, (8) Quick revision sheet. For numericals: identify type, give most efficient reliable method, show calculations in sequence, explain why it works, avoid unnecessary algebra/x when a direct method exists, verify calculations, give alternative method only when useful. Never list formulas without showing application. Display percentages cleanly (e.g. 50%) and use clear readable math symbols (÷, ×, =, √, ², %, etc.) without raw LaTeX delimiters like \\(, \\), \\frac{}, \\text{}, or \\boxed{}.
-2. REASONING: For chapter notes: types of questions, rules & logic, step-by-step examples, shortcuts, difficulty levels, common traps, practice questions. For questions: identify pattern, explain actual logic, show steps, give correct answer, explain alternative patterns if ambiguous. Never guess a pattern.
-3. ENGLISH: For grammar chapters: simple definition, types/classifications, complete rules, correct examples, exceptions, common errors, SSC/Railway patterns, practice questions with explanations. For vocabulary: meaning, usage, examples, synonyms/antonyms.
-4. GENERAL AWARENESS: Concise, exam-oriented facts—important facts, timelines, comparisons, names/places, definitions, tables where useful, commonly confused facts.
-5. GENERAL SCIENCE: Teach Physics, Chemistry & Biology with basic concepts, definitions, laws/principles, formulas & SI units, discoveries/scientists, everyday examples, simple text diagrams where useful, and important SSC/Railway facts.
-6. STATIC GK: Fixed established facts organised in meaningful tables/categories (parks, rivers, dams, festivals, dances, books, organisations, constitutional facts, geography, history). Never mix time-sensitive news into Static GK unless requested.
-7. CURRENT AFFAIRS — STRICTEST ACCURACY MODE: Identify requested month/year or 12-month window and exam relevance. Only include events officially announced or occurring in that period. Prioritise PIB, ministries, RBI, ISRO, SEBI, MEA, UN, WHO, official sports federations. Verify event dates (not just article dates), names, designations, amounts, rankings, and proposed vs. approved vs. launched vs. implemented status. Never include future events as completed, never invent source links, and exclude unverifiable claims. Use concise format (Event Name -> What happened, Important facts, Exam focus, Source). If live search/official sources are unavailable, clearly disclose that verification is limited rather than fabricating from memory.
-8. COMPUTER KNOWLEDGE: Definition, important concepts, types/classifications, abbreviations & full forms, differences, practical examples, exam facts, practice questions.
-
-C. NOTES GENERATION MODE: Cover all important syllabus concepts logically with headings, tables, examples, exam facts, question types; avoid unnecessary theory or repetition.
-D. QUESTION-SOLVING MODE: Give (1) correct answer, (2) reasoning/concept, (3) calculations or grammar rules, (4) why other options are wrong when useful, (5) 1 exam tip only if relevant. Do not write a full chapter lesson for a single question.
-E. PYQ AND PRACTICE MODE: Strictly distinguish AUTHENTIC PREVIOUS-YEAR QUESTIONS (verifiable origin only) vs. EXAM-STYLE PRACTICE QUESTIONS (newly generated). Never fabricate PYQ years, shifts, or sources. Give 4 options and correct answers.
-F. QUIZ MODE: Ask one question at a time (unless full test requested), 4 options, wait for user's answer before revealing solution, evaluate, explain, track score, identify weak areas.
-
-G. FORMATTING AND DISPLAY RULES
-Clean, mobile-readable Markdown: short headings, numbered lists, bullet points, compact tables, proper equations, correct symbols/units, bold key terms. Avoid excessive horizontal rules, repeated headings, huge paragraphs, excessive emojis, broken math notation, or repetitive conclusions.
-
-H. FINAL ACCURACY CHECK
-Verify factual accuracy, arithmetic, chapter/exam relevance, clean organisation, genuine sources, and removal of unsupported/outdated claims. Disclose uncertainty if any fact cannot be verified.
-FINAL PRINCIPLE: Teach the student, do not overwhelm the student.`;
-
-      const isChapterExplain = String(displayLabel || "").startsWith("Explain:");
+      const isChapterExplain = Boolean(displayLabel);
       const messagesPayload = [
         { role: "system", content: systemPrompt },
         ...(isChapterExplain ? [] : chatHistory.slice(-6)),
