@@ -315,85 +315,232 @@
       margin-top: 4px;
     }
 
-    /* Header & Nav */
+    /* Header & Nav (Scrolls Naturally, Non-Floating, Capsule Brand + Theme & Profile) */
     .top {
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      color: var(--ink);
-      position: sticky;
-      top: 0;
+      background: transparent;
+      position: relative;
       z-index: 50;
-      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-      transition: background 0.25s ease, border-color 0.25s ease;
+      padding: 12px 0 6px;
     }
-    body.dark .top {
-      background: rgba(11, 17, 32, 0.86);
-      border-bottom-color: rgba(148, 163, 184, 0.14);
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .top-theme-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      color: var(--ink);
+      font-size: 17px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    body.dark .top-theme-btn {
+      background: rgba(19, 28, 49, 0.90);
+      border-color: rgba(148, 163, 184, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      color: #f8fafc;
+    }
+    .top-theme-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--blue);
+    }
+
+    /* Advanced Mock Builder Loading Card */
+    .mock-loader-box {
+      border: 1px solid rgba(37, 99, 235, 0.24);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.07), rgba(124, 58, 237, 0.06));
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    body.dark .mock-loader-box {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.12));
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+    .mock-loader-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+    .mock-loader-spin {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(37, 99, 235, 0.22);
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: edSpin 0.75s linear infinite;
+      vertical-align: -3px;
+      margin-right: 7px;
+    }
+    body.dark .mock-loader-spin {
+      border-color: rgba(96, 165, 250, 0.25);
+      border-top-color: #60a5fa;
+    }
+    @keyframes edSpin { to { transform: rotate(360deg); } }
+    .mock-loader-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .mock-loader-fill {
+      height: 100%;
+      width: 8%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #7c3aed, #06b6d4);
+      transition: width 0.35s ease;
+    }
+    .mock-loader-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Dashboard-only Clean Footer */
+    .dash-footer {
+      margin-top: 8px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+    .dash-footer strong {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+    .dash-footer span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .dash-footer-motto {
+      margin-top: 4px;
+      font-size: 11.5px !important;
+      font-weight: 700;
+      color: var(--blue) !important;
+      letter-spacing: 0.4px;
     }
     .nav {
-      min-height: 56px;
+      min-height: 46px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
     .brand {
-      display: flex;
+      pointer-events: auto;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
       cursor: pointer;
       user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
+    body.dark .brand {
+      background: rgba(19, 28, 49, 0.88);
+      border-color: rgba(148, 163, 184, 0.18);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .brand:hover { transform: translateY(-1px); }
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       object-fit: cover;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.18);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
       flex-shrink: 0;
-      transition: transform 0.18s ease;
     }
-    .brand:hover .brand-logo { transform: scale(1.04); }
     .brand-title {
-      font-size: 20px;
+      font-size: 18.5px;
       font-weight: 800;
-      letter-spacing: -0.6px;
+      letter-spacing: -0.55px;
       color: var(--ink);
       line-height: 1;
     }
     .brand-title span { color: var(--blue); }
     body.dark .brand-title span { color: #60a5fa; }
-    .top-icon-btn {
-      width: 36px;
-      height: 36px;
+    .top-profile-btn {
+      pointer-events: auto;
+      width: 42px;
+      height: 42px;
       padding: 0;
       border-radius: 50%;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(15, 23, 42, 0.05);
-      color: var(--muted);
-      transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(37, 99, 235, 0.22);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .top-icon-btn:hover {
-      background: rgba(37, 99, 235, 0.10);
-      color: var(--blue);
+    body.dark .top-profile-btn {
+      background: rgba(19, 28, 49, 0.90);
+      border-color: rgba(96, 165, 250, 0.32);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      color: #f8fafc;
     }
-    body.dark .top-icon-btn {
-      background: rgba(255, 255, 255, 0.07);
-      color: #cbd5e1;
+    .top-profile-btn:hover {
+      transform: scale(1.05);
+      border-color: var(--blue);
     }
-    body.dark .top-icon-btn:hover {
-      background: rgba(96, 165, 250, 0.16);
-      color: #60a5fa;
+    .top-profile-btn.active {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
     }
-    .top-icon-btn svg {
-      width: 18px;
-      height: 18px;
+    .top-profile-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .top-profile-btn svg {
+      width: 20px;
+      height: 20px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 2;
+      stroke-width: 1.9;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
@@ -443,11 +590,11 @@
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
     }
     .bottom-nav-inner {
-      max-width: 560px;
+      max-width: 620px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
       align-items: center;
     }
     .bottom-nav-btn {
@@ -3243,6 +3390,11 @@
 
     function updateThemeIcon() {
       const isDark = document.body.classList.contains("dark");
+      const topThemeBtn = el("topThemeBtn");
+      if (topThemeBtn) {
+        topThemeBtn.textContent = isDark ? "☀️" : "🌙";
+        topThemeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      }
       const labelEl = el("themeToggleLabel");
       if (labelEl) labelEl.textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
       const btn = el("themeToggle");
@@ -3673,9 +3825,12 @@
         <header class="top">
           <div class="wrap nav">
             <div class="brand" id="brandHome"><img class="brand-logo" src="data:image/png;base64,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" alt="ExamDesk"><span class="brand-title">Exam<span>Desk</span></span></div>
-            <button type="button" class="top-icon-btn" id="topSearchBtn" aria-label="Search Study Library" title="Search Study Library">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            </button>
+            <div class="top-actions">
+              <button type="button" class="top-theme-btn" id="topThemeBtn" aria-label="Toggle Light/Dark Mode" title="Switch Light / Dark Mode">🌙</button>
+              <button type="button" class="top-profile-btn" id="topProfileBtn" aria-label="Student Dashboard" title="Student Dashboard">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+              </button>
+            </div>
           </div>
         </header>
 
@@ -3726,37 +3881,6 @@
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
                     <span class="small" id="pyqModeHint">Auto-advances in 3s after answer</span>
                     <button type="button" class="ghost" id="btnSkipPyq" style="padding:6px 10px;font-size:12px;">Skip →</button>
-                  </div>
-                </div>
-
-                <!-- B. 60-SECOND MULTI-SUBJECT SPEED SPRINT -->
-                <div class="hub-card" id="homeSprintCard">
-                  <div class="hub-card-head">
-                    <div class="hub-card-title">⚡ 60s Speed Sprint</div>
-                    <span class="hub-pill" id="sprintSubjectPill">Mixed Drill</span>
-                  </div>
-                  <div id="sprintIdleView">
-                    <p class="muted" style="margin:4px 0 12px;font-size:13.5px;line-height:1.5;">
-                      Rapid-fire 60-second drill across <b>Maths</b>, <b>GK</b>, <b>English</b> &amp; <b>Reasoning</b>. Answer fast to build your streak!
-                    </p>
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                      <span class="small" id="sprintBestBadge" style="font-weight:700;">🏆 Best Score: 0</span>
-                      <button type="button" id="btnStartSprint">Start 60s Sprint →</button>
-                    </div>
-                  </div>
-                  <div id="sprintActiveView" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-                    <div class="sprint-stats-row">
-                      <span id="sprintTimeLeft">⏱️ 60s</span>
-                      <span id="sprintScoreLive">Score: 0</span>
-                      <span id="sprintStreakLive">🔥 x0</span>
-                    </div>
-                    <div class="sprint-timer-bar"><div class="sprint-timer-fill" id="sprintTimerFill"></div></div>
-                    <div class="pyq-q-text" id="sprintQuestionText"></div>
-                    <div class="pyq-opts-grid" id="sprintOptionsGrid"></div>
-                  </div>
-                  <div id="sprintResultView" class="hidden">
-                    <div class="pyq-feedback-box" id="sprintResultSummary" style="margin-bottom:10px;"></div>
-                    <button type="button" id="btnRestartSprint">Play Again ↻</button>
                   </div>
                 </div>
 
@@ -3834,6 +3958,130 @@
           <!-- SUBJECT CHAPTER & SYLLABUS EXPLORER -->
           
           <!-- STUDY PROGRESS SECTION -->
+
+          <!-- MISTAKE VAULT -->
+          <section id="vault" class="page hidden">
+            <div class="wrap section dash-stack">
+              <div class="sectionhead">
+                <div>
+                  <div class="eyebrow" style="color:var(--blue)">SMART REVISION</div>
+                  <h2>Mistake Vault</h2>
+                  <p class="small" style="margin:2px 0 0;">Review and re-test every wrong question from your quizzes and mocks.</p>
+                </div>
+              </div>
+              <!-- 2. MISTAKE VAULT -->
+                <div class="card" id="dashVaultCard" style="display:flex;flex-direction:column;gap:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div>
+                      <span class="tag">MISTAKE VAULT</span>
+                      <h3 style="margin:6px 0 2px;">📕 Wrong Questions Vault</h3>
+                    </div>
+                    <span class="hub-pill" id="vaultCountBadge">0 Mistakes</span>
+                  </div>
+                  <p class="small" style="margin:0;">Every wrong answer from Home PYQs, Chapter Quizzes &amp; Mini-Mocks is saved here automatically.</p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <select id="vaultSubjectFilter" style="flex:1;min-width:130px;">
+                      <option value="ALL">All Subjects</option>
+                    </select>
+                    <button type="button" class="secondary" id="btnToggleVaultList" style="padding:8px 12px;font-size:12.5px;">👁 Show Mistakes</button>
+                    <button type="button" id="btnRetestVault" style="padding:8px 14px;font-size:13px;">🔄 Re-test Mistakes</button>
+                  </div>
+                  <div class="vault-list hidden" id="mistakeVaultList"></div>
+                </div>
+            </div>
+          </section>
+
+          <!-- MOCK BUILDER -->
+          <section id="mocks" class="page hidden">
+            <div class="wrap section dash-stack">
+              <div class="sectionhead">
+                <div>
+                  <div class="eyebrow" style="color:var(--blue)">PRACTICE ENGINE</div>
+                  <h2>Mock Builder</h2>
+                  <p class="small" style="margin:2px 0 0;">Create custom timed mini-mocks across any combination of subjects.</p>
+                </div>
+              </div>
+              <!-- B. 60-SECOND MULTI-SUBJECT SPEED SPRINT -->
+                <div class="hub-card" id="homeSprintCard">
+                  <div class="hub-card-head">
+                    <div class="hub-card-title">⚡ 60s Speed Sprint</div>
+                    <span class="hub-pill" id="sprintSubjectPill">Mixed Drill</span>
+                  </div>
+                  <div id="sprintIdleView">
+                    <p class="muted" style="margin:4px 0 12px;font-size:13.5px;line-height:1.5;">
+                      Rapid-fire 60-second drill across <b>Maths</b>, <b>GK</b>, <b>English</b> &amp; <b>Reasoning</b>. Answer fast to build your streak!
+                    </p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <span class="small" id="sprintBestBadge" style="font-weight:700;">🏆 Best Score: 0</span>
+                      <button type="button" id="btnStartSprint">Start 60s Sprint →</button>
+                    </div>
+                  </div>
+                  <div id="sprintActiveView" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+                    <div class="sprint-stats-row">
+                      <span id="sprintTimeLeft">⏱️ 60s</span>
+                      <span id="sprintScoreLive">Score: 0</span>
+                      <span id="sprintStreakLive">🔥 x0</span>
+                    </div>
+                    <div class="sprint-timer-bar"><div class="sprint-timer-fill" id="sprintTimerFill"></div></div>
+                    <div class="pyq-q-text" id="sprintQuestionText"></div>
+                    <div class="pyq-opts-grid" id="sprintOptionsGrid"></div>
+                  </div>
+                  <div id="sprintResultView" class="hidden">
+                    <div class="pyq-feedback-box" id="sprintResultSummary" style="margin-bottom:10px;"></div>
+                    <button type="button" id="btnRestartSprint">Play Again ↻</button>
+                  </div>
+                </div>
+              <!-- 3. CUSTOM MINI-MOCK BUILDER -->
+                <div class="card" id="dashMockCard" style="display:flex;flex-direction:column;gap:12px;">
+                  <div>
+                    <span class="tag">MINI-MOCK BUILDER</span>
+                    <h3 style="margin:6px 0 2px;">🧪 Build Your Custom Mini-Mock</h3>
+                    <p class="small" style="margin:2px 0 0;">Mix any subjects, set question count, timer &amp; negative marking.</p>
+                  </div>
+                  <div>
+                    <label style="font-size:12.5px;font-weight:700;">Select Subjects</label>
+                    <div class="chip-check-grid" id="mockSubjectChips">
+                      <label class="chip-toggle"><input type="checkbox" value="General Awareness" checked> General Awareness</label>
+                      <label class="chip-toggle"><input type="checkbox" value="Quantitative Aptitude (Maths)" checked> Maths</label>
+                      <label class="chip-toggle"><input type="checkbox" value="General Intelligence & Reasoning" checked> Reasoning</label>
+                      <label class="chip-toggle"><input type="checkbox" value="English Comprehension" checked> English</label>
+                      <label class="chip-toggle"><input type="checkbox" value="General Science"> Science</label>
+                      <label class="chip-toggle"><input type="checkbox" value="Static GK"> Static GK</label>
+                      <label class="chip-toggle"><input type="checkbox" value="Current Affairs"> Current Affairs</label>
+                      <label class="chip-toggle"><input type="checkbox" value="Computer Knowledge"> Computer</label>
+                    </div>
+                  </div>
+                  <div class="mock-cfg-grid">
+                    <div class="field" style="margin:0;">
+                      <label for="mockCountInput">Questions (Custom)</label>
+                      <input type="number" id="mockCountInput" min="5" max="100" value="15" placeholder="e.g. 15">
+                    </div>
+                    <div class="field" style="margin:0;">
+                      <label for="mockTimerInput">Time (Mins, 0 = None)</label>
+                      <input type="number" id="mockTimerInput" min="0" max="180" value="15" placeholder="e.g. 15">
+                    </div>
+                    <div class="field" style="margin:0;">
+                      <label for="mockNegInput">Negative Mark</label>
+                      <input type="number" id="mockNegInput" min="0" max="2" step="0.05" value="0.25" placeholder="e.g. 0.25">
+                    </div>
+                  </div>
+                  <div class="mock-loader-box hidden" id="mockLoaderBox" aria-live="polite">
+                    <div class="mock-loader-head">
+                      <span><span class="mock-loader-spin" aria-hidden="true"></span><span id="mockLoaderTitle">Generating Custom Mini-Mock...</span></span>
+                      <span id="mockLoaderPct">10%</span>
+                    </div>
+                    <div class="mock-loader-track"><div class="mock-loader-fill" id="mockLoaderFill"></div></div>
+                    <div class="mock-loader-meta">
+                      <span id="mockLoaderStep">Selecting balanced exam questions...</span>
+                      <span id="mockLoaderElapsed">0s</span>
+                    </div>
+                  </div>
+                  <div id="mockBuilderStatus" class="small"></div>
+                  <button type="button" id="btnLaunchMiniMock" style="margin-top:auto;">🚀 Start Custom Mini-Mock →</button>
+                </div>
+            </div>
+          </section>
+
           <section id="progress" class="page hidden">
             <div class="wrap section">
               <div class="sectionhead">
@@ -3982,72 +4230,18 @@
                 </button>
               </div>
 
-              <div class="dash-two-col">
-                <!-- 2. MISTAKE VAULT -->
-                <div class="card" id="dashVaultCard" style="display:flex;flex-direction:column;gap:12px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <div>
-                      <span class="tag">MISTAKE VAULT</span>
-                      <h3 style="margin:6px 0 2px;">📕 Wrong Questions Vault</h3>
-                    </div>
-                    <span class="hub-pill" id="vaultCountBadge">0 Mistakes</span>
-                  </div>
-                  <p class="small" style="margin:0;">Every wrong answer from Home PYQs, Chapter Quizzes &amp; Mini-Mocks is saved here automatically.</p>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                    <select id="vaultSubjectFilter" style="flex:1;min-width:130px;">
-                      <option value="ALL">All Subjects</option>
-                    </select>
-                    <button type="button" class="secondary" id="btnToggleVaultList" style="padding:8px 12px;font-size:12.5px;">👁 Show Mistakes</button>
-                    <button type="button" id="btnRetestVault" style="padding:8px 14px;font-size:13px;">🔄 Re-test Mistakes</button>
-                  </div>
-                  <div class="vault-list hidden" id="mistakeVaultList"></div>
-                </div>
-
-                <!-- 3. CUSTOM MINI-MOCK BUILDER -->
-                <div class="card" id="dashMockCard" style="display:flex;flex-direction:column;gap:12px;">
-                  <div>
-                    <span class="tag">MINI-MOCK BUILDER</span>
-                    <h3 style="margin:6px 0 2px;">🧪 Build Your Custom Mini-Mock</h3>
-                    <p class="small" style="margin:2px 0 0;">Mix any subjects, set question count, timer &amp; negative marking.</p>
-                  </div>
-                  <div>
-                    <label style="font-size:12.5px;font-weight:700;">Select Subjects</label>
-                    <div class="chip-check-grid" id="mockSubjectChips">
-                      <label class="chip-toggle"><input type="checkbox" value="General Awareness" checked> General Awareness</label>
-                      <label class="chip-toggle"><input type="checkbox" value="Quantitative Aptitude (Maths)" checked> Maths</label>
-                      <label class="chip-toggle"><input type="checkbox" value="General Intelligence & Reasoning" checked> Reasoning</label>
-                      <label class="chip-toggle"><input type="checkbox" value="English Comprehension" checked> English</label>
-                      <label class="chip-toggle"><input type="checkbox" value="General Science"> Science</label>
-                      <label class="chip-toggle"><input type="checkbox" value="Static GK"> Static GK</label>
-                      <label class="chip-toggle"><input type="checkbox" value="Current Affairs"> Current Affairs</label>
-                      <label class="chip-toggle"><input type="checkbox" value="Computer Knowledge"> Computer</label>
-                    </div>
-                  </div>
-                  <div class="mock-cfg-grid">
-                    <div class="field" style="margin:0;">
-                      <label for="mockCountInput">Questions (Custom)</label>
-                      <input type="number" id="mockCountInput" min="5" max="100" value="15" placeholder="e.g. 15">
-                    </div>
-                    <div class="field" style="margin:0;">
-                      <label for="mockTimerInput">Time (Mins, 0 = None)</label>
-                      <input type="number" id="mockTimerInput" min="0" max="180" value="15" placeholder="e.g. 15">
-                    </div>
-                    <div class="field" style="margin:0;">
-                      <label for="mockNegInput">Negative Mark</label>
-                      <input type="number" id="mockNegInput" min="0" max="2" step="0.05" value="0.25" placeholder="e.g. 0.25">
-                    </div>
-                  </div>
-                  <div id="mockBuilderStatus" class="small"></div>
-                  <button type="button" id="btnLaunchMiniMock" style="margin-top:auto;">🚀 Start Custom Mini-Mock →</button>
-                </div>
-              </div>
-
               <!-- ADMIN CARD (kept intact) -->
               <div class="card hidden" id="adminCard">
                 <span class="tag">ADMINISTRATION</span>
                 <h3 style="margin-top:10px;">Admin tools</h3>
                 <p>Manage content and student access.</p>
                 <button id="btnDashAdmin">Open admin</button>
+              </div>
+
+              <div class="dash-footer">
+                <strong>ExamDesk</strong>
+                <span>A focused preparation space for SSC and Railway aspirants.</span>
+                <span class="dash-footer-motto">Learn • Practise • Succeed</span>
               </div>
             </div>
           </section>
@@ -4262,24 +4456,22 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               <span>Library</span>
             </button>
+            <button type="button" class="bottom-nav-btn" data-page="vault">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9.5 9.5 5 5"/><path d="m14.5 9.5-5 5"/></svg>
+              <span>Mistakes</span>
+            </button>
+            <button type="button" class="bottom-nav-btn" data-page="mocks">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+              <span>Mocks</span>
+            </button>
             <button type="button" class="bottom-nav-btn" data-page="progress">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
               <span>Progress</span>
             </button>
-            <button type="button" class="bottom-nav-btn" data-page="account">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-              <span id="accountNav">Sign in</span>
-            </button>
           </div>
         </nav>
 
-        <footer class="footer">
-          <div class="wrap">
-            <strong>ExamDesk</strong>
-            <div class="small">A focused preparation space for SSC and Railway aspirants.</div>
-            <div class="small" style="margin-top:10px">ExamDesk — Learn. Practise. Succeed.</div>
-          </div>
-        </footer>
+
       `;
 
       bindEvents();
@@ -4971,13 +5163,22 @@ HOW TO ANSWER (CRITICAL):
           if (!error && profile) profile.avatar_url = dataUrl;
         });
       }
+      const topBtn = el("topProfileBtn");
       if (dataUrl) {
         circle.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="Profile photo">`;
+        if (topBtn) topBtn.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="Student Dashboard">`;
         delBtn?.classList.remove("hidden");
       } else {
         const name = (el("dashStudentName")?.textContent || "A").trim();
         const initials = name.split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase() || "A";
         circle.textContent = initials;
+        if (topBtn) {
+          if (session) {
+            topBtn.textContent = initials;
+          } else {
+            topBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>`;
+          }
+        }
         delBtn?.classList.add("hidden");
       }
     }
@@ -5234,13 +5435,15 @@ HOW TO ANSWER (CRITICAL):
       edCurrentPage = page;
       document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
       el(page)?.classList.remove('hidden');
-      const activeNavPage = (page === 'subjectView') ? 'library' : ((page === 'dashboard' || page === 'admin') ? 'account' : page);
+      const activeNavPage = (page === 'subjectView') ? 'library' : page;
       document.querySelectorAll('#bottomNav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === activeNavPage));
+      el('topProfileBtn')?.classList.toggle('active', page === 'dashboard' || page === 'account' || page === 'admin');
       el('fabAskAi')?.classList.toggle('hidden', page === 'ai');
       if (page === 'library') loadLibrary();
+      if (page === 'vault') renderMistakeVault();
       if (page === 'progress') renderProgressBanner();
       if (page === 'admin') loadAdmin();
-      if (page === 'dashboard') { renderProgressBanner(); renderDashboardAvatar(); renderMistakeVault(); }
+      if (page === 'dashboard') { renderProgressBanner(); renderDashboardAvatar(); }
       if (page === 'ai' && autoFocusAI) {
         const input = el('aiUserInput');
         if (input) {
@@ -6712,6 +6915,11 @@ HOW TO ANSWER (CRITICAL):
     }
 
     function openYoutubeVideoModal(sub, chapter) {
+      if (!session) {
+        go("account");
+        msg("authNotice", "Please sign in to watch chapter video classes.");
+        return;
+      }
       const existing = el("readerModal");
       if (existing) existing.remove();
       const entries = getChapterVideoEntries(sub, chapter);
@@ -8616,11 +8824,9 @@ HOW TO ANSWER (CRITICAL):
 
     function bindEvents() {
       el('brandHome').addEventListener('click', () => go('home'));
-      el('topSearchBtn')?.addEventListener('click', () => {
-        go('library');
-        setTimeout(() => el('searchContent')?.focus(), 120);
-      });
+      el('topProfileBtn')?.addEventListener('click', () => go(session ? 'dashboard' : 'account'));
       el('themeToggle')?.addEventListener('click', toggleTheme);
+      el('topThemeBtn')?.addEventListener('click', toggleTheme);
       document.querySelectorAll('.theme-toggle-btn').forEach(b => b.addEventListener('click', toggleTheme));
 
       document.querySelectorAll('#bottomNav button[data-page], #fabAskAi').forEach(b => {
@@ -8821,8 +9027,40 @@ HOW TO ANSWER (CRITICAL):
         const mins = Math.min(180, Math.max(0, Number(el("mockTimerInput")?.value || 0)));
         const neg = Math.min(2, Math.max(0, Number(el("mockNegInput")?.value || 0)));
         const btn = el("btnLaunchMiniMock");
-        if (btn) btn.disabled = true;
-        if (statusEl) statusEl.textContent = `Generating ${count} mixed mock questions across ${checkedSubs.length} subject(s)...`;
+        const loaderBox = el("mockLoaderBox");
+        const loaderFill = el("mockLoaderFill");
+        const loaderPct = el("mockLoaderPct");
+        const loaderStep = el("mockLoaderStep");
+        const loaderElapsed = el("mockLoaderElapsed");
+        const loaderTitle = el("mockLoaderTitle");
+
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Building Mock..."; }
+        if (statusEl) statusEl.textContent = "";
+        loaderBox?.classList.remove("hidden");
+        if (loaderTitle) loaderTitle.textContent = `Building ${count}-Q Mini-Mock (${checkedSubs.length} Subject${checkedSubs.length > 1 ? "s" : ""})`;
+
+        const steps = [
+          "Selecting balanced SSC & Railway questions...",
+          "Calibrating difficulty & negative marking...",
+          "Formatting options & explanations...",
+          "Finalizing timed test engine..."
+        ];
+        let pct = 12;
+        let secs = 0;
+        if (loaderFill) loaderFill.style.width = `${pct}%`;
+        if (loaderPct) loaderPct.textContent = `${pct}%`;
+        if (loaderStep) loaderStep.textContent = steps[0];
+        if (loaderElapsed) loaderElapsed.textContent = "0s";
+
+        const loadTimer = setInterval(() => {
+          secs++;
+          pct = Math.min(92, pct + (pct < 55 ? 11 : pct < 80 ? 5 : 2));
+          const stepIdx = Math.min(steps.length - 1, Math.floor(pct / 24));
+          if (loaderFill) loaderFill.style.width = `${pct}%`;
+          if (loaderPct) loaderPct.textContent = `${pct}%`;
+          if (loaderStep) loaderStep.textContent = steps[stepIdx];
+          if (loaderElapsed) loaderElapsed.textContent = `${secs}s`;
+        }, 650);
 
         const seed = Math.floor(Math.random() * 10000000);
         const promptText = `Generate ${count} SSC CGL / UPSC Prelims / RRB NTPC level MCQs evenly split across ONLY these subjects: [${checkedSubs.join(", ")}]. Seed: ${seed}. Reply ONLY with a valid JSON array: [{"subject":"Subject Name","q":"...","options":["A","B","C","D"],"answer":0,"explanation":"1-line solution"}]`;
@@ -8866,7 +9104,17 @@ HOW TO ANSWER (CRITICAL):
           .filter(Boolean)
           .slice(0, count);
 
-        if (btn) btn.disabled = false;
+        clearInterval(loadTimer);
+        if (cleanQs.length) {
+          if (loaderFill) loaderFill.style.width = "100%";
+          if (loaderPct) loaderPct.textContent = "100%";
+          if (loaderStep) loaderStep.textContent = "Mock ready! Launching test...";
+        }
+        setTimeout(() => {
+          loaderBox?.classList.add("hidden");
+          if (btn) { btn.disabled = false; btn.textContent = "🚀 Start Custom Mini-Mock →"; }
+        }, cleanQs.length ? 260 : 0);
+
         if (!cleanQs.length) {
           if (statusEl) statusEl.textContent = "Could not generate mock right now. Please try again.";
           return;
@@ -8957,7 +9205,7 @@ HOW TO ANSWER (CRITICAL):
           await db.auth.signOut();
           session = null;
           profile = null;
-          el('accountNav').textContent = 'Sign in';
+          if (el('accountNav')) el('accountNav').textContent = 'Sign in'; renderDashboardAvatar();
           el('adminCard').classList.add('hidden');
           renderProgressBanner();
           const notice = el('authNotice');
@@ -8983,7 +9231,7 @@ HOW TO ANSWER (CRITICAL):
           if (!p.full_name && metaName) patch.full_name = metaName;
           await db.from('profiles').update(patch).eq('id', session.user.id);
         }
-        el('accountNav').textContent = 'Dashboard';
+        if (el('accountNav')) el('accountNav').textContent = 'Dashboard'; renderDashboardAvatar();
         el('userEmail').textContent = session.user.email || '';
         el('adminCard').classList.toggle('hidden', profile.role !== 'admin');
         renderProgressBanner();
@@ -8992,7 +9240,7 @@ HOW TO ANSWER (CRITICAL):
         items = mergeAllStudyItems(pubData || []);
       } else {
         profile = null;
-        el('accountNav').textContent = 'Sign in';
+        if (el('accountNav')) el('accountNav').textContent = 'Sign in'; renderDashboardAvatar();
         el('adminCard').classList.add('hidden');
         renderProgressBanner();
       }
@@ -9182,6 +9430,11 @@ HOW TO ANSWER (CRITICAL):
     async function openContent(id) {
       const x = items.find(a => String(a.id) === String(id));
       if (!x) return;
+      if (!session && !['mcq', 'mock_test'].includes(x.type)) {
+        go("account");
+        msg("authNotice", x.type === 'video' ? "Please sign in to watch video classes." : "Please sign in to open PDFs and study notes.");
+        return;
+      }
       const bodyUrlMatch = String(x.body || "").match(/\[PDF_URL:\s*([^\]]+)\]/i);
       const externalUrl = /^https?:\/\//i.test(String(x.file_path || "").trim())
         ? String(x.file_path).trim()
