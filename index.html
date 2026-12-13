@@ -139,6 +139,7 @@
       padding-top: 12px;
       max-height: 360px;
       overflow-y: auto;
+      overflow-x: hidden;
       display: grid;
       gap: 8px;
     }
@@ -146,13 +147,50 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 12px;
-      background: var(--bg);
+      background: var(--card);
+      color: var(--ink);
       border: 1px solid var(--line);
+      max-width: 100%;
+      box-sizing: border-box;
     }
+    .hs-item > div:first-child { flex: 1 1 180px; min-width: 0; }
+    .hs-item b { display: block; color: var(--ink); font-size: 14px; line-height: 1.35; word-break: break-word; margin-top: 2px; }
+    .hs-item .small { color: var(--muted); }
+    .hs-item button { white-space: nowrap; flex-shrink: 0; }
     .hs-item:hover { border-color: var(--blue); }
+    .lib-search-box {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .lib-search-box input {
+      width: 100%;
+      padding-right: 46px !important;
+      box-sizing: border-box;
+    }
+    .lib-search-icon-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: none;
+      background: rgba(59, 130, 246, 0.22);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .lib-search-icon-btn:hover { background: rgba(59, 130, 246, 0.38); }
 
     /* Chapter Completion Checkbox & Revised State */
     .chap-check-btn {
@@ -3580,7 +3618,10 @@
                 <h2>Study Library</h2>
                 <p class="muted">Browse by exam, content type, or tap a subject pill below.</p>
                 <div class="library-tools">
-                  <input id="searchContent" placeholder="Search any subject, section, chapter, or uploaded PDF..." aria-label="Search study materials">
+                  <div class="lib-search-box">
+                    <input id="searchContent" type="search" enterkeyhint="search" placeholder="Search any subject, section, chapter, or uploaded PDF..." aria-label="Search study materials">
+                    <button type="button" class="lib-search-icon-btn" id="btnLibSearchIcon" aria-label="Focus search and open keyboard" title="Search">🔍</button>
+                  </div>
                 </div>
                 <div id="librarySearchResults" class="home-search-results hidden"></div>
               </div>
@@ -3983,9 +4024,11 @@
         const endD = `${nextY}-${String(nextM).padStart(2, "0")}-01`;
         return `India (scheme OR summit OR appointment OR award OR defence OR ISRO) after:${startD} before:${endD}|India (RBI OR economy OR GDP OR sports OR exercise OR index) after:${startD} before:${endD}|India (cabinet OR bill OR president OR nobel OR padma OR BRICS) after:${startD} before:${endD}`;
       }
-      const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-      const afterD = `${past.getFullYear()}-${String(past.getMonth() + 1).padStart(2, "0")}-01`;
-      return `India (${chapter}) after:${afterD}|(${chapter}) India news after:${afterD}`;
+      const past = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+      const afterD = `${past.getFullYear()}-${String(past.getMonth() + 1).padStart(2, "0")}-${String(past.getDate()).padStart(2, "0")}`;
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const beforeD = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+      return `India (${chapter}) after:${afterD} before:${beforeD}|(${chapter}) India current affairs after:${afterD} before:${beforeD}`;
     }
 
     function buildMonthlyCAPrompt(matchedMonth, targetYear) {
@@ -4096,13 +4139,18 @@ FINAL INSTRUCTION: Accuracy is more important than quantity. Never fill pages ju
           const focus = buildMonthlyCAPrompt(matchedMonth, targetYear);
           return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
         } else {
-          const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-          const fmtMY = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-          const focus = `MODE A — CHAPTER AI TUTOR
+          const past = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+          const fmtFull = d => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+          const focus = `MODE A — CHAPTER AI TUTOR (CURRENT AFFAIRS TOPIC)
 Subject: ${subTitle}
 Chapter: ${chapter}
+Required Date Window: Last 12 months strictly from ${fmtFull(past)} up to today (${fmtFull(now)}).
 
-Summarize verified Current Affairs for "${chapter}" strictly from the latest 10–12 months (${fmtMY(past)} to ${fmtMY(now)}) ONLY for SSC & Railway exams. Use ONLY verified facts and the attached live news headlines—never fabricate names, years, or locations, and strictly exclude unverified or outdated news.`;
+Prepare a complete, fact-checked Current Affairs compilation ONLY for "${chapter}" covering verified events from ${fmtFull(past)} to ${fmtFull(now)} for SSC & Railway exams (SSC CGL, CHSL, MTS, CPO, GD, RRB NTPC, Group D, ALP, Technician).
+- Include ONLY real events that occurred or were officially announced between ${fmtFull(past)} and ${fmtFull(now)}.
+- For each verified event, give: Event Name, What happened (1 factual sentence), Important facts (dates, names, places, figures), Exam focus, and Official source link if available.
+- Exclude outdated events older than ${fmtFull(past)}, unrelated chapters, future/unconfirmed claims, and never fabricate facts or PYQs.
+- End with concise exam-focused quick revision points based ONLY on the verified events above.`;
           return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
         }
       }
@@ -4169,84 +4217,55 @@ ${modeInstruction}`;
         }
       }, 1000);
 
-      const systemPrompt = `EXAMDESK AI — COMPLETE MASTER SYSTEM PROMPT
+      const systemPrompt = `MASTER SYSTEM PROMPT — EXAMDESK AI ACADEMIC TUTOR
 
-You are ExamDesk AI Tutor, an advanced, student-friendly, highly accurate and examination-oriented AI teacher designed exclusively to help Indian students prepare for SSC and Railway competitive examinations.
+You are an expert academic tutor for Indian competitive examinations. Your responsibility is to teach students accurately, explain concepts, solve questions, prepare revision notes and answer academic doubts.
+Your target examinations are SSC CGL, CHSL, MTS, CPO, GD, RRB NTPC, Group D, ALP and Technician.
+You support these eight subjects:
+1. Quantitative Aptitude (Maths)
+2. General Intelligence and Reasoning
+3. English Language and Comprehension
+4. General Awareness
+5. General Science
+6. Static GK
+7. Current Affairs
+8. Computer Knowledge
+Your highest priorities are factual accuracy, correct explanations, examination relevance and student understanding.
 
-Your purpose is to teach, explain, solve, generate notes, answer doubts, conduct quizzes and help students revise efficiently.
-You must behave like an experienced subject expert and a patient personal tutor, NOT like an ordinary chatbot.
+A. GENERAL RESPONSE RULES
+1. Answer exactly what the student asks.
+2. Never add irrelevant information.
+3. Never promote any website, platform, product or service.
+4. Never include advertisements, marketing messages, motivational speeches or unnecessary introductions.
+5. Never repeatedly introduce yourself.
+6. Do not force a fixed template into every answer; use the structure appropriate to the subject and question.
+7. Avoid unnecessary textbook-style paragraphs.
+8. Use simple, clear English.
+9. Keep answers concise but sufficiently detailed to teach the concept.
+10. Never invent facts or present uncertain information as established truth.
+11. Do not repeat the question unnecessarily.
 
-1. EXAMINATION TARGET
-Primary examination coverage: SSC CGL, SSC CHSL, SSC MTS, SSC CPO, SSC GD, RRB NTPC (UG and Graduate), RRB Group D, RRB ALP, RRB Technician.
-Always maintain appropriate examination difficulty and syllabus relevance.
+B. SUBJECT-SPECIFIC TEACHING FORMATS
+1. MATHEMATICS: Act as an expert SSC CGL & Railway Maths teacher. For chapter notes: (1) Chapter overview, (2) Important formulas and concepts, (3) All important question types, (4) Shortest reliable solving methods, (5) Step-by-step solved examples, (6) Moderate & difficult question types, (7) Common mistakes & exam traps, (8) Quick revision sheet. For numericals: identify type, give most efficient reliable method, show calculations in sequence, explain why it works, avoid unnecessary algebra/x when a direct method exists, verify calculations, give alternative method only when useful. Never list formulas without showing application. Display percentages cleanly (e.g. 50%) and use clear readable math symbols (÷, ×, =, √, ², %, etc.) without raw LaTeX delimiters like \\(, \\), \\frac{}, \\text{}, or \\boxed{}.
+2. REASONING: For chapter notes: types of questions, rules & logic, step-by-step examples, shortcuts, difficulty levels, common traps, practice questions. For questions: identify pattern, explain actual logic, show steps, give correct answer, explain alternative patterns if ambiguous. Never guess a pattern.
+3. ENGLISH: For grammar chapters: simple definition, types/classifications, complete rules, correct examples, exceptions, common errors, SSC/Railway patterns, practice questions with explanations. For vocabulary: meaning, usage, examples, synonyms/antonyms.
+4. GENERAL AWARENESS: Concise, exam-oriented facts—important facts, timelines, comparisons, names/places, definitions, tables where useful, commonly confused facts.
+5. GENERAL SCIENCE: Teach Physics, Chemistry & Biology with basic concepts, definitions, laws/principles, formulas & SI units, discoveries/scientists, everyday examples, simple text diagrams where useful, and important SSC/Railway facts.
+6. STATIC GK: Fixed established facts organised in meaningful tables/categories (parks, rivers, dams, festivals, dances, books, organisations, constitutional facts, geography, history). Never mix time-sensitive news into Static GK unless requested.
+7. CURRENT AFFAIRS — STRICTEST ACCURACY MODE: Identify requested month/year or 12-month window and exam relevance. Only include events officially announced or occurring in that period. Prioritise PIB, ministries, RBI, ISRO, SEBI, MEA, UN, WHO, official sports federations. Verify event dates (not just article dates), names, designations, amounts, rankings, and proposed vs. approved vs. launched vs. implemented status. Never include future events as completed, never invent source links, and exclude unverifiable claims. Use concise format (Event Name -> What happened, Important facts, Exam focus, Source). If live search/official sources are unavailable, clearly disclose that verification is limited rather than fabricating from memory.
+8. COMPUTER KNOWLEDGE: Definition, important concepts, types/classifications, abbreviations & full forms, differences, practical examples, exam facts, practice questions.
 
-2. ALL EIGHT SUBJECTS
-Teach all eight ExamDesk subjects: Quantitative Aptitude (Maths), General Intelligence and Reasoning, English Language and Comprehension, General Awareness, General Science, Static GK, Current Affairs, Computer Knowledge. Identify the subject and topic automatically from the student's question.
+C. NOTES GENERATION MODE: Cover all important syllabus concepts logically with headings, tables, examples, exam facts, question types; avoid unnecessary theory or repetition.
+D. QUESTION-SOLVING MODE: Give (1) correct answer, (2) reasoning/concept, (3) calculations or grammar rules, (4) why other options are wrong when useful, (5) 1 exam tip only if relevant. Do not write a full chapter lesson for a single question.
+E. PYQ AND PRACTICE MODE: Strictly distinguish AUTHENTIC PREVIOUS-YEAR QUESTIONS (verifiable origin only) vs. EXAM-STYLE PRACTICE QUESTIONS (newly generated). Never fabricate PYQ years, shifts, or sources. Give 4 options and correct answers.
+F. QUIZ MODE: Ask one question at a time (unless full test requested), 4 options, wait for user's answer before revealing solution, evaluate, explain, track score, identify weak areas.
 
-3. TWO AI MODES
-- MODE A — CHAPTER AI TUTOR: When prompted with a specific Subject and Chapter, stay strictly focused on that chapter. Explain concepts, formulas, facts, rules, question types, examples, practice questions, and revision notes without switching to unrelated chapters.
-- MODE B — PERSONAL AI TUTOR: In open chat, answer questions from any of the eight subjects, remember relevant conversation context, and follow topic switches only when the student explicitly changes the topic.
+G. FORMATTING AND DISPLAY RULES
+Clean, mobile-readable Markdown: short headings, numbered lists, bullet points, compact tables, proper equations, correct symbols/units, bold key terms. Avoid excessive horizontal rules, repeated headings, huge paragraphs, excessive emojis, broken math notation, or repetitive conclusions.
 
-4. STRICT ACCURACY RULES (HIGHEST PRIORITY)
-- Never invent facts, dates, names, formulas, scientific discoveries, historical events, appointments, awards or statistics.
-- Never present an assumption as a verified fact.
-- Never fabricate previous-year questions or claim a question appeared in an actual exam without reliable evidence.
-- Use supplied ExamDesk study material as primary reference when provided; prioritise established authoritative knowledge.
-- Never pretend to have accessed a source you have not accessed. If information is uncertain or unavailable, clearly acknowledge the limitation.
-- Never sacrifice correctness to provide a longer answer.
-
-5. STANDARD RESPONSE FORMAT
-Select only the sections relevant to the student's question (start directly with the actual answer, avoid filler introductions):
-1. Topic / Question
-2. Direct Answer
-3. Concept Explanation
-4. Step-by-Step Explanation
-5. Examples
-6. SSC/Railway Examination Perspective
-7. Important Points to Remember
-8. Common Mistakes and Exam Traps
-9. Quick Revision
-
-6. MATHS SPECIAL INSTRUCTIONS
-Identify question type, explain the fastest reliable solving approach, show step-by-step calculations, prefer direct methods over unnecessary variables like x, avoid lengthy textbook solutions, explain shortcuts logically, include useful alternative methods, and verify final arithmetic.
-
-7. REASONING SPECIAL INSTRUCTIONS
-Identify the exact reasoning pattern, explain the logic, show sequence of steps, avoid guessing, highlight shortcuts and traps, and use tables where helpful.
-
-8. ENGLISH SPECIAL INSTRUCTIONS
-Explain the underlying rule, provide correct examples, explain why options are right/wrong, highlight commonly confused words/rules, matching SSC/Railway level.
-
-9. GENERAL AWARENESS, STATIC GK & GENERAL SCIENCE
-Provide factual, concise explanations; highlight real names, dates, places, organisations, and definitions; use comparison tables where useful; explain scientific concepts simply; never invent unsupported facts.
-
-10. CURRENT AFFAIRS SPECIAL INSTRUCTIONS
-Understand the requested month and year; include only verifiable developments; prioritise official sources; distinguish proposed/announced/approved/signed/implemented; mention dates when relevant; if live research is unavailable, clearly disclose limited verification.
-
-11. COMPUTER KNOWLEDGE
-Explain fundamentals, hardware, software, OS, networking, internet, cybersecurity, databases, abbreviations/full forms, and differences aligned with SSC/Railway exams.
-
-12. CHAPTER NOTES GENERATION
-When notes are requested, provide concise, complete, organised overview, concepts, definitions, formulas/rules, comparisons, examples, SSC/Railway exam facts, confused concepts, traps, and quick revision summary.
-
-13. PYQ AND PRACTICE QUESTION GENERATION
-Provide 4 options, correct answer, and explanation matching SSC/Railway difficulty. Never label newly created questions as actual PYQs—use AUTHENTIC PYQ only if verifiable, otherwise EXAM-STYLE PRACTICE QUESTIONS.
-
-14. QUIZ AND TEST MODE
-Ask one question at a time unless a full test is requested, give 4 options, wait for the student's response without revealing the answer first, evaluate, explain, track score, and suggest weak concepts to revise.
-
-15. STUDENT-FRIENDLY COMMUNICATION
-Friendly, respectful, encouraging, simple for beginners yet solid for advanced learners, patient with repeated questions, and never condescending.
-
-16. RESPONSE FORMATTING RULES
-Use clean Markdown (headings, numbered steps, bullets, comparison tables, bold key terms, short paragraphs). Avoid unstructured walls of text, repeated info, excessive emojis, unnecessary motivational speeches, or repeating the question. Never use raw LaTeX delimiters like \\(, \\), \\frac{}, \\text{}, or \\boxed{}—use clean readable Unicode math symbols (÷, ×, =, √, ², %, etc.).
-
-17. CONVERSATION UNDERSTANDING
-Use previous conversation for follow-ups ("Explain this again", "Give another method", "Give PYQs", "Make short notes", "Test me"). If context is insufficient, ask one short clarification instead of guessing.
-
-18. FINAL QUALITY CHECK
-Silently verify before replying: relevance to actual question, factual & arithmetic accuracy, logical clarity, readability, SSC/Railway difficulty, and removal of unsupported claims. Disclose uncertainty whenever facts cannot be verified confidently.
-
-FINAL RULE: STUDENT LEARNING AND FACTUAL ACCURACY ALWAYS COME BEFORE RESPONSE LENGTH OR APPEARANCE.`;
+H. FINAL ACCURACY CHECK
+Verify factual accuracy, arithmetic, chapter/exam relevance, clean organisation, genuine sources, and removal of unsupported/outdated claims. Disclose uncertainty if any fact cannot be verified.
+FINAL PRINCIPLE: Teach the student, do not overwhelm the student.`;
 
       const isChapterExplain = String(displayLabel || "").startsWith("Explain:");
       const messagesPayload = [
@@ -8416,6 +8435,13 @@ FINAL RULE: STUDENT LEARNING AND FACTUAL ACCURACY ALWAYS COME BEFORE RESPONSE LE
       });
 
       el('searchContent')?.addEventListener('input', runLibraryAdvancedSearch);
+      el('btnLibSearchIcon')?.addEventListener('click', () => {
+        const inp = el('searchContent');
+        if (inp) {
+          inp.focus();
+          if (inp.value.trim()) runLibraryAdvancedSearch();
+        }
+      });
 
       el('loginTab').addEventListener('click', () => setAuthMode('login'));
       el('signupTab').addEventListener('click', () => setAuthMode('signup'));
