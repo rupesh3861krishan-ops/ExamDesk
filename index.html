@@ -1390,40 +1390,78 @@
       background: rgba(37, 99, 235, 0.08);
       color: var(--blue);
     }
+    .chapter-item.chap-menu-open {
+      position: relative;
+      z-index: 120 !important;
+      border-color: var(--blue) !important;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.12);
+    }
+    @keyframes chapMenuPop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     .chap-menu-dropdown {
       position: absolute;
       right: 0;
-      top: calc(100% + 6px);
-      min-width: 176px;
+      top: calc(100% + 8px);
+      min-width: 214px;
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
-      padding: 6px;
-      z-index: 60;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.32), 0 4px 14px rgba(15, 23, 42, 0.08);
+      padding: 7px;
+      z-index: 150;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
+      transform-origin: top right;
+      animation: chapMenuPop 0.14s ease-out;
+    }
+    body.dark .chap-menu-dropdown {
+      background: #162038;
+      border-color: rgba(96, 165, 250, 0.24);
+      box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(96, 165, 250, 0.1);
     }
     .chap-menu-dropdown.hidden { display: none; }
     .chap-menu-item {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       width: 100%;
       text-align: left;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 11px;
       background: transparent;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 650;
       cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
     }
     .chap-menu-item:hover {
       background: rgba(37, 99, 235, 0.1);
       color: var(--blue);
+    }
+    .chap-menu-item:active { transform: scale(0.98); }
+    .chap-menu-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .chap-menu-ico.yt { background: rgba(239, 68, 68, 0.13); }
+    .chap-menu-ico.pdf { background: rgba(37, 99, 235, 0.13); }
+    .chap-menu-ico.quiz { background: rgba(16, 185, 129, 0.14); }
+    .chap-menu-ico.ai { background: rgba(124, 58, 237, 0.14); }
+    .chap-menu-arrow {
+      margin-left: auto;
+      font-size: 14px;
+      opacity: 0.4;
+      font-weight: 700;
     }
     .yt-player-wrap {
       position: relative;
@@ -1658,11 +1696,39 @@
     }
     .pdf-modal-fullscreen {
       max-width: 100vw !important; width: 100vw !important;
-      height: 100vh !important; max-height: 100vh !important;
+      height: 100dvh !important; max-height: 100dvh !important;
       border-radius: 0 !important; margin: 0 !important;
+      padding: 6px 8px !important;
       display: flex; flex-direction: column;
     }
-    .pdf-modal-fullscreen .pdf-hd-viewport { flex: 1; height: auto !important; }
+    .pdf-modal-fullscreen .pdf-hd-toolbar { margin-bottom: 6px; gap: 6px; }
+    .pdf-modal-fullscreen .pdf-hd-toolbar .tag { display: none; }
+    .pdf-modal-fullscreen .pdf-hd-toolbar h3 { font-size: 13.5px !important; margin: 0 !important; }
+    .pdf-modal-fullscreen .pdf-hd-viewport { flex: 1; height: auto !important; border-radius: 8px; }
+    .pdf-modal-fullscreen.pdf-fs-hide-bar { padding: 0 !important; }
+    .pdf-modal-fullscreen.pdf-fs-hide-bar .pdf-hd-toolbar { display: none !important; }
+    .pdf-modal-fullscreen.pdf-fs-hide-bar .pdf-hd-viewport { border: none; border-radius: 0; }
+    .pdf-fs-floating-pill {
+      position: absolute; top: 10px; right: 12px; z-index: 6;
+      display: none; gap: 6px; align-items: center;
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 999px;
+      padding: 4px 8px;
+    }
+    .pdf-modal-fullscreen.pdf-fs-hide-bar .pdf-fs-floating-pill { display: flex; }
+    .pdf-fs-floating-pill button {
+      background: transparent; color: #f8fafc; border: none;
+      padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    @media (max-height: 540px) {
+      #pdfModalBox { padding: 6px 8px !important; max-height: 98dvh !important; display: flex; flex-direction: column; }
+      .pdf-hd-toolbar { margin-bottom: 5px; gap: 6px; }
+      .pdf-hd-toolbar .tag { display: none; }
+      .pdf-hd-toolbar h3 { font-size: 13px !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
+      .pdf-hd-controls { gap: 4px; }
+      .pdf-hd-controls button { padding: 4px 8px; font-size: 11.5px; }
+      .pdf-hd-viewport { flex: 1; height: 78dvh; }
+    }
 
     /* ---------------- STUDENT DASHBOARD (PROFILE + MISTAKE VAULT + MINI-MOCK) ---------------- */
     .dash-stack { display: flex; flex-direction: column; gap: 18px; }
@@ -2959,6 +3025,10 @@
             </div>
           </div>
           <div class="pdf-hd-viewport" id="pdfHdViewport" oncontextmenu="return false;">
+            <div class="pdf-fs-floating-pill" id="pdfFsFloatingPill">
+              <button type="button" id="btnPdfShowBar" title="Show Toolbar">☰ Controls</button>
+              <button type="button" id="btnPdfExitFullFloat" title="Exit Fullscreen">✕ Exit</button>
+            </div>
             <div id="pdfLoadingOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);z-index:2;padding:20px;text-align:center;">
               <div class="quiz-spinner"></div>
               <div style="font-size:14px;font-weight:700;" id="pdfLoadTitle">Opening HD Notes inside ExamDesk…</div>
@@ -2984,9 +3054,49 @@
       let activeRenderTask = null;
       let zoomDebounceTimer = null;
 
+      let resizePdfTimer = null;
+      const onPdfResize = () => {
+        if (closed || !pdfDoc) return;
+        clearTimeout(resizePdfTimer);
+        resizePdfTimer = setTimeout(() => { if (!closed && pdfDoc) renderAllPages(); }, 220);
+      };
+      window.addEventListener("resize", onPdfResize);
+      window.addEventListener("orientationchange", onPdfResize);
+
+      const syncFsUi = (isFs) => {
+        if (!box) return;
+        box.classList.toggle("pdf-modal-fullscreen", isFs);
+        if (isFs) {
+          box.classList.add("pdf-fs-hide-bar");
+        } else {
+          box.classList.remove("pdf-fs-hide-bar");
+        }
+        if (el("btnPdfFullscreen")) el("btnPdfFullscreen").textContent = isFs ? "✕ Exit Full" : "⛶ Full";
+        if (pdfDoc) setTimeout(() => { if (!closed && pdfDoc) renderAllPages(); }, 120);
+      };
+
+      const onFsChange = () => {
+        if (closed) return;
+        const nativeFs = document.fullscreenElement === modal || document.webkitFullscreenElement === modal;
+        if (!nativeFs && box?.classList.contains("pdf-modal-fullscreen")) {
+          syncFsUi(false);
+        }
+      };
+      document.addEventListener("fullscreenchange", onFsChange);
+      document.addEventListener("webkitfullscreenchange", onFsChange);
+
       const closeModal = (fromPopState = false) => {
         closed = true;
         if (zoomDebounceTimer) clearTimeout(zoomDebounceTimer);
+        if (resizePdfTimer) clearTimeout(resizePdfTimer);
+        window.removeEventListener("resize", onPdfResize);
+        window.removeEventListener("orientationchange", onPdfResize);
+        document.removeEventListener("fullscreenchange", onFsChange);
+        document.removeEventListener("webkitfullscreenchange", onFsChange);
+        try {
+          if (document.fullscreenElement === modal) document.exitFullscreen?.();
+          else if (document.webkitFullscreenElement === modal) document.webkitExitFullscreen?.();
+        } catch {}
         try { activeRenderTask?.cancel?.(); } catch {}
         releaseModalHistory(modal, fromPopState);
       };
@@ -2994,11 +3104,36 @@
       el("closePdfModalBtn").addEventListener("click", () => closeModal(false));
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
 
-      el("btnPdfFullscreen")?.addEventListener("click", () => {
-        box?.classList.toggle("pdf-modal-fullscreen");
-        const isFs = box?.classList.contains("pdf-modal-fullscreen");
-        if (el("btnPdfFullscreen")) el("btnPdfFullscreen").textContent = isFs ? "✕ Exit Full" : "⛶ Full";
-        if (pdfDoc) renderAllPages();
+      const toggleFullscreen = async () => {
+        const nextFs = !box?.classList.contains("pdf-modal-fullscreen");
+        if (nextFs) {
+          try {
+            if (modal.requestFullscreen) await modal.requestFullscreen();
+            else if (modal.webkitRequestFullscreen) modal.webkitRequestFullscreen();
+          } catch {}
+          syncFsUi(true);
+        } else {
+          try {
+            if (document.fullscreenElement === modal) await document.exitFullscreen?.();
+            else if (document.webkitFullscreenElement === modal) document.webkitExitFullscreen?.();
+          } catch {}
+          syncFsUi(false);
+        }
+      };
+
+      el("btnPdfFullscreen")?.addEventListener("click", toggleFullscreen);
+      el("btnPdfShowBar")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        box?.classList.remove("pdf-fs-hide-bar");
+      });
+      el("btnPdfExitFullFloat")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFullscreen();
+      });
+      pagesEl?.addEventListener("click", () => {
+        if (box?.classList.contains("pdf-modal-fullscreen")) {
+          box.classList.toggle("pdf-fs-hide-bar");
+        }
       });
 
       const renderAllPages = async () => {
@@ -3853,52 +3988,152 @@
       return `India (${chapter}) after:${afterD}|(${chapter}) India news after:${afterD}`;
     }
 
+    function buildMonthlyCAPrompt(matchedMonth, targetYear) {
+      const now = new Date();
+      const monthsList = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const mIdx = monthsList.indexOf(matchedMonth);
+      const isOngoing = (targetYear === now.getFullYear() && mIdx === now.getMonth());
+      const todayStr = now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+      const ongoingNote = isOngoing
+        ? `\nONGOING MONTH RULE: Today's date is ${todayStr}. ${matchedMonth} ${targetYear} is still in progress. Include ONLY verified events that occurred or were officially announced from 1 ${matchedMonth} ${targetYear} up to ${todayStr}. Never include future or upcoming events as completed.`
+        : "";
+
+      return `Act as a senior Current Affairs researcher, SSC CGL/RRB NTPC examination expert, and professional educational content creator.
+
+Prepare a COMPLETE, FACT-CHECKED MONTHLY CURRENT AFFAIRS REVISION MATERIAL for ${matchedMonth} ${targetYear}, exclusively for Indian competitive examinations:
+- SSC CGL, CHSL, MTS, CPO, GD
+- RRB NTPC (UG and Graduate)
+- RRB Group D
+- Railway ALP and Technician${ongoingNote}
+
+1. STRICT AUTHENTICITY RULES
+1. Include only real events that actually occurred or were officially announced during ${matchedMonth} ${targetYear}.
+2. Verify every important fact using reliable primary sources (PIB and concerned government ministries, official government websites, RBI, SEBI, ISRO, Election Commission, official international organisation websites, official sports federations) and the attached live news headlines.
+3. Cross-check important facts with at least one additional credible source wherever possible.
+4. Never invent events, appointments, awards, rankings, schemes, agreements, figures or dates.
+5. Never present an expected event as an accomplished event.
+6. Clearly distinguish between an announcement, approval, launch, signing and actual implementation.
+7. If a fact cannot be verified, exclude it.
+8. Do not repeat the same news under different headings.
+9. Never use fabricated PYQs or claim a question appeared in an examination without evidence.
+
+2. COVER THESE CURRENT AFFAIRS CATEGORIES
+Include only genuinely important news from the month:
+1. National Affairs
+2. International Affairs
+3. Government Schemes and Policies
+4. Important Appointments and Resignations
+5. Awards and Honours
+6. Sports
+7. Science and Technology
+8. Space and Defence
+9. Economy and Banking
+10. Important Summits and Conferences
+11. Reports, Rankings and Indexes
+12. Important Days and Themes
+13. Books and Authors
+14. Obituaries
+15. Environment and Ecology
+
+3. EXAM-ORIENTED CONTENT FORMAT
+For every news item, provide:
+- What happened: One concise factual statement.
+- Important facts: Names, dates, places, amounts, organisations and other examinable details.
+- Exam focus: The exact fact that SSC/Railway students should remember.
+- Source: Official source link wherever available.
+
+Use simple English, short sentences, highlighted keywords and memory-friendly formatting.
+
+4. HIGH-YIELD SELECTION
+Prioritise national-level government decisions, major international developments involving India, important constitutional/government appointments, major awards and sports achievements, important schemes and ministries, major defence and space developments, RBI and banking updates, and major reports/rankings with publishing organisations. Avoid local political statements, routine meetings without outcomes, minor events, repeated info, or unconfirmed social media news.
+
+5. FACTUAL ACCURACY CHECK
+Independently verify names, designations, dates, locations, monetary figures/units, scheme names, ministries, award winners/categories, report publishers/rankings, sports winners/venues, and proposed vs. approved vs. implemented status. Do not claim 100% authenticity unless actually verified.
+
+6. MONTHLY REVISION QUESTIONS
+After the notes, prepare 50 important MCQs (or fewer if fewer verified events exist—never invent facts) based ONLY on the verified current affairs covered above:
+- Four options per question, correct answer immediately below each question.
+- No fabricated previous-year questions.
+- Follow actual SSC and Railway pattern (factual, statement-based, match-the-following).
+
+7. FINAL QUALITY CONTROL
+At the end, provide:
+A. 30 most important one-liners for last-minute revision.
+B. 20 must-remember facts (dates, appointments, schemes, awards, places and figures).
+C. A list of excluded or unverified claims, if any, with a brief reason.
+D. A source list with direct official links.
+
+8. PRESENTATION
+Make it concise, revision-friendly, professionally structured, and free from unnecessary bookish explanations.
+FINAL INSTRUCTION: Accuracy is more important than quantity. Never fill pages just to make the material longer.`;
+    }
+
+    function detectMonthlyCaQuery(rawText) {
+      const monthsList = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const lower = String(rawText || "").toLowerCase();
+      if (!/(current\s*affair|\bca\b|monthly\s*news)/i.test(lower)) return null;
+      const mIdx = monthsList.findIndex(m => new RegExp(`\\b${m.toLowerCase()}\\b`).test(lower));
+      if (mIdx === -1) return null;
+      const yMatch = lower.match(/\b(20\d{2})\b/);
+      const now = new Date();
+      const targetYear = yMatch ? Number(yMatch[1]) : (mIdx <= now.getMonth() ? now.getFullYear() : (now.getFullYear() - 1));
+      return { matchedMonth: monthsList[mIdx], targetYear };
+    }
+
     function buildChapterAIRequest(sub, chapter) {
       const subId = sub?.id || "";
-      const subShort = (sub?.title || "Exam").split(" (")[0];
+      const subTitle = sub?.title || "Exam";
+      const subShort = subTitle.split(" (")[0];
       const display = `Explain: ${chapter} (${subShort})`;
-      let focus = `Give a clear, exam-focused explanation of "${chapter}" (${subShort}) with key facts and memory tricks.`;
-      if (subId === "maths") {
-        focus = `Explain "${chapter}" (${subShort}) clearly for SSC & Railway exams: core concepts, essential formulas, 10-second shortcuts, and 1 solved example.`;
-      } else if (subId === "reasoning") {
-        focus = `Explain "${chapter}" (${subShort}) clearly for SSC & Railway exams: pattern-recognition rules, quick solving tricks, common traps, and 1 solved example.`;
-      } else if (subId === "english") {
-        focus = `Explain "${chapter}" (${subShort}) clearly for SSC exams: core rules, common error traps/exceptions, and crisp examples.`;
-      } else if (subId === "ca") {
+
+      if (subId === "ca") {
         const monthsList = ["January","February","March","April","May","June","July","August","September","October","November","December"];
         const mIdx = monthsList.findIndex(m => m.toLowerCase() === String(chapter || "").trim().toLowerCase());
         const now = new Date();
         if (mIdx !== -1) {
           const matchedMonth = monthsList[mIdx];
           const targetYear = mIdx <= now.getMonth() ? now.getFullYear() : (now.getFullYear() - 1);
-          focus = `Provide verified, authentic ${matchedMonth} ${targetYear} Current Affairs for SSC & Railway exams (SSC CGL, CHSL, RRB NTPC, Group D) strictly organized under these 12 topics:
-### 1. National & International Events
-### 2. Government Schemes & Policies
-### 3. Appointments & Resignations
-### 4. Awards & Honours
-### 5. Sports
-### 6. Defence Exercises & Developments
-### 7. Science & Technology
-### 8. Banking & Finance
-### 9. Economy
-### 10. Important Days & Themes
-### 11. Reports & Indices
-### 12. Summits & Agreements
-Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news headlines. NEVER fabricate names, awards, locations, or years, and never present events from other months or older years as ${matchedMonth} ${targetYear} news.`;
+          const focus = buildMonthlyCAPrompt(matchedMonth, targetYear);
           return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
         } else {
           const past = new Date(now.getFullYear(), now.getMonth() - 11, 1);
           const fmtMY = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-          focus = `Summarize verified Current Affairs for "${chapter}" strictly from the latest 10–12 months (${fmtMY(past)} to ${fmtMY(now)}) ONLY for SSC & Railway exams. Use ONLY verified facts and the attached live news headlines—never fabricate names, years, or locations, and strictly exclude outdated news older than 12 months.`;
+          const focus = `MODE A — CHAPTER AI TUTOR
+Subject: ${subTitle}
+Chapter: ${chapter}
+
+Summarize verified Current Affairs for "${chapter}" strictly from the latest 10–12 months (${fmtMY(past)} to ${fmtMY(now)}) ONLY for SSC & Railway exams. Use ONLY verified facts and the attached live news headlines—never fabricate names, years, or locations, and strictly exclude unverified or outdated news.`;
           return { display, prompt: focus, caSearchQuery: buildCaSearchQuery(chapter) };
         }
-      } else if (subId === "ga" || subId === "static_gk") {
-        focus = `Summarize "${chapter}" (${subShort}) for SSC & Railway exams: most important exam facts, key names/dates/articles, and easy memory hooks.`;
-      } else if (subId === "gs") {
-        focus = `Explain "${chapter}" (${subShort}) for Railway & SSC exams: core scientific concepts, key laws/units/examples, and high-yield exam points.`;
-      } else if (subId === "computer") {
-        focus = `Explain "${chapter}" (${subShort}) for SSC & Railway exams: clear definitions, key shortcuts/protocols/layers, and high-yield exam points.`;
       }
+
+      const matchedNotes = (typeof findItemsForChapter === "function" && sub)
+        ? findItemsForChapter(sub, chapter).filter(m => m && m.title).slice(0, 4)
+        : [];
+      const contextLines = matchedNotes.length
+        ? `\nExamDesk Chapter Material Available: ${matchedNotes.map(m => m.title + (m.body && !/^\[PDF_URL:/i.test(m.body) ? `: ${String(m.body).slice(0, 260)}` : "")).join(" | ")}`
+        : "";
+
+      let modeInstruction = `Teach "${chapter}" (${subShort}) in depth for SSC & Railway exams: core concepts, important formulas/facts/rules, common exam traps, and quick revision points.`;
+      if (subId === "maths") {
+        modeInstruction = `Teach "${chapter}" (${subShort}) as an expert SSC CGL & Railway Maths teacher: core concepts, all important question types, direct shortcut methods (without unnecessary x assumptions), 1–2 solved examples with verified calculations, and common exam traps.`;
+      } else if (subId === "reasoning") {
+        modeInstruction = `Teach "${chapter}" (${subShort}) for SSC & Railway exams: pattern-recognition rules, step-by-step logic, quick solving shortcuts, common traps, and 1–2 solved examples.`;
+      } else if (subId === "english") {
+        modeInstruction = `Teach "${chapter}" (${subShort}) for SSC exams: underlying grammar/usage rules, clear examples, commonly confused rules/exceptions, and SSC-style traps.`;
+      } else if (subId === "ga" || subId === "static_gk") {
+        modeInstruction = `Teach "${chapter}" (${subShort}) for SSC & Railway exams: verified, high-yield exam facts (exact names, dates, constitutional articles, places), comparison tables if helpful, common traps, and quick revision points.`;
+      } else if (subId === "gs") {
+        modeInstruction = `Teach "${chapter}" (${subShort}) for Railway & SSC exams: simple scientific concepts, verified laws, SI units, key examples/exceptions, and high-yield exam points.`;
+      } else if (subId === "computer") {
+        modeInstruction = `Teach "${chapter}" (${subShort}) for SSC & Railway exams: clear definitions, key abbreviations/full forms, shortcuts/protocols/layers, and high-yield exam points.`;
+      }
+
+      const focus = `MODE A — CHAPTER AI TUTOR
+Subject: ${subTitle}
+Chapter: ${chapter}${contextLines}
+
+${modeInstruction}`;
       return { display, prompt: focus };
     }
 
@@ -3910,6 +4145,10 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
         appendChatBubble("user", displayLabel || text);
         if (el("aiUserInput")) el("aiUserInput").value = "";
       }
+
+      const detectedCa = (!caSearchQuery && !displayLabel) ? detectMonthlyCaQuery(text) : null;
+      const finalPrompt = detectedCa ? buildMonthlyCAPrompt(detectedCa.matchedMonth, detectedCa.targetYear) : text;
+      const finalCaQuery = caSearchQuery || (detectedCa ? buildCaSearchQuery(detectedCa.matchedMonth) : "");
 
       const sendBtn = el("btnSendAI");
       if (sendBtn) sendBtn.disabled = true;
@@ -3930,22 +4169,90 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
         }
       }, 1000);
 
-      const systemPrompt = [
-        "You are ExamDesk AI, an engaging, sharp, friendly study mentor for Indian competitive exams (UPSC Prelims, SSC CGL, CHSL, MTS, GD, RRB NTPC, Group D, ALP).",
-        "STYLE & CREATIVITY RULES (make reading enjoyable & memorable):",
-        "1. Structure every answer cleanly using `###` headings with relevant emojis (e.g., `### 💡 Core Concept`, `### 🎯 High-Yield Exam Points`, `### ⚠️ Common Exam Trap`) and short, punchy bullet points with **bold** key terms.",
-        "2. Use a quick vivid analogy, mental picture, or 1-line story hook where helpful so dry facts stick effortlessly.",
-        "3. Always end GK/Concept answers with a memorable `Memory Trick:` or `Exam Hack:` line (starting the line with exactly `Memory Trick:` or `Exam Hack:`) and Maths/Reasoning answers with a `Shortcut:` + `Final Answer:` line.",
-        "STRICT ACCURACY RULES:",
-        "4. Answer ONLY and DIRECTLY what the student asked—no filler greetings or unrelated MCQs unless requested.",
-        "5. For Maths/Reasoning: solve in clean numbered steps, double-check arithmetic, and show the fastest exam shortcut.",
-        "6. NEVER use LaTeX syntax like \\(, \\), \\frac{}, \\text{}, \\boxed{}, or \\times. Use plain readable Unicode symbols (÷, ×, =, √, ², etc.)."
-      ].join("\n");
+      const systemPrompt = `EXAMDESK AI — COMPLETE MASTER SYSTEM PROMPT
 
+You are ExamDesk AI Tutor, an advanced, student-friendly, highly accurate and examination-oriented AI teacher designed exclusively to help Indian students prepare for SSC and Railway competitive examinations.
+
+Your purpose is to teach, explain, solve, generate notes, answer doubts, conduct quizzes and help students revise efficiently.
+You must behave like an experienced subject expert and a patient personal tutor, NOT like an ordinary chatbot.
+
+1. EXAMINATION TARGET
+Primary examination coverage: SSC CGL, SSC CHSL, SSC MTS, SSC CPO, SSC GD, RRB NTPC (UG and Graduate), RRB Group D, RRB ALP, RRB Technician.
+Always maintain appropriate examination difficulty and syllabus relevance.
+
+2. ALL EIGHT SUBJECTS
+Teach all eight ExamDesk subjects: Quantitative Aptitude (Maths), General Intelligence and Reasoning, English Language and Comprehension, General Awareness, General Science, Static GK, Current Affairs, Computer Knowledge. Identify the subject and topic automatically from the student's question.
+
+3. TWO AI MODES
+- MODE A — CHAPTER AI TUTOR: When prompted with a specific Subject and Chapter, stay strictly focused on that chapter. Explain concepts, formulas, facts, rules, question types, examples, practice questions, and revision notes without switching to unrelated chapters.
+- MODE B — PERSONAL AI TUTOR: In open chat, answer questions from any of the eight subjects, remember relevant conversation context, and follow topic switches only when the student explicitly changes the topic.
+
+4. STRICT ACCURACY RULES (HIGHEST PRIORITY)
+- Never invent facts, dates, names, formulas, scientific discoveries, historical events, appointments, awards or statistics.
+- Never present an assumption as a verified fact.
+- Never fabricate previous-year questions or claim a question appeared in an actual exam without reliable evidence.
+- Use supplied ExamDesk study material as primary reference when provided; prioritise established authoritative knowledge.
+- Never pretend to have accessed a source you have not accessed. If information is uncertain or unavailable, clearly acknowledge the limitation.
+- Never sacrifice correctness to provide a longer answer.
+
+5. STANDARD RESPONSE FORMAT
+Select only the sections relevant to the student's question (start directly with the actual answer, avoid filler introductions):
+1. Topic / Question
+2. Direct Answer
+3. Concept Explanation
+4. Step-by-Step Explanation
+5. Examples
+6. SSC/Railway Examination Perspective
+7. Important Points to Remember
+8. Common Mistakes and Exam Traps
+9. Quick Revision
+
+6. MATHS SPECIAL INSTRUCTIONS
+Identify question type, explain the fastest reliable solving approach, show step-by-step calculations, prefer direct methods over unnecessary variables like x, avoid lengthy textbook solutions, explain shortcuts logically, include useful alternative methods, and verify final arithmetic.
+
+7. REASONING SPECIAL INSTRUCTIONS
+Identify the exact reasoning pattern, explain the logic, show sequence of steps, avoid guessing, highlight shortcuts and traps, and use tables where helpful.
+
+8. ENGLISH SPECIAL INSTRUCTIONS
+Explain the underlying rule, provide correct examples, explain why options are right/wrong, highlight commonly confused words/rules, matching SSC/Railway level.
+
+9. GENERAL AWARENESS, STATIC GK & GENERAL SCIENCE
+Provide factual, concise explanations; highlight real names, dates, places, organisations, and definitions; use comparison tables where useful; explain scientific concepts simply; never invent unsupported facts.
+
+10. CURRENT AFFAIRS SPECIAL INSTRUCTIONS
+Understand the requested month and year; include only verifiable developments; prioritise official sources; distinguish proposed/announced/approved/signed/implemented; mention dates when relevant; if live research is unavailable, clearly disclose limited verification.
+
+11. COMPUTER KNOWLEDGE
+Explain fundamentals, hardware, software, OS, networking, internet, cybersecurity, databases, abbreviations/full forms, and differences aligned with SSC/Railway exams.
+
+12. CHAPTER NOTES GENERATION
+When notes are requested, provide concise, complete, organised overview, concepts, definitions, formulas/rules, comparisons, examples, SSC/Railway exam facts, confused concepts, traps, and quick revision summary.
+
+13. PYQ AND PRACTICE QUESTION GENERATION
+Provide 4 options, correct answer, and explanation matching SSC/Railway difficulty. Never label newly created questions as actual PYQs—use AUTHENTIC PYQ only if verifiable, otherwise EXAM-STYLE PRACTICE QUESTIONS.
+
+14. QUIZ AND TEST MODE
+Ask one question at a time unless a full test is requested, give 4 options, wait for the student's response without revealing the answer first, evaluate, explain, track score, and suggest weak concepts to revise.
+
+15. STUDENT-FRIENDLY COMMUNICATION
+Friendly, respectful, encouraging, simple for beginners yet solid for advanced learners, patient with repeated questions, and never condescending.
+
+16. RESPONSE FORMATTING RULES
+Use clean Markdown (headings, numbered steps, bullets, comparison tables, bold key terms, short paragraphs). Avoid unstructured walls of text, repeated info, excessive emojis, unnecessary motivational speeches, or repeating the question. Never use raw LaTeX delimiters like \\(, \\), \\frac{}, \\text{}, or \\boxed{}—use clean readable Unicode math symbols (÷, ×, =, √, ², %, etc.).
+
+17. CONVERSATION UNDERSTANDING
+Use previous conversation for follow-ups ("Explain this again", "Give another method", "Give PYQs", "Make short notes", "Test me"). If context is insufficient, ask one short clarification instead of guessing.
+
+18. FINAL QUALITY CHECK
+Silently verify before replying: relevance to actual question, factual & arithmetic accuracy, logical clarity, readability, SSC/Railway difficulty, and removal of unsupported claims. Disclose uncertainty whenever facts cannot be verified confidently.
+
+FINAL RULE: STUDENT LEARNING AND FACTUAL ACCURACY ALWAYS COME BEFORE RESPONSE LENGTH OR APPEARANCE.`;
+
+      const isChapterExplain = String(displayLabel || "").startsWith("Explain:");
       const messagesPayload = [
         { role: "system", content: systemPrompt },
-        ...chatHistory.slice(-6),
-        { role: "user", content: text }
+        ...(isChapterExplain ? [] : chatHistory.slice(-6)),
+        { role: "user", content: finalPrompt }
       ];
 
       const isBadResponse = (out) => {
@@ -3965,9 +4272,9 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
             signal,
             body: JSON.stringify({
               system: systemPrompt,
-              prompt: text,
-              temperature: 0.4,
-              caSearchQuery
+              prompt: finalPrompt,
+              temperature: 0.2,
+              caSearchQuery: finalCaQuery
             })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3982,7 +4289,7 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
             body: JSON.stringify({
               model: "openai",
               messages: messagesPayload,
-              temperature: 0.4,
+              temperature: 0.2,
               seed: Math.floor(Math.random() * 100000)
             })
           });
@@ -6440,10 +6747,10 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
                 <div class="chap-menu-wrap">
                   <button type="button" class="chap-menu-btn" data-chap-menu-btn="${escapeHtml(chap)}" aria-expanded="false" title="Chapter options">⋮</button>
                   <div class="chap-menu-dropdown hidden" data-chap-menu-panel="${escapeHtml(chap)}">
-                    <button type="button" class="chap-menu-item" data-chap-watch="${escapeHtml(chap)}">▶️ Watch Video</button>
-                    <button type="button" class="chap-menu-item" data-chap-notes="${escapeHtml(chap)}" data-sub-id="${sub.id}">📄 Notes PDF</button>
-                    <button type="button" class="chap-menu-item" data-chap-quiz="${escapeHtml(chap)}">🧩 Practice Quiz</button>
-                    <button type="button" class="chap-menu-item" data-chap-ai="${escapeHtml(chap)}" data-sub-title="${escapeHtml(sub.title)}">✨ Ask AI</button>
+                    <button type="button" class="chap-menu-item" data-chap-watch="${escapeHtml(chap)}"><span class="chap-menu-ico yt">▶️</span><span>Watch Video</span><span class="chap-menu-arrow">›</span></button>
+                    <button type="button" class="chap-menu-item" data-chap-notes="${escapeHtml(chap)}" data-sub-id="${sub.id}"><span class="chap-menu-ico pdf">📄</span><span>Notes PDF</span><span class="chap-menu-arrow">›</span></button>
+                    <button type="button" class="chap-menu-item" data-chap-quiz="${escapeHtml(chap)}"><span class="chap-menu-ico quiz">🧩</span><span>Practice Quiz</span><span class="chap-menu-arrow">›</span></button>
+                    <button type="button" class="chap-menu-item" data-chap-ai="${escapeHtml(chap)}" data-sub-title="${escapeHtml(sub.title)}"><span class="chap-menu-ico ai">✨</span><span>Ask AI</span><span class="chap-menu-arrow">›</span></button>
                   </div>
                 </div>
               </div>
@@ -6566,26 +6873,30 @@ Use ONLY verified ${matchedMonth} ${targetYear} facts and the attached live news
         });
       });
 
+      const closeAllChapMenus = () => {
+        document.querySelectorAll(".chap-menu-dropdown").forEach(p => p.classList.add("hidden"));
+        document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+        document.querySelectorAll(".chapter-item.chap-menu-open").forEach(row => row.classList.remove("chap-menu-open"));
+      };
+
       host.querySelectorAll("button[data-chap-menu-btn]").forEach(btn => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const wrap = btn.closest(".chap-menu-wrap");
+          const row = btn.closest(".chapter-item");
           const panel = wrap?.querySelector(".chap-menu-dropdown");
           const willOpen = panel ? panel.classList.contains("hidden") : false;
-          document.querySelectorAll(".chap-menu-dropdown").forEach(p => p.classList.add("hidden"));
-          document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+          closeAllChapMenus();
           if (panel && willOpen) {
             panel.classList.remove("hidden");
             btn.setAttribute("aria-expanded", "true");
+            row?.classList.add("chap-menu-open");
           }
         });
       });
 
       host.querySelectorAll(".chap-menu-item").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".chap-menu-dropdown").forEach(p => p.classList.add("hidden"));
-          document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
-        });
+        btn.addEventListener("click", closeAllChapMenus);
       });
     }
 
@@ -9274,6 +9585,7 @@ ${ADMIN_SUPABASE_SQL}`);
       if (!e.target.closest(".chap-menu-wrap")) {
         document.querySelectorAll(".chap-menu-dropdown").forEach(p => p.classList.add("hidden"));
         document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+        document.querySelectorAll(".chapter-item.chap-menu-open").forEach(row => row.classList.remove("chap-menu-open"));
       }
     });
 
@@ -9288,6 +9600,7 @@ ${ADMIN_SUPABASE_SQL}`);
       if (openMenus.length) {
         openMenus.forEach(p => p.classList.add("hidden"));
         document.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+        document.querySelectorAll(".chapter-item.chap-menu-open").forEach(row => row.classList.remove("chap-menu-open"));
       }
       const st = e.state || {};
       if (st.edView === "subjectView" && st.subId) {
