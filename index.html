@@ -4509,11 +4509,12 @@
               <div class="ai-shell">
                 <div class="ai-header-card">
                   <div>
-                    <div class="ai-status-pill">● Ready • Clean & Step-by-Step</div>
-                    <h2 style="margin:2px 0;">✨ ExamDesk AI Tutor</h2>
-                    <div class="muted">Clean step-by-step solutions, creative memory tricks, and exam shortcuts—written in plain, readable text.</div>
+                    <h2 style="margin:2px 0;">ExamDesk AI Tutor</h2>
                   </div>
-                  <button type="button" class="ghost" id="btnClearChat">Clear Chat</button>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="ghost" id="btnBackHomeFromAI">← Home</button>
+                    <button type="button" class="ghost" id="btnClearChat">Clear Chat</button>
+                  </div>
                 </div>
 
                 <div class="chat-box" id="aiChatBox"></div>
@@ -4839,21 +4840,21 @@
         <!-- FIXED BOTTOM NAVIGATION BAR -->
         <nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
           <div class="bottom-nav-inner">
-            <button type="button" class="bottom-nav-btn active" data-page="home">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-              <span>Home</span>
+            <button type="button" class="bottom-nav-btn" data-page="mocks">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+              <span>Mocks</span>
             </button>
             <button type="button" class="bottom-nav-btn" data-page="library">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               <span>Library</span>
             </button>
+            <button type="button" class="bottom-nav-btn active" data-page="home">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+              <span>Home</span>
+            </button>
             <button type="button" class="bottom-nav-btn" data-page="vault">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9.5 9.5 5 5"/><path d="m14.5 9.5-5 5"/></svg>
               <span>Mistakes</span>
-            </button>
-            <button type="button" class="bottom-nav-btn" data-page="mocks">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
-              <span>Mocks</span>
             </button>
             <button type="button" class="bottom-nav-btn" data-page="progress">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
@@ -9046,7 +9047,7 @@ HOW TO ANSWER (CRITICAL):
       let swipeOnSubjectHero = false;
       let lastDx = 0;
 
-      const SWIPE_PAGES = ["home", "library", "vault", "mocks", "progress"];
+      const SWIPE_PAGES = ["mocks", "library", "home", "vault", "progress"];
       const PAGE_LABELS = {
         home: "Home",
         library: "Study Library",
@@ -9085,13 +9086,13 @@ HOW TO ANSWER (CRITICAL):
                 const nextSub = EXAM_SUBJECTS[subIdx + 1];
                 return { type: "sub", sameSub: false, sub: nextSub, secIdx: 0, subSecIdx: 0 };
               }
-              return { type: "page", page: "vault" };
+              return { type: "page", page: "home" };
             } else {
               if (subIdx > 0) {
                 const prevSub = EXAM_SUBJECTS[subIdx - 1];
                 return { type: "sub", sameSub: false, sub: prevSub, secIdx: 0, subSecIdx: 0 };
               }
-              return { type: "page", page: "home" };
+              return { type: "page", page: "mocks" };
             }
           }
           const sections = Array.isArray(sub.sections) ? sub.sections : [];
@@ -9109,7 +9110,7 @@ HOW TO ANSWER (CRITICAL):
               const nextSub = EXAM_SUBJECTS[subIdx + 1];
               return { type: "sub", sameSub: false, sub: nextSub, secIdx: 0, subSecIdx: 0 };
             }
-            return { type: "page", page: "vault" };
+            return { type: "page", page: "home" };
           } else {
             if (curSubSecs.length > 0 && edCurrentSubSecIdx > 0) {
               return { type: "sub", sameSub: true, sub, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx - 1 };
@@ -9128,7 +9129,7 @@ HOW TO ANSWER (CRITICAL):
               const lastSubSecs = Array.isArray(pSecs[lastSecIdx]?.subSections) ? pSecs[lastSecIdx].subSections : [];
               return { type: "sub", sameSub: false, sub: prevSub, secIdx: lastSecIdx, subSecIdx: Math.max(0, lastSubSecs.length - 1) };
             }
-            return { type: "page", page: "home" };
+            return { type: "page", page: "mocks" };
           }
         }
 
@@ -10084,6 +10085,7 @@ HOW TO ANSWER (CRITICAL):
 
 
       el('btnBackHomeFromProgress')?.addEventListener('click', () => go('home'));
+      el('btnBackHomeFromAI')?.addEventListener('click', () => go('home'));
 
       /* Subject Cards inside Study Library */
       el('subjectsHubGrid').querySelectorAll('.subject-card[data-sub-id]').forEach(card => {
@@ -11480,15 +11482,14 @@ ${ADMIN_SUPABASE_SQL}`);
     /* Bootstrap */
     document.addEventListener("DOMContentLoaded", () => {
       try {
-        if (!history.state || !history.state.edView) {
-          history.replaceState({ edView: "home" }, "", "#home");
-        }
+        history.replaceState({ edView: "home" }, "", "#home");
       } catch {}
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
       initTheme();
       mountApp();
+      go("home", false, { fromPopState: true });
       updateThemeIcon();
       hydrateDriveCache();
       items = mergeAllStudyItems([]);
