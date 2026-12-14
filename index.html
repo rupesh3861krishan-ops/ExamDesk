@@ -3846,15 +3846,16 @@
 
         try { activeRenderTask?.cancel?.(); } catch {}
         activeRenderTask = null;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
         const availW = Math.max(260, viewport.clientWidth - 28);
 
         // Step A: Pre-create ALL placeholders with crisp white fill so zooming never flashes black
         pagesEl.innerHTML = "";
-        const maxPixelScale = window.innerWidth <= 760 ? 2.05 : 2.6;
+        const maxPixelScale = 3.2;
+        const minSharpScale = 1.85;
         const slots = cachedPages.map((info) => {
           const fitScale = (availW / info.baseW) * zoomScale;
-          const pixelScale = Math.min(fitScale * dpr, maxPixelScale);
+          const pixelScale = Math.min(Math.max(fitScale * dpr, minSharpScale), maxPixelScale);
           const renderVp = info.page.getViewport({ scale: pixelScale });
           const canvas = document.createElement("canvas");
           canvas.width = Math.max(1, Math.floor(renderVp.width));
@@ -3971,6 +3972,26 @@
           el("btnRetryPdfLoad")?.classList.remove("hidden");
         }
       };
+
+      let resizeRenderTimer = null;
+      const onPdfViewportResize = () => {
+        if (closed || !pdfDoc) return;
+        if (resizeRenderTimer) clearTimeout(resizeRenderTimer);
+        resizeRenderTimer = setTimeout(() => {
+          if (!closed && pdfDoc) renderAllPages();
+        }, 180);
+      };
+      window.addEventListener("resize", onPdfViewportResize, { passive: true });
+      window.addEventListener("orientationchange", onPdfViewportResize, { passive: true });
+
+      const cleanupResizeListeners = () => {
+        window.removeEventListener("resize", onPdfViewportResize);
+        window.removeEventListener("orientationchange", onPdfViewportResize);
+        if (resizeRenderTimer) clearTimeout(resizeRenderTimer);
+      };
+      if (el("btnClosePdfModal")) {
+        el("btnClosePdfModal").addEventListener("click", cleanupResizeListeners);
+      }
 
       el("btnRetryPdfLoad")?.addEventListener("click", loadDocument);
       loadDocument();
@@ -4244,8 +4265,7 @@
                   </div>
                   <div class="vault-pills-row" id="vaultSubjectPills"></div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                    <button type="button" class="secondary" id="btnToggleVaultList" style="padding:8px 14px;font-size:12.5px;border-radius:12px;">👁 Show Mistakes</button>
-                    <button type="button" id="btnRetestVault" style="padding:8px 14px;font-size:13px;border-radius:12px;">🔄 Re-test Mistakes</button>
+                    <button type="button" id="btnRetestVault" style="padding:9px 16px;font-size:13px;border-radius:12px;">🔄 Re-test Mistakes</button>
                   </div>
                   <div class="vault-list hidden" id="mistakeVaultList"></div>
                 </div>
@@ -5519,7 +5539,7 @@ HOW TO ANSWER (CRITICAL):
       return base || "General";
     }
 
-    let activeVaultFilter = "ALL";
+    let activeVaultFilter = null;
     function renderMistakeVault() {
       const host = el("mistakeVaultList");
       const badge = el("vaultCountBadge");
@@ -5534,8 +5554,8 @@ HOW TO ANSWER (CRITICAL):
         counts[sub] = (counts[sub] || 0) + 1;
       });
       const subs = Object.keys(counts).sort();
-      if (activeVaultFilter !== "ALL" && !subs.includes(activeVaultFilter)) {
-        activeVaultFilter = "ALL";
+      if (activeVaultFilter && activeVaultFilter !== "ALL" && !subs.includes(activeVaultFilter)) {
+        activeVaultFilter = null;
       }
       if (pillsEl) {
         const pills = [{ key: "ALL", name: "All Subjects", count: list.length }].concat(
@@ -5546,14 +5566,20 @@ HOW TO ANSWER (CRITICAL):
         ).join("");
         pillsEl.querySelectorAll("button[data-vault-sub]").forEach(btn => {
           btn.addEventListener("click", () => {
-            activeVaultFilter = btn.dataset.vaultSub || "ALL";
+            const clicked = btn.dataset.vaultSub || "ALL";
+            activeVaultFilter = (activeVaultFilter === clicked) ? null : clicked;
             renderMistakeVault();
           });
         });
       }
 
-      const activeFilter = activeVaultFilter || "ALL";
-      const filtered = activeFilter === "ALL" ? list : list.filter(x => normalizeVaultSubject(x.subject) === activeFilter);
+      if (!activeVaultFilter) {
+        host.classList.add("hidden");
+        host.innerHTML = "";
+        return;
+      }
+      host.classList.remove("hidden");
+      const filtered = activeVaultFilter === "ALL" ? list : list.filter(x => normalizeVaultSubject(x.subject) === activeVaultFilter);
 
       if (filtered.length === 0) {
         host.innerHTML = `<div class="notice">No mistakes saved yet. Wrong answers from Home PYQs, Chapter Quizzes &amp; Mini-Mocks will appear here automatically!</div>`;
@@ -9938,15 +9964,7 @@ HOW TO ANSWER (CRITICAL):
         }
       });
 
-      /* Wrong Questions Vault Hide / Show */
-      el("btnToggleVaultList")?.addEventListener("click", () => {
-        const listEl = el("mistakeVaultList");
-        const btn = el("btnToggleVaultList");
-        if (!listEl || !btn) return;
-        const willShow = listEl.classList.contains("hidden");
-        listEl.classList.toggle("hidden", !willShow);
-        btn.textContent = willShow ? "🙈 Hide Mistakes" : "👁 Show Mistakes";
-      });
+
 
       /* Avatar Add / Update / Delete */
       el("btnUploadAvatar")?.addEventListener("click", () => {
