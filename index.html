@@ -2771,6 +2771,430 @@
       border-color: var(--blue);
       color: var(--blue);
     }
+
+    /* === 100-DAY FREE FOUNDATION BATCH === */
+    .foundation-banner-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 20px;
+      margin: 14px 0 18px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #1d4ed8 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+    }
+    .foundation-banner-card::before {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto auto;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .foundation-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .foundation-free-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #0f172a;
+    }
+    .foundation-hrs-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      color: #e0f2fe;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .foundation-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .foundation-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) {
+      .foundation-highlights {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .foundation-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.foundation-cta-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(90deg, #facc15 0%, #fbbf24 100%);
+      color: #0f172a;
+      box-shadow: 0 8px 20px rgba(250, 204, 21, 0.28);
+    }
+    button.foundation-cta-btn:hover {
+      background: linear-gradient(90deg, #fde047 0%, #facc15 100%);
+      transform: translateY(-1px);
+    }
+    .foundation-enrolled-card {
+      border-radius: 20px;
+      padding: 16px 18px;
+      margin: 14px 0 18px;
+      background: var(--card);
+      border: 1px solid rgba(37, 99, 235, 0.24);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .foundation-enrolled-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 210px;
+      flex: 1;
+    }
+    .foundation-enrolled-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+    .foundation-enrolled-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* 100-Day Study Plan Timetable in Progress */
+    .c100-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .c100-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .c100-title-wrap h3 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .c100-load-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--blue);
+    }
+    .c100-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button.c100-ctrl-btn,
+    select.c100-ctrl-btn {
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    button.c100-ctrl-btn:hover {
+      background: var(--card);
+      border-color: var(--blue);
+    }
+    button.c100-ctrl-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    button.c100-ctrl-btn.primary:hover {
+      background: var(--blue-hover);
+    }
+    button.c100-ctrl-btn.danger {
+      background: rgba(220, 38, 38, 0.08);
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+    button.c100-ctrl-btn.danger:hover {
+      background: rgba(220, 38, 38, 0.15);
+    }
+    .c100-paused-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #b45309;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    body.dark .c100-paused-banner {
+      color: #fcd34d;
+    }
+    .c100-day-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .c100-day-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+      flex: 1;
+    }
+    .c100-day-strip::-webkit-scrollbar { display: none; }
+    button.c100-day-pill {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.c100-day-pill:hover {
+      background: var(--card);
+      border-color: var(--blue);
+    }
+    button.c100-day-pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+    button.c100-day-pill.locked {
+      opacity: 0.62;
+    }
+    .c100-slots-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .c100-slot-card {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .c100-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid var(--line);
+      background: rgba(37, 99, 235, 0.06);
+      color: var(--ink);
+    }
+    .c100-slot-card.afternoon .c100-slot-head {
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .c100-slot-card.evening .c100-slot-head {
+      background: rgba(124, 58, 237, 0.08);
+    }
+    .c100-slot-card.special .c100-slot-head {
+      background: rgba(16, 185, 129, 0.09);
+    }
+    .c100-slot-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .c100-task-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .c100-task-row:hover {
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+    .c100-task-row.done {
+      border-color: rgba(22, 163, 74, 0.38);
+      background: rgba(22, 163, 74, 0.06);
+    }
+    .c100-task-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .c100-task-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .c100-type-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--blue);
+    }
+    .c100-dur-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(100, 116, 139, 0.12);
+      color: var(--muted);
+    }
+    .c100-task-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .c100-task-row.done .c100-task-title {
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+    button.c100-tick-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button.c100-tick-btn:hover {
+      background: var(--bg);
+      border-color: #16a34a;
+      color: #16a34a;
+    }
+    button.c100-tick-btn.checked {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+    .c100-locked-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .c100-locked-blur {
+      filter: blur(7px);
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+    .c100-locked-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(2px);
+    }
+    .c100-locked-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      max-width: 320px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    }
+    .c100-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
   </style>
 </head>
 <body>
@@ -3526,7 +3950,8 @@
         bestStreak: 1,
         lastActiveDate: getTodayISO(),
         completedChapters: [],
-        history: []
+        history: [],
+        challenge100: { enrolled: false, currentDay: 1, selectedDay: 1, paused: false, pausedAt: null, startedAt: null, completedTasks: {} }
       };
     }
 
@@ -3610,7 +4035,23 @@
         bestStreak: Math.max(Number(a.bestStreak || 1), Number(b.bestStreak || 1)),
         lastActiveDate: latestDate || getTodayISO(),
         completedChapters: mergedChapters,
-        history: dedupHistory.slice(0, 30)
+        history: dedupHistory.slice(0, 30),
+        challenge100: (() => {
+          const ca = (a && a.challenge100) || {};
+          const cb = (b && b.challenge100) || {};
+          const enrolled = Boolean(ca.enrolled || cb.enrolled);
+          const currentDay = Math.max(1, Math.min(100, Math.max(Number(ca.currentDay || 1), Number(cb.currentDay || 1))));
+          const mergedTasks = { ...(ca.completedTasks || {}), ...(cb.completedTasks || {}) };
+          return {
+            enrolled,
+            currentDay,
+            selectedDay: Math.min(100, Math.max(1, Number(ca.selectedDay || cb.selectedDay || currentDay))),
+            paused: Boolean(ca.paused ?? cb.paused),
+            pausedAt: ca.pausedAt || cb.pausedAt || null,
+            startedAt: ca.startedAt || cb.startedAt || null,
+            completedTasks: mergedTasks
+          };
+        })()
       };
     }
 
@@ -4254,6 +4695,7 @@
                 </div>
               </div>
 
+              <div id="homeFoundationHost"></div>
               <div id="homeResumeTestHost"></div>
               <!-- 2. MAIN INTERACTIVE STUDY GRID -->
               <div class="home-widgets-grid">
@@ -4492,6 +4934,7 @@
                 </div>
                 <button type="button" class="ghost" id="btnBackHomeFromProgress">← Back to Home</button>
               </div>
+              <div id="challenge100ProgressHost"></div>
               <div id="progressPageContainer"></div>
             </div>
           </section>
@@ -6176,7 +6619,8 @@ HOW TO ANSWER (CRITICAL):
       if (page === 'library') loadLibrary();
       if (page === 'vault') { renderMistakeVault(); renderProgressBanner(); }
       if (page === 'mocks') renderMockHistory();
-      if (page === 'progress') renderProgressBanner();
+      if (page === 'home') renderHomeFoundationCard();
+      if (page === 'progress') { renderChallenge100Plan(); renderProgressBanner(); }
       if (page === 'admin') loadAdmin();
       if (page === 'dashboard') { renderProgressBanner(); renderDashboardAvatar(); }
       if (page === 'ai' && autoFocusAI) {
@@ -10506,6 +10950,8 @@ HOW TO ANSWER (CRITICAL):
           }
           renderMistakeVault();
           renderMockHistory();
+          renderHomeFoundationCard();
+          renderChallenge100Plan();
         } else {
           const localNow = getStats();
           if ((localNow.completedChapters?.length || 0) > 0 || (localNow.testsCompleted || 0) > 0) {
@@ -11479,6 +11925,594 @@ ${ADMIN_SUPABASE_SQL}`);
       }
     });
 
+
+    /* === 100-DAY FREE FOUNDATION BATCH ENGINE === */
+    let C100_PLAN_CACHE = null;
+
+    function getAllExamTopicsForChallenge() {
+      const bySub = [];
+      for (const sub of (EXAM_SUBJECTS || [])) {
+        const list = [];
+        for (const sec of (sub.sections || [])) {
+          if (Array.isArray(sec.subSections) && sec.subSections.length) {
+            for (const ss of sec.subSections) {
+              for (const ch of (ss.chapters || [])) {
+                list.push({ sub, chapter: ch });
+              }
+            }
+          } else {
+            for (const ch of (sec.chapters || [])) {
+              list.push({ sub, chapter: ch });
+            }
+          }
+        }
+        bySub.push(list);
+      }
+      const interleaved = [];
+      let idx = 0;
+      let added = true;
+      while (added) {
+        added = false;
+        for (const list of bySub) {
+          if (idx < list.length) {
+            interleaved.push(list[idx]);
+            added = true;
+          }
+        }
+        idx++;
+      }
+      return interleaved;
+    }
+
+    function getVideoDurationInfo(sub, chapter) {
+      const entries = typeof getChapterVideoEntries === "function" ? getChapterVideoEntries(sub, chapter) : [];
+      if (!entries.length) return { count: 0, mins: 0, label: "" };
+      let mins = 0;
+      let hasExplicit = false;
+      for (const e of entries) {
+        if (e && Number(e.durationMins || e.duration)) {
+          mins += Number(e.durationMins || e.duration);
+          hasExplicit = true;
+        } else {
+          mins += 40;
+        }
+      }
+      const hrs = Math.floor(mins / 60);
+      const rem = mins % 60;
+      const timeStr = hrs > 0 ? (rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`) : `${mins}m`;
+      const prefix = hasExplicit ? "" : "~";
+      return {
+        count: entries.length,
+        mins,
+        label: `${entries.length} ${entries.length === 1 ? "Video" : "Videos"} • ${prefix}${timeStr}`
+      };
+    }
+
+    function formatChallengeMins(mins) {
+      const m = Math.max(0, Math.round(mins));
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      if (h > 0 && r > 0) return `~${h}h ${r}m`;
+      if (h > 0) return `~${h}h`;
+      return `~${m}m`;
+    }
+
+    function buildChallenge100Plan() {
+      if (C100_PLAN_CACHE) return C100_PLAN_CACHE;
+      const coreIds = new Set(["maths", "reasoning", "english"]);
+      const coreTopics = [];
+      const gkTopics = [];
+      for (const t of getAllExamTopicsForChallenge()) {
+        if (coreIds.has(t.sub.id)) {
+          const v = getVideoDurationInfo(t.sub, t.chapter);
+          coreTopics.push({ ...t, vidInfo: v, mins: v.count > 0 ? v.mins : 45 });
+        } else {
+          gkTopics.push({ ...t, mins: 35 });
+        }
+      }
+
+      const learningDays = [];
+      for (let d = 1; d <= 90; d++) {
+        if (d % 7 !== 0) learningDays.push(d);
+      }
+      const L = learningDays.length; // 78 learning days
+
+      // Duration-aware packing for Core topics:
+      // Any topic >= 80 mins (2+ videos) stays SOLO on its day; only 40-45m topics are paired 2-per-day so Morning is never overloaded!
+      const coreBatches = Array.from({ length: L }, () => []);
+      const coreDayMins = Array(L).fill(0);
+      let extraPairsNeeded = Math.max(0, coreTopics.length - L);
+      let cIdx = 0;
+      for (let b = 0; b < L && cIdx < coreTopics.length; b++) {
+        const first = coreTopics[cIdx++];
+        coreBatches[b].push(first);
+        coreDayMins[b] += first.mins;
+        if (extraPairsNeeded > 0 && first.mins <= 45 && cIdx < coreTopics.length && coreTopics[cIdx].mins <= 45) {
+          const second = coreTopics[cIdx++];
+          coreBatches[b].push(second);
+          coreDayMins[b] += second.mins;
+          extraPairsNeeded--;
+        }
+      }
+      // Safety pass if any core topics remain (pair into lightest days)
+      while (cIdx < coreTopics.length) {
+        let minIdx = 0;
+        for (let b = 1; b < L; b++) {
+          if (coreDayMins[b] < coreDayMins[minIdx]) minIdx = b;
+        }
+        const t = coreTopics[cIdx++];
+        coreBatches[minIdx].push(t);
+        coreDayMins[minIdx] += t.mins;
+      }
+
+      // Split GK/GS/Static/CA/Computer evenly across 78 learning days (2-3 short PDFs/day)
+      const gkBatches = [];
+      const gkBase = Math.floor(gkTopics.length / L);
+      const gkRem = gkTopics.length % L;
+      let gCur = 0;
+      for (let i = 0; i < L; i++) {
+        const take = gkBase + (i < gkRem ? 1 : 0);
+        gkBatches.push(gkTopics.slice(gCur, gCur + take));
+        gCur += take;
+      }
+
+      const days = [];
+      let learnIdx = 0;
+      for (let d = 1; d <= 100; d++) {
+        const slots = [];
+        let dayTotalMins = 0;
+        if (d <= 90 && d % 7 !== 0) {
+          const i = learnIdx++;
+          const cBatch = coreBatches[i] || [];
+          const gBatch = gkBatches[i] || [];
+          const prevCore = i > 0 ? (coreBatches[i - 1] || []) : [];
+
+          const morningTasks = cBatch.map((t, idx) => {
+            const subShort = t.sub.title.split(" (")[0];
+            return {
+              id: `d${d}_m_${idx}`,
+              kind: t.vidInfo.count > 0 ? "video" : "pdf",
+              subId: t.sub.id,
+              icon: t.sub.icon,
+              badge: `${t.sub.icon} ${subShort}`,
+              title: t.chapter,
+              duration: t.vidInfo.count > 0 ? t.vidInfo.label : "Concept PDF • ~45m",
+              mins: t.mins,
+              chapter: t.chapter
+            };
+          });
+          if (morningTasks.length) {
+            const mMins = morningTasks.reduce((a, x) => a + x.mins, 0);
+            dayTotalMins += mMins;
+            slots.push({ key: "morning", title: `🌅 Morning • Core Class (${formatChallengeMins(mMins)})`, tasks: morningTasks });
+          }
+
+          const afternoonTasks = gBatch.map((t, idx) => {
+            const subShort = t.sub.title.split(" (")[0];
+            return {
+              id: `d${d}_a_${idx}`,
+              kind: "pdf",
+              subId: t.sub.id,
+              icon: "📄",
+              badge: `${t.sub.icon} ${subShort}`,
+              title: t.chapter,
+              duration: "HD PDF • ~35m",
+              mins: 35,
+              chapter: t.chapter
+            };
+          });
+          if (afternoonTasks.length) {
+            const aMins = afternoonTasks.reduce((a, x) => a + x.mins, 0);
+            dayTotalMins += aMins;
+            slots.push({ key: "afternoon", title: `☀️ Afternoon • GK & GS Notes (${formatChallengeMins(aMins)})`, tasks: afternoonTasks });
+          }
+
+          const eveningTasks = [];
+          if (prevCore.length) {
+            const qt = prevCore[0];
+            const subShort = qt.sub.title.split(" (")[0];
+            eveningTasks.push({
+              id: `d${d}_q_0`,
+              kind: "quiz",
+              subId: qt.sub.id,
+              icon: "📝",
+              badge: `${qt.sub.icon} ${subShort}`,
+              title: qt.chapter,
+              duration: "Practice Quiz • ~20m",
+              mins: 20,
+              chapter: qt.chapter
+            });
+          }
+          const daySubIds = Array.from(new Set([...cBatch, ...gBatch].map(t => t.sub.id)));
+          eveningTasks.push({
+            id: `d${d}_mock`,
+            kind: "mock",
+            subIds: daySubIds,
+            icon: "⚡",
+            badge: "⚡ Daily Drill",
+            title: `Day ${d} Mixed Mini-Mock (15 Qs)`,
+            duration: "15m",
+            mins: 15,
+            count: 15
+          });
+          const eMins = eveningTasks.reduce((a, x) => a + x.mins, 0);
+          dayTotalMins += eMins;
+          slots.push({ key: "evening", title: `🌆 Evening • Recall & Mock (${formatChallengeMins(eMins)})`, tasks: eveningTasks });
+
+          days.push({ day: d, estLoad: formatChallengeMins(dayTotalMins), slots });
+        } else if (d <= 90 && d % 7 === 0) {
+          const weekNum = d / 7;
+          slots.push({
+            key: "special",
+            title: `🗓️ Week ${weekNum} Revision & Cumulative Mock`,
+            tasks: [
+              { id: `d${d}_rev_vault`, kind: "vault", icon: "🧠", badge: "🧠 Mistakes", title: `Week ${weekNum} Mistake Vault Revision`, duration: "~1h 30m" },
+              { id: `d${d}_rev_lib`, kind: "library", icon: "📚", badge: "📚 Notes", title: `Week ${weekNum} Short Notes Recap`, duration: "~1h 30m" },
+              { id: `d${d}_wmock`, kind: "mock", subIds: EXAM_SUBJECTS.map(s => s.id), icon: "🏆", badge: "🏆 Mock Test", title: `Week ${weekNum} Cumulative Mock (30 Qs)`, duration: "25m", count: 30, mins: 25 }
+            ]
+          });
+          days.push({ day: d, estLoad: "~3h 25m", slots });
+        } else if (d <= 95) {
+          const sub = EXAM_SUBJECTS[(d - 91) % EXAM_SUBJECTS.length];
+          const subShort = sub.title.split(" (")[0];
+          slots.push({
+            key: "special",
+            title: `${sub.icon} ${subShort} Marathon & Sectional Mock`,
+            tasks: [
+              { id: `d${d}_srev`, kind: "subject", subId: sub.id, icon: sub.icon, badge: `${sub.icon} Syllabus`, title: `High-Yield ${subShort} Revision`, duration: "~2h 30m" },
+              { id: `d${d}_vault`, kind: "vault", icon: "🧠", badge: "🧠 Mistakes", title: `${subShort} Mistake Vault Cleanup`, duration: "~1h" },
+              { id: `d${d}_smock`, kind: "mock", subIds: [sub.id], icon: "⚡", badge: "⚡ Sectional", title: `${subShort} Sectional Mock (30 Qs)`, duration: "25m", count: 30, mins: 25 }
+            ]
+          });
+          days.push({ day: d, estLoad: "~3h 55m", slots });
+        } else {
+          const grandNum = d - 95;
+          slots.push({
+            key: "special",
+            title: `🏆 Grand Full-Syllabus Mock #${grandNum}`,
+            tasks: [
+              { id: `d${d}_gmock`, kind: "mock", subIds: EXAM_SUBJECTS.map(s => s.id), icon: "🏆", badge: "🏆 Grand Mock", title: `Grand Full-Syllabus Mock #${grandNum} (50 Qs)`, duration: "45m", count: 50, mins: 45 },
+              { id: `d${d}_gvault`, kind: "vault", icon: "🔍", badge: "🔍 Analysis", title: `Grand Mock #${grandNum} Mistake Analysis`, duration: "~1h 30m" },
+              { id: `d${d}_glib`, kind: "library", icon: "📘", badge: "📘 Quick Skim", title: "Static GK, CA & Formula Revision", duration: "~2h" }
+            ]
+          });
+          days.push({ day: d, estLoad: "~4h 15m", slots });
+        }
+      }
+      C100_PLAN_CACHE = days;
+      return days;
+    }
+
+    function getChallenge100State() {
+      const stats = getStats();
+      const base = { enrolled: false, currentDay: 1, selectedDay: 1, paused: false, pausedAt: null, startedAt: null, completedTasks: {} };
+      const c = { ...base, ...(stats.challenge100 || {}) };
+      c.currentDay = Math.max(1, Math.min(100, Number(c.currentDay || 1)));
+      c.selectedDay = Math.max(1, Math.min(100, Number(c.selectedDay || c.currentDay)));
+      if (!c.completedTasks || typeof c.completedTasks !== "object") c.completedTasks = {};
+      return c;
+    }
+
+    function saveChallenge100State(patch) {
+      const stats = getStats();
+      const prev = getChallenge100State();
+      stats.challenge100 = { ...prev, ...patch };
+      saveStats(stats);
+      renderHomeFoundationCard();
+      renderChallenge100Plan();
+    }
+
+    function enrollChallenge100() {
+      saveChallenge100State({
+        enrolled: true,
+        currentDay: 1,
+        selectedDay: 1,
+        paused: false,
+        pausedAt: null,
+        startedAt: getTodayISO()
+      });
+      go("progress");
+      setTimeout(() => {
+        el("challenge100ProgressHost")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
+
+    function toggleChallenge100Pause() {
+      const st = getChallenge100State();
+      const nextPaused = !st.paused;
+      saveChallenge100State({
+        paused: nextPaused,
+        pausedAt: nextPaused ? getTodayISO() : null
+      });
+    }
+
+    function resetChallenge100() {
+      if (!confirm("Reset your 100-Day Foundation Challenge back to Day 1? All ticked day tasks will be cleared.")) return;
+      saveChallenge100State({
+        enrolled: true,
+        currentDay: 1,
+        selectedDay: 1,
+        paused: false,
+        pausedAt: null,
+        startedAt: getTodayISO(),
+        completedTasks: {}
+      });
+    }
+
+    function selectChallenge100Day(day) {
+      const d = Math.max(1, Math.min(100, Number(day || 1)));
+      saveChallenge100State({ selectedDay: d });
+    }
+
+    function completeChallenge100Day() {
+      const st = getChallenge100State();
+      if (st.paused) return;
+      const nextDay = Math.min(100, st.currentDay + 1);
+      saveChallenge100State({
+        currentDay: nextDay,
+        selectedDay: nextDay
+      });
+    }
+
+    function toggleChallenge100Task(taskId) {
+      const st = getChallenge100State();
+      const nextTasks = { ...(st.completedTasks || {}) };
+      if (nextTasks[taskId]) {
+        delete nextTasks[taskId];
+      } else {
+        nextTasks[taskId] = true;
+      }
+      saveChallenge100State({ completedTasks: nextTasks });
+    }
+
+    async function launchChallenge100Task(dayNum, slotIdx, taskIdx) {
+      const plan = buildChallenge100Plan();
+      const dayObj = plan[dayNum - 1];
+      const task = dayObj?.slots?.[slotIdx]?.tasks?.[taskIdx];
+      if (!task) return;
+      const sub = task.subId ? EXAM_SUBJECTS.find(s => s.id === task.subId) : null;
+
+      if (task.kind === "video" && sub) {
+        openYoutubeVideoModal(sub, task.chapter);
+        return;
+      }
+      if (task.kind === "pdf" && sub) {
+        if (!session) {
+          go("account");
+          msg("authNotice", "Please sign in to open chapter PDFs and notes.");
+          return;
+        }
+        let matches = findItemsForChapter(sub, task.chapter).filter(m => !['mcq', 'mock_test', 'video'].includes(m.type));
+        if (!matches.length) {
+          await loadDriveSyncedItems();
+          const { data } = db ? await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }) : { data: [] };
+          items = mergeAllStudyItems(data || []);
+          matches = findItemsForChapter(sub, task.chapter).filter(m => !['mcq', 'mock_test', 'video'].includes(m.type));
+        }
+        if (matches.length === 1) {
+          openContent(matches[0].id);
+        } else if (matches.length > 1) {
+          openChapterResourcesModal(sub, task.chapter, matches);
+        } else {
+          openChapterEmptyModal(sub, task.chapter);
+        }
+        return;
+      }
+      if (task.kind === "quiz" && sub) {
+        openChapterMCQQuiz(sub, task.chapter);
+        return;
+      }
+      if (task.kind === "vault") {
+        go("vault");
+        return;
+      }
+      if (task.kind === "library") {
+        go("library");
+        return;
+      }
+      if (task.kind === "subject" && sub) {
+        openSubjectSection(sub.id);
+        return;
+      }
+      if (task.kind === "mock") {
+        const subIdToChipVal = {
+          maths: "Quantitative Aptitude (Maths)",
+          reasoning: "General Intelligence & Reasoning",
+          english: "English Comprehension",
+          ga: "General Awareness",
+          gs: "General Science",
+          static_gk: "Static GK",
+          ca: "Current Affairs",
+          computer: "Computer Knowledge"
+        };
+        const rawIds = Array.isArray(task.subIds) && task.subIds.length ? task.subIds : EXAM_SUBJECTS.map(s => s.id);
+        const chipSet = new Set(rawIds.map(id => subIdToChipVal[id] || id));
+        document.querySelectorAll("#mockSubjectChips input").forEach(inp => {
+          inp.checked = chipSet.has(inp.value);
+        });
+        if (el("mockCountInput")) el("mockCountInput").value = String(task.count || 15);
+        if (el("mockTimerInput")) el("mockTimerInput").value = String(task.mins || 15);
+        go("mocks");
+        setTimeout(() => {
+          el("btnLaunchMiniMock")?.click();
+        }, 120);
+      }
+    }
+
+    function renderHomeFoundationCard() {
+      const host = el("homeFoundationHost");
+      if (!host) return;
+      const st = getChallenge100State();
+      if (!st.enrolled) {
+        host.innerHTML = `
+          <div class="foundation-banner-card">
+            <div class="foundation-top-row">
+              <span class="foundation-free-pill">✨ Free Foundation Batch</span>
+              <span class="foundation-hrs-pill">⏱️ 6–8 hrs/day</span>
+            </div>
+            <h3 class="foundation-title">100-Day Complete Syllabus Challenge</h3>
+            <div class="foundation-highlights">
+              <div class="foundation-chip">📚 284+ Topics</div>
+              <div class="foundation-chip">🎥 Video Classes</div>
+              <div class="foundation-chip">📄 HD PDF Notes</div>
+              <div class="foundation-chip">⚡ Daily Mocks</div>
+            </div>
+            <button type="button" class="foundation-cta-btn" id="btnEnrollFoundation100">🚀 Enroll Free &amp; Start Day 1 →</button>
+          </div>
+        `;
+        el("btnEnrollFoundation100")?.addEventListener("click", enrollChallenge100);
+      } else {
+        host.innerHTML = `
+          <div class="foundation-enrolled-card">
+            <div class="foundation-enrolled-left">
+              <div class="foundation-enrolled-kicker">${st.paused ? `⏸ Paused • Day ${st.currentDay} of 100` : `🔥 100-Day Foundation • Day ${st.currentDay} of 100`}</div>
+              <div class="foundation-enrolled-title">Complete Your Day ${st.currentDay} Challenge</div>
+            </div>
+            <button type="button" id="btnGoDayXChallenge" style="padding:11px 16px;font-size:13.5px;font-weight:800;border-radius:12px;">Go to Day ${st.currentDay} Plan →</button>
+          </div>
+        `;
+        el("btnGoDayXChallenge")?.addEventListener("click", () => {
+          saveChallenge100State({ selectedDay: st.currentDay });
+          go("progress");
+          setTimeout(() => {
+            el("challenge100ProgressHost")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+        });
+      }
+    }
+
+    function renderChallenge100Plan() {
+      const host = el("challenge100ProgressHost");
+      if (!host) return;
+      const isAdmin = profile?.role === "admin";
+      const st = getChallenge100State();
+      if (!st.enrolled) {
+        host.innerHTML = "";
+        return;
+      }
+      const plan = buildChallenge100Plan();
+      const viewDay = Math.max(1, Math.min(100, st.selectedDay || st.currentDay));
+      const dayObj = plan[viewDay - 1] || plan[0];
+      const maxUnlockedPreview = Math.min(100, st.currentDay + 1);
+      const isLockedFuture = isAdmin ? false : (viewDay > maxUnlockedPreview);
+
+      const startPill = Math.max(1, viewDay - 3);
+      const endPill = Math.min(100, startPill + 8);
+      const dayPillsHtml = [];
+      if (startPill > 1) {
+        dayPillsHtml.push(`<button type="button" class="c100-day-pill" data-c100-day="1">Day 1</button>`);
+      }
+      for (let d = startPill; d <= endPill; d++) {
+        const locked = isAdmin ? false : (d > maxUnlockedPreview);
+        dayPillsHtml.push(`<button type="button" class="c100-day-pill${d === viewDay ? ' active' : ''}${locked ? ' locked' : ''}" data-c100-day="${d}">${locked ? '🔒 ' : ''}Day ${d}</button>`);
+      }
+      if (endPill < 100) {
+        const locked100 = isAdmin ? false : (100 > maxUnlockedPreview);
+        dayPillsHtml.push(`<button type="button" class="c100-day-pill${locked100 ? ' locked' : ''}" data-c100-day="100">${locked100 ? '🔒 ' : ''}Day 100</button>`);
+      }
+
+      const slotsHtml = (dayObj.slots || []).map((slot, sIdx) => `
+        <div class="c100-slot-card ${escapeHtml(slot.key)}">
+          <div class="c100-slot-head">
+            <span>${escapeHtml(slot.title)}</span>
+          </div>
+          <div class="c100-slot-body">
+            ${slot.tasks.map((t, tIdx) => {
+              const isDone = Boolean(st.completedTasks[t.id]);
+              return `
+                <div class="c100-task-row${isDone ? ' done' : ''}">
+                  <div class="c100-task-main" data-c100-slot="${sIdx}" data-c100-task="${tIdx}" title="Click to open">
+                    <div class="c100-task-top">
+                      <span class="c100-type-badge">${escapeHtml(t.badge)}</span>
+                      ${t.duration ? `<span class="c100-dur-badge">⏱ ${escapeHtml(t.duration)}</span>` : ""}
+                    </div>
+                    <div class="c100-task-title">${escapeHtml(t.title)}</div>
+                  </div>
+                  <button type="button" class="c100-tick-btn${isDone ? ' checked' : ''}" data-c100-tick="${escapeHtml(t.id)}" aria-label="Mark task done">✓</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      const bodyContent = isLockedFuture
+        ? `
+          <div class="c100-locked-wrap">
+            <div class="c100-locked-blur">
+              <div class="c100-slots-wrap">${slotsHtml}</div>
+            </div>
+            <div class="c100-locked-overlay">
+              <div class="c100-locked-box">
+                <div style="font-size:24px;margin-bottom:6px;">🔒</div>
+                <div style="font-weight:800;font-size:15px;margin-bottom:4px;">Day ${viewDay} Plan is Locked</div>
+                <div class="small" style="margin-bottom:12px;">Complete Day ${st.currentDay} first. Only 1 upcoming day (Day ${maxUnlockedPreview}) can be previewed ahead.</div>
+                <button type="button" class="c100-ctrl-btn primary" id="btnC100JumpCurrent">Back to Day ${st.currentDay}</button>
+              </div>
+            </div>
+          </div>
+        `
+        : `<div class="c100-slots-wrap">${slotsHtml}</div>`;
+
+      host.innerHTML = `
+        <div class="c100-card">
+          <div class="c100-head">
+            <div class="c100-title-wrap">
+              <h3>Day ${viewDay} Study Plan <span class="c100-load-pill">${escapeHtml(dayObj.estLoad)}</span></h3>
+            </div>
+            <div class="c100-controls">
+              ${isAdmin ? `<select id="c100AdminDayJump" class="c100-ctrl-btn" aria-label="Jump to any day">${Array.from({ length: 100 }, (_, i) => `<option value="${i + 1}"${i + 1 === viewDay ? ' selected' : ''}>👑 Day ${i + 1}</option>`).join("")}</select>` : ""}
+              ${st.enrolled ? `<button type="button" class="c100-ctrl-btn" id="btnC100Pause">${st.paused ? "▶ Resume" : "⏸ Pause"}</button><button type="button" class="c100-ctrl-btn danger" id="btnC100Reset">↺ Reset</button>` : `<span class="tag">👑 Admin: All 100 Days Open</span>`}
+            </div>
+          </div>
+
+          ${st.paused ? `
+            <div class="c100-paused-banner">
+              <span>⏸ Challenge Paused on Day ${st.currentDay}. Resume whenever you're ready!</span>
+              <button type="button" class="c100-ctrl-btn primary" id="btnC100ResumeInline">▶ Resume Now</button>
+            </div>
+          ` : ""}
+
+          <div class="c100-day-nav">
+            <button type="button" class="c100-ctrl-btn" id="btnC100PrevDay" ${viewDay <= 1 ? "disabled" : ""}>←</button>
+            <div class="c100-day-strip">${dayPillsHtml.join("")}</div>
+            <button type="button" class="c100-ctrl-btn" id="btnC100NextDay" ${viewDay >= 100 ? "disabled" : ""}>→</button>
+          </div>
+
+          ${bodyContent}
+
+          <div class="c100-footer-actions">
+            <span class="small">Active Day: <b>Day ${st.currentDay}</b> / 100</span>
+            ${viewDay === st.currentDay && st.currentDay < 100 && !st.paused && st.enrolled
+              ? `<button type="button" class="c100-ctrl-btn primary" id="btnC100FinishDay">✓ Finish Day ${st.currentDay} &amp; Unlock Day ${st.currentDay + 1} →</button>`
+              : (st.currentDay === 100 && viewDay === 100 ? `<span class="tag">🏆 Final Day 100!</span>` : "")}
+          </div>
+        </div>
+      `;
+
+      el("c100AdminDayJump")?.addEventListener("change", e => selectChallenge100Day(Number(e.target.value)));
+      el("btnC100Pause")?.addEventListener("click", toggleChallenge100Pause);
+      el("btnC100ResumeInline")?.addEventListener("click", toggleChallenge100Pause);
+      el("btnC100Reset")?.addEventListener("click", resetChallenge100);
+      el("btnC100PrevDay")?.addEventListener("click", () => selectChallenge100Day(viewDay - 1));
+      el("btnC100NextDay")?.addEventListener("click", () => selectChallenge100Day(viewDay + 1));
+      el("btnC100JumpCurrent")?.addEventListener("click", () => selectChallenge100Day(st.currentDay));
+      el("btnC100FinishDay")?.addEventListener("click", completeChallenge100Day);
+
+      host.querySelectorAll("button[data-c100-day]").forEach(btn => {
+        btn.addEventListener("click", () => selectChallenge100Day(Number(btn.dataset.c100Day)));
+      });
+      host.querySelectorAll(".c100-task-main[data-c100-slot]").forEach(row => {
+        row.addEventListener("click", () => launchChallenge100Task(viewDay, Number(row.dataset.c100Slot), Number(row.dataset.c100Task)));
+      });
+      host.querySelectorAll("button[data-c100-tick]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          toggleChallenge100Task(btn.dataset.c100Tick);
+        });
+      });
+    }
+
     /* Bootstrap */
     document.addEventListener("DOMContentLoaded", () => {
       try {
@@ -11489,6 +12523,8 @@ ${ADMIN_SUPABASE_SQL}`);
       }
       initTheme();
       mountApp();
+      renderHomeFoundationCard();
+      renderChallenge100Plan();
       go("home", false, { fromPopState: true });
       updateThemeIcon();
       hydrateDriveCache();
