@@ -3827,10 +3827,13 @@
       let zoomDebounceTimer = null;
 
       let resizePdfTimer = null;
+      let lastRenderedAvailW = 0;
       const onPdfResize = () => {
-        if (closed || !pdfDoc) return;
+        if (closed || !pdfDoc || !viewport) return;
+        const curAvailW = Math.max(260, viewport.clientWidth - 20);
+        if (Math.abs(curAvailW - lastRenderedAvailW) < 10) return;
         clearTimeout(resizePdfTimer);
-        resizePdfTimer = setTimeout(() => { if (!closed && pdfDoc) renderAllPages(); }, 220);
+        resizePdfTimer = setTimeout(() => { if (!closed && pdfDoc) renderAllPages(); }, 260);
       };
       window.addEventListener("resize", onPdfResize);
       window.addEventListener("orientationchange", onPdfResize);
@@ -3908,19 +3911,18 @@
         }
       });
 
+      let canvasSlots = [];
       const renderAllPages = async () => {
         if (!pdfDoc || closed || !pagesEl || !viewport) return;
         const seq = ++renderSeq;
-        const prevMaxScroll = Math.max(1, viewport.scrollHeight - viewport.clientHeight);
-        const prevRatio = viewport.scrollHeight > viewport.clientHeight ? (viewport.scrollTop / prevMaxScroll) : 0;
 
-        // Identify currently visible page index so we render it FIRST
-        let centerPageIdx = 0;
-        const oldCanvases = Array.from(pagesEl.querySelectorAll("canvas"));
-        if (oldCanvases.length) {
-          const mid = viewport.scrollTop + viewport.clientHeight * 0.4;
-          oldCanvases.forEach((c, idx) => { if (c.offsetTop <= mid) centerPageIdx = idx; });
+        // Cancel any in-flight PDF.js render task cleanly and wait before starting the next
+        if (activeRenderTask) {
+          try { activeRenderTask.cancel(); } catch {}
+          try { await activeRenderTask.promise; } catch {}
+          activeRenderTask = null;
         }
+        if (closed || seq !== renderSeq) return;
 
         if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
 
@@ -3933,80 +3935,117 @@
         }
         if (closed || seq !== renderSeq) return;
 
-        try { activeRenderTask?.cancel?.(); } catch {}
-        activeRenderTask = null;
-        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
         const availW = Math.max(260, viewport.clientWidth - 20);
+        lastRenderedAvailW = availW;
+        const maxPixelScale = window.innerWidth <= 760 ? 2.45 : 2.8;
+        const minSharpScale = 1.75;
 
-        // Step A: Pre-create ALL placeholders with crisp white fill so zooming never flashes black
-        pagesEl.innerHTML = "";
-        const maxPixelScale = 3.2;
-        const minSharpScale = 1.85;
-        const slots = cachedPages.map((info) => {
-          const fitScale = (availW / info.baseW) * zoomScale;
-          const pixelScale = Math.min(Math.max(fitScale * dpr, minSharpScale), maxPixelScale);
-          const renderVp = info.page.getViewport({ scale: pixelScale });
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.floor(renderVp.width));
-          canvas.height = Math.max(1, Math.floor(renderVp.height));
-          canvas.style.width = `${Math.floor(info.baseW * fitScale)}px`;
-          canvas.style.height = `${Math.floor(info.baseH * fitScale)}px`;
-          canvas.style.background = "#ffffff";
-          const preCtx = canvas.getContext("2d", { alpha: false });
-          if (preCtx) {
-            preCtx.fillStyle = "#ffffff";
-            preCtx.fillRect(0, 0, canvas.width, canvas.height);
-          }
-          pagesEl.appendChild(canvas);
-          return { page: info.page, renderVp, canvas };
+        // Create persistent <canvas> nodes ONCE so zooming never wipes/blinks the page
+        if (!canvasSlots.length) {
+          pagesEl.innerHTML = "";
+          canvasSlots = cachedPages.map((info) => {
+            const fitScale = (availW / info.baseW) * zoomScale;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.floor(info.baseW));
+            canvas.height = Math.max(1, Math.floor(info.baseH));
+            canvas.style.width = `${Math.floor(info.baseW * fitScale)}px`;
+            canvas.style.height = `${Math.floor(info.baseH * fitScale)}px`;
+            canvas.style.background = "#ffffff";
+            const preCtx = canvas.getContext("2d", { alpha: false });
+            if (preCtx) {
+              preCtx.fillStyle = "#ffffff";
+              preCtx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            pagesEl.appendChild(canvas);
+            return { page: info.page, info, canvas, renderedScale: 0 };
+          });
+        } else {
+          canvasSlots.forEach((slot) => {
+            const fitScale = (availW / slot.info.baseW) * zoomScale;
+            slot.canvas.style.width = `${Math.floor(slot.info.baseW * fitScale)}px`;
+            slot.canvas.style.height = `${Math.floor(slot.info.baseH * fitScale)}px`;
+          });
+        }
+
+        // Identify currently visible page index so we render it FIRST
+        let centerPageIdx = 0;
+        const mid = viewport.scrollTop + viewport.clientHeight * 0.4;
+        canvasSlots.forEach((slot, idx) => {
+          if (slot.canvas.offsetTop <= mid) centerPageIdx = idx;
         });
 
-        // Step B: Restore exact saved page (on reopen/refresh) or zoom scroll position IMMEDIATELY
-        if (!hasRestoredInitialPage && savedPage > 1 && slots[savedPage - 1]) {
+        // Restore exact saved page on initial open
+        if (!hasRestoredInitialPage && savedPage > 1 && canvasSlots[savedPage - 1]) {
           hasRestoredInitialPage = true;
           centerPageIdx = savedPage - 1;
-          viewport.scrollTop = Math.max(0, slots[savedPage - 1].canvas.offsetTop - 8);
+          viewport.scrollTop = Math.max(0, canvasSlots[savedPage - 1].canvas.offsetTop - 8);
           if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `${savedPage} / ${pdfDoc.numPages} (Resumed)`;
         } else {
           hasRestoredInitialPage = true;
-          if (prevRatio > 0) {
-            const newMax = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-            viewport.scrollTop = Math.round(newMax * prevRatio);
-          }
         }
 
-        // Step C: Render visible page first, then outward
-        const order = slots.map((_, idx) => idx).sort((a, b) => Math.abs(a - centerPageIdx) - Math.abs(b - centerPageIdx));
+        // Render visible page first, then outward, into an offscreen buffer and swap atomically (zero blink!)
+        const order = canvasSlots.map((_, idx) => idx).sort((a, b) => Math.abs(a - centerPageIdx) - Math.abs(b - centerPageIdx));
         for (const idx of order) {
           if (closed || seq !== renderSeq) return;
-          const slot = slots[idx];
-          const ctx = slot.canvas.getContext("2d", { alpha: false });
-          activeRenderTask = slot.page.render({ canvasContext: ctx, viewport: slot.renderVp });
+          const slot = canvasSlots[idx];
+          const fitScale = (availW / slot.info.baseW) * zoomScale;
+          const pixelScale = Math.min(Math.max(fitScale * dpr, minSharpScale), maxPixelScale);
+          if (Math.abs(slot.renderedScale - pixelScale) < 0.08) continue;
+
+          const renderVp = slot.page.getViewport({ scale: pixelScale });
+          const tmpCanvas = document.createElement("canvas");
+          tmpCanvas.width = Math.max(1, Math.floor(renderVp.width));
+          tmpCanvas.height = Math.max(1, Math.floor(renderVp.height));
+          const tmpCtx = tmpCanvas.getContext("2d", { alpha: false });
+          if (tmpCtx) {
+            tmpCtx.fillStyle = "#ffffff";
+            tmpCtx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
+          }
+
+          activeRenderTask = slot.page.render({ canvasContext: tmpCtx, viewport: renderVp });
           try {
             await activeRenderTask.promise;
           } catch (renderErr) {
+            activeRenderTask = null;
             if (seq !== renderSeq || closed) return;
+            continue;
           }
           activeRenderTask = null;
+          if (closed || seq !== renderSeq) return;
+
+          // Atomic swap onto visible canvas — never blanks or flickers
+          slot.canvas.width = tmpCanvas.width;
+          slot.canvas.height = tmpCanvas.height;
+          const visCtx = slot.canvas.getContext("2d", { alpha: false });
+          if (visCtx) visCtx.drawImage(tmpCanvas, 0, 0);
+          slot.renderedScale = pixelScale;
+
+          // Yield 1 animation frame so header buttons stay 100% responsive during multi-page renders
+          await new Promise(r => requestAnimationFrame(r));
         }
       };
 
       const scheduleZoomRender = () => {
         if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
-        // Instantly preview zoom on existing canvases so rapid taps never go black
-        if (pagesEl && cachedPages.length) {
+        const prevMaxScroll = Math.max(1, (viewport?.scrollHeight || 1) - (viewport?.clientHeight || 1));
+        const prevRatio = viewport && viewport.scrollHeight > viewport.clientHeight ? (viewport.scrollTop / prevMaxScroll) : 0;
+
+        if (pagesEl && canvasSlots.length) {
           const availW = Math.max(260, (viewport?.clientWidth || 340) - 20);
-          const canvases = pagesEl.querySelectorAll("canvas");
-          canvases.forEach((c, idx) => {
-            const info = cachedPages[idx];
-            if (!info) return;
-            const fitScale = (availW / info.baseW) * zoomScale;
-            c.style.width = `${Math.floor(info.baseW * fitScale)}px`;
-            c.style.height = `${Math.floor(info.baseH * fitScale)}px`;
+          canvasSlots.forEach((slot) => {
+            const fitScale = (availW / slot.info.baseW) * zoomScale;
+            slot.canvas.style.width = `${Math.floor(slot.info.baseW * fitScale)}px`;
+            slot.canvas.style.height = `${Math.floor(slot.info.baseH * fitScale)}px`;
           });
+          if (viewport && prevRatio > 0) {
+            const newMax = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+            viewport.scrollTop = Math.round(newMax * prevRatio);
+          }
         }
         if (zoomDebounceTimer) clearTimeout(zoomDebounceTimer);
-        zoomDebounceTimer = setTimeout(() => { renderAllPages(); }, 220);
+        zoomDebounceTimer = setTimeout(() => { renderAllPages(); }, 300);
       };
       el("btnPdfZoomIn")?.addEventListener("click", () => {
         zoomScale = Math.min(2.5, +(zoomScale + 0.25).toFixed(2));
@@ -4062,25 +4101,7 @@
         }
       };
 
-      let resizeRenderTimer = null;
-      const onPdfViewportResize = () => {
-        if (closed || !pdfDoc) return;
-        if (resizeRenderTimer) clearTimeout(resizeRenderTimer);
-        resizeRenderTimer = setTimeout(() => {
-          if (!closed && pdfDoc) renderAllPages();
-        }, 180);
-      };
-      window.addEventListener("resize", onPdfViewportResize, { passive: true });
-      window.addEventListener("orientationchange", onPdfViewportResize, { passive: true });
 
-      const cleanupResizeListeners = () => {
-        window.removeEventListener("resize", onPdfViewportResize);
-        window.removeEventListener("orientationchange", onPdfViewportResize);
-        if (resizeRenderTimer) clearTimeout(resizeRenderTimer);
-      };
-      if (el("btnClosePdfModal")) {
-        el("btnClosePdfModal").addEventListener("click", cleanupResizeListeners);
-      }
 
       el("btnRetryPdfLoad")?.addEventListener("click", loadDocument);
       loadDocument();
