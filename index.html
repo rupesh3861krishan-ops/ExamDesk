@@ -329,9 +329,12 @@
 
     /* Header & Nav (Clean, Cohesive, Non-Sticky Top Bar + Vector Controls) */
     .top {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(15, 23, 42, 0.07);
-      position: relative;
+      position: sticky;
+      top: 0;
       z-index: 50;
       padding: 10px 0;
     }
@@ -2472,6 +2475,111 @@
       stroke-linejoin: round;
       display: block;
     }
+
+    /* Mock Builder Animated Loader Card */
+    .mock-loader-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(99, 102, 241, 0.08));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    body.dark .mock-loader-box {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(99, 102, 241, 0.12));
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+    .mock-loader-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .mock-loader-head > span:first-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mock-loader-spin {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(37, 99, 235, 0.25);
+      border-top-color: var(--blue);
+      animation: mockSpin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes mockSpin {
+      to { transform: rotate(360deg); }
+    }
+    .mock-loader-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    body.dark .mock-loader-track {
+      background: rgba(148, 163, 184, 0.18);
+    }
+    .mock-loader-fill {
+      height: 100%;
+      width: 12%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #6366f1);
+      transition: width 0.35s ease;
+    }
+    .mock-loader-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    /* Resume Unfinished Test Banner */
+    .resume-test-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(37, 99, 235, 0.24);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(16, 185, 129, 0.06));
+      margin-bottom: 14px;
+    }
+    body.dark .resume-test-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(16, 185, 129, 0.10));
+      border-color: rgba(96, 165, 250, 0.3);
+    }
+    .resume-test-banner-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 180px;
+    }
+    .resume-test-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    /* Mistake Vault Clean Pill Styling */
+    #dashVaultCard {
+      border-radius: 20px;
+      border-top: 3px solid #f43f5e;
+    }
+    #vaultSubjectPills .section-tab-btn {
+      font-size: 12.5px;
+      padding: 7px 13px;
+    }
   </style>
 </head>
 <body>
@@ -3912,6 +4020,7 @@
                 </div>
               </div>
 
+              <div id="homeResumeTestHost"></div>
               <!-- 2. MAIN INTERACTIVE STUDY GRID -->
               <div class="home-widgets-grid">
                 <!-- A. AUTO-ADVANCING LIVE PYQ STREAM -->
@@ -3929,9 +4038,12 @@
                     <div id="pyqFeedbackText"></div>
                     <div class="pyq-next-bar-bg"><div class="pyq-next-bar-fill" id="pyqNextBarFill"></div></div>
                   </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;">
                     <span class="small" id="pyqModeHint">Auto-advances in 3s after answer</span>
-                    <button type="button" class="ghost" id="btnSkipPyq" style="padding:6px 10px;font-size:12px;">Skip →</button>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <button type="button" class="ghost" id="btnPausePyq" style="padding:6px 10px;font-size:12px;">⏸ Pause</button>
+                      <button type="button" class="ghost" id="btnSkipPyq" style="padding:6px 10px;font-size:12px;">Skip →</button>
+                    </div>
                   </div>
                 </div>
 
@@ -4028,12 +4140,10 @@
                     </div>
                     <span class="hub-pill" id="vaultCountBadge">0 Mistakes</span>
                   </div>
+                  <div class="section-tabs-bar" id="vaultSubjectPills" style="padding:2px 0;"></div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                    <select id="vaultSubjectFilter" style="flex:1;min-width:130px;">
-                      <option value="ALL">All Subjects</option>
-                    </select>
-                    <button type="button" class="secondary" id="btnToggleVaultList" style="padding:8px 12px;font-size:12.5px;">👁 Show Mistakes</button>
-                    <button type="button" id="btnRetestVault" style="padding:8px 14px;font-size:13px;">🔄 Re-test Mistakes</button>
+                    <button type="button" class="secondary" id="btnToggleVaultList" style="padding:8px 14px;font-size:12.5px;border-radius:12px;">👁 Show Mistakes</button>
+                    <button type="button" id="btnRetestVault" style="padding:8px 14px;font-size:13px;border-radius:12px;">🔄 Re-test Mistakes</button>
                   </div>
                   <div class="vault-list hidden" id="mistakeVaultList"></div>
                 </div>
@@ -4050,6 +4160,7 @@
                   <h2>Mock Builder</h2>
                 </div>
               </div>
+              <div id="mocksResumeTestHost"></div>
               <!-- B. 60-SECOND MULTI-SUBJECT SPEED SPRINT -->
                 <div class="hub-card" id="homeSprintCard">
                   <div class="hub-card-head">
@@ -4063,10 +4174,14 @@
                     </div>
                   </div>
                   <div id="sprintActiveView" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-                    <div class="sprint-stats-row">
+                    <div class="sprint-stats-row" style="flex-wrap:wrap;gap:8px;">
                       <span id="sprintTimeLeft">⏱️ 60s</span>
                       <span id="sprintScoreLive">Score: 0</span>
                       <span id="sprintStreakLive">🔥 x0</span>
+                      <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+                        <button type="button" class="ghost" id="btnPauseSprint" style="padding:4px 9px;font-size:11.5px;">⏸ Pause</button>
+                        <button type="button" class="ghost" id="btnCancelSprint" style="padding:4px 9px;font-size:11.5px;color:#ef4444;">✕ Cancel</button>
+                      </div>
                     </div>
                     <div class="sprint-timer-bar"><div class="sprint-timer-fill" id="sprintTimerFill"></div></div>
                     <div class="pyq-q-text" id="sprintQuestionText"></div>
@@ -4113,7 +4228,10 @@
                   <div class="mock-loader-box hidden" id="mockLoaderBox" aria-live="polite">
                     <div class="mock-loader-head">
                       <span><span class="mock-loader-spin" aria-hidden="true"></span><span id="mockLoaderTitle">Generating Custom Mini-Mock...</span></span>
-                      <span id="mockLoaderPct">10%</span>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span id="mockLoaderPct">10%</span>
+                        <button type="button" class="ghost" id="btnCancelMockBuild" style="padding:3px 8px;font-size:11.5px;color:#ef4444;">Cancel ✕</button>
+                      </div>
                     </div>
                     <div class="mock-loader-track"><div class="mock-loader-fill" id="mockLoaderFill"></div></div>
                     <div class="mock-loader-meta">
@@ -5276,23 +5394,37 @@ HOW TO ANSWER (CRITICAL):
       renderMistakeVault();
     }
 
+    let activeVaultFilter = "ALL";
     function renderMistakeVault() {
       const host = el("mistakeVaultList");
       const badge = el("vaultCountBadge");
-      const filterEl = el("vaultSubjectFilter");
+      const pillsEl = el("vaultSubjectPills");
       const list = loadMistakeVault();
       if (badge) badge.textContent = `${list.length} Mistake${list.length === 1 ? "" : "s"}`;
       if (!host) return;
 
-      if (filterEl) {
-        const cur = filterEl.value || "ALL";
-        const subs = Array.from(new Set(list.map(x => x.subject).filter(Boolean))).sort();
-        filterEl.innerHTML = `<option value="ALL">All Subjects (${list.length})</option>` +
-          subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-        if (subs.includes(cur)) filterEl.value = cur;
+      const subs = Array.from(new Set(list.map(x => x.subject).filter(Boolean))).sort();
+      if (activeVaultFilter !== "ALL" && !subs.includes(activeVaultFilter)) {
+        activeVaultFilter = "ALL";
+      }
+      if (pillsEl) {
+        const counts = {};
+        list.forEach(x => { if (x.subject) counts[x.subject] = (counts[x.subject] || 0) + 1; });
+        const pills = [{ key: "ALL", label: `All Subjects (${list.length})` }].concat(
+          subs.map(s => ({ key: s, label: `${s} (${counts[s] || 0})` }))
+        );
+        pillsEl.innerHTML = pills.map(p =>
+          `<button type="button" class="section-tab-btn${activeVaultFilter === p.key ? " active" : ""}" data-vault-sub="${escapeHtml(p.key)}">${escapeHtml(p.label)}</button>`
+        ).join("");
+        pillsEl.querySelectorAll("button[data-vault-sub]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeVaultFilter = btn.dataset.vaultSub || "ALL";
+            renderMistakeVault();
+          });
+        });
       }
 
-      const activeFilter = filterEl?.value || "ALL";
+      const activeFilter = activeVaultFilter || "ALL";
       const filtered = activeFilter === "ALL" ? list : list.filter(x => x.subject === activeFilter);
 
       if (filtered.length === 0) {
@@ -5311,10 +5443,10 @@ HOW TO ANSWER (CRITICAL):
             <span class="hub-pill">${escapeHtml(item.subject)}</span>
             <button type="button" class="ghost btn-vault-clear" style="padding:4px 8px;font-size:11.5px;">✓ Mastered</button>
           </div>
-          <div style="font-size:13.5px;font-weight:700;line-height:1.4;">${idx + 1}. ${escapeHtml(item.q)}</div>
-          <div style="font-size:12.5px;color:#ef4444;">Your answer: ${escapeHtml(yourAns)}</div>
-          <div style="font-size:12.5px;color:#10b981;font-weight:700;">Correct: ${escapeHtml(rightAns)}</div>
-          ${item.explanation ? `<div class="small">${escapeHtml(item.explanation)}</div>` : ""}
+          <div style="font-size:13.5px;font-weight:700;line-height:1.4;">${idx + 1}. ${escapeHtml(cleanMathNotation(item.q))}</div>
+          <div style="font-size:12.5px;color:#ef4444;">Your answer: ${escapeHtml(cleanMathNotation(yourAns))}</div>
+          <div style="font-size:12.5px;color:#10b981;font-weight:700;">Correct: ${escapeHtml(cleanMathNotation(rightAns))}</div>
+          ${item.explanation ? `<div class="small">${escapeHtml(cleanMathNotation(item.explanation))}</div>` : ""}
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px;">
             <button type="button" class="secondary btn-vault-explain" style="padding:5px 10px;font-size:12px;">✨ Explain Trap</button>
           </div>
@@ -5483,6 +5615,57 @@ HOW TO ANSWER (CRITICAL):
       });
     }
 
+    function getPendingTestKey() {
+      return `examdesk_pending_test_${getActiveUserKey()}_v1`;
+    }
+    function loadPendingTest() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(getPendingTestKey()) || "null");
+        return raw && Array.isArray(raw.qs) && raw.qs.length ? raw : null;
+      } catch { return null; }
+    }
+    function savePendingTest(payload) {
+      try { localStorage.setItem(getPendingTestKey(), JSON.stringify(payload)); } catch {}
+      renderPendingTestBanner();
+    }
+    function clearPendingTest() {
+      try { localStorage.removeItem(getPendingTestKey()); } catch {}
+      renderPendingTestBanner();
+    }
+    function renderPendingTestBanner() {
+      const pending = loadPendingTest();
+      ["homeResumeTestHost", "mocksResumeTestHost"].forEach(hostId => {
+        const host = el(hostId);
+        if (!host) return;
+        if (!pending) { host.innerHTML = ""; return; }
+        const answeredCount = Object.keys(pending.answers || {}).length;
+        const minsLeft = pending.secondsLeft > 0 ? `${Math.ceil(pending.secondsLeft / 60)}m left` : "Untimed";
+        host.innerHTML = `
+          <div class="resume-test-banner">
+            <div class="resume-test-banner-info">
+              <strong style="font-size:13.5px;">⏸ Unfinished ${pending.type === "quiz" ? "Chapter Quiz" : "Mini-Mock"}: ${escapeHtml(pending.chapter || pending.badge || pending.title)}</strong>
+              <span class="small">${answeredCount}/${pending.qs.length} answered • ${minsLeft}</span>
+            </div>
+            <div class="resume-test-banner-actions">
+              <button type="button" class="btn-resume-pending" style="padding:7px 14px;font-size:12.5px;">▶ Resume</button>
+              <button type="button" class="ghost btn-discard-pending" style="padding:7px 10px;font-size:12px;">✕ Discard</button>
+            </div>
+          </div>
+        `;
+        host.querySelector(".btn-resume-pending")?.addEventListener("click", () => {
+          const cur = loadPendingTest();
+          if (!cur) return;
+          if (cur.type === "quiz") {
+            const subObj = (window.STUDY_DATA?.subjects || []).find(s => s.id === cur.subId) || { id: cur.subId, title: cur.badge || "Subject" };
+            openChapterMCQQuiz(subObj, cur.chapter, { resumeState: cur });
+          } else {
+            openCustomExamModal(cur.title || "🧪 Custom Mini-Mock", cur.badge || "Mixed Mock", cur.qs, cur.timeMins, cur.negMark, null, { mockId: cur.mockId || "", resumeState: cur });
+          }
+        });
+        host.querySelector(".btn-discard-pending")?.addEventListener("click", clearPendingTest);
+      });
+    }
+
     function openCustomExamModal(title, badge, qs, timeMins, negMark, onFinishExtra, opts = {}) {
       stopQuizTimer();
       const existing = el("readerModal");
@@ -5495,10 +5678,38 @@ HOW TO ANSWER (CRITICAL):
       document.body.appendChild(modal);
 
       const host = el("chapterQuizModalBody");
+      const resumeState = opts?.resumeState || null;
       let submitted = false;
-      let secondsLeft = Number(timeMins) > 0 ? Number(timeMins) * 60 : 0;
+      let secondsLeft = resumeState && typeof resumeState.secondsLeft === "number"
+        ? resumeState.secondsLeft
+        : (Number(timeMins) > 0 ? Number(timeMins) * 60 : 0);
 
-      const closeModal = (fromPopState = false) => { stopQuizTimer(); releaseModalHistory(modal, fromPopState); };
+      const persistCustomProgress = () => {
+        if (submitted || String(title || "").includes("Mistake Vault")) return;
+        const answers = {};
+        qs.forEach((_, i) => {
+          const chosen = host.querySelector(`input[name=cq${i}]:checked`);
+          if (chosen) answers[i] = Number(chosen.value);
+        });
+        savePendingTest({
+          type: "mock",
+          title,
+          badge,
+          timeMins: Number(timeMins || 0),
+          negMark: Number(negMark || 0),
+          mockId: opts?.mockId || "",
+          qs,
+          answers,
+          secondsLeft,
+          savedAt: Date.now()
+        });
+      };
+
+      const closeModal = (fromPopState = false) => {
+        if (!submitted) persistCustomProgress();
+        stopQuizTimer();
+        releaseModalHistory(modal, fromPopState);
+      };
       registerModalHistory(modal, closeModal);
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
 
@@ -5519,11 +5730,11 @@ HOW TO ANSWER (CRITICAL):
         htmlOut += `
           <div class="card" style="margin:10px 0;padding:16px;">
             <div style="margin-bottom:6px;"><span class="hub-pill">${escapeHtml(q.subject || "Mixed")}</span></div>
-            <b>${i + 1}. ${escapeHtml(q.q)}</b>
+            <b>${i + 1}. ${escapeHtml(cleanMathNotation(q.q))}</b>
             ${q.options.map((o, j) => `
               <label class="quizopt" id="cOptLabel_${i}_${j}">
-                <input type="radio" name="cq${i}" value="${j}">
-                <span>${escapeHtml(o)}</span>
+                <input type="radio" name="cq${i}" value="${j}"${resumeState?.answers?.[i] === j ? " checked" : ""}>
+                <span>${escapeHtml(cleanMathNotation(o))}</span>
               </label>
             `).join("")}
             <div class="small" id="cex${i}" style="margin-top:8px;font-weight:600;"></div>
@@ -5543,10 +5754,13 @@ HOW TO ANSWER (CRITICAL):
       el("btnCloseCustomQuiz")?.addEventListener("click", closeModal);
       el("btnDoneCustomQuiz")?.addEventListener("click", closeModal);
 
+      host.querySelectorAll('input[type=radio]').forEach(inp => inp.addEventListener("change", persistCustomProgress));
+
       const submitCustom = () => {
         if (submitted) return;
         submitted = true;
         stopQuizTimer();
+        clearPendingTest();
         let correct = 0, wrong = 0;
         const perSub = {};
         qs.forEach((q, i) => {
@@ -5611,6 +5825,7 @@ HOW TO ANSWER (CRITICAL):
         quizTimerInterval = setInterval(() => {
           secondsLeft--;
           if (el("quizTimer")) el("quizTimer").textContent = fmt(Math.max(0, secondsLeft));
+          if (secondsLeft > 0 && secondsLeft % 5 === 0) persistCustomProgress();
           if (secondsLeft <= 0) submitCustom();
         }, 1000);
       }
@@ -7948,7 +8163,7 @@ HOW TO ANSWER (CRITICAL):
       return deck.slice().sort((a, b) => (rank[a.level] ?? 1) - (rank[b.level] ?? 1));
     }
 
-    async function openChapterMCQQuiz(sub, chapter) {
+    async function openChapterMCQQuiz(sub, chapter, opts = {}) {
       stopQuizTimer();
       const existing = el("readerModal");
       if (existing) existing.remove();
@@ -7989,6 +8204,11 @@ HOW TO ANSWER (CRITICAL):
       registerModalHistory(modal, closeModal);
       el("closeQuizModalBtn").addEventListener("click", () => closeModal(false));
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
+
+      if (opts?.resumeState && Array.isArray(opts.resumeState.qs) && opts.resumeState.qs.length) {
+        renderModalQuizQuestions(sub, chapter, opts.resumeState.qs, closeModal, opts.resumeState);
+        return;
+      }
 
       const updateLoader = (pct, statusText, subText) => {
         if (cancelled) return;
@@ -8103,12 +8323,45 @@ HOW TO ANSWER (CRITICAL):
       renderModalQuizQuestions(sub, chapter, balancedDeck, closeModal);
     }
 
-    function renderModalQuizQuestions(sub, chapter, qs, closeModal) {
+    function renderModalQuizQuestions(sub, chapter, qs, closeModal, resumeState = null) {
       const host = el("chapterQuizModalBody");
       if (!host) return;
 
-      let secondsLeft = qs.length * 45;
+      let secondsLeft = resumeState && typeof resumeState.secondsLeft === "number"
+        ? resumeState.secondsLeft
+        : qs.length * 45;
       let submitted = false;
+
+      const persistQuizProgress = () => {
+        if (submitted) return;
+        const answers = {};
+        qs.forEach((_, i) => {
+          const chosen = host.querySelector(`input[name=mq${i}]:checked`);
+          if (chosen) answers[i] = Number(chosen.value);
+        });
+        savePendingTest({
+          type: "quiz",
+          title: `🧩 ${chapter}`,
+          badge: sub.title.split(" (")[0],
+          subId: sub.id,
+          chapter,
+          timeMins: Math.round((qs.length * 45) / 60),
+          negMark: 0,
+          qs,
+          answers,
+          secondsLeft,
+          savedAt: Date.now()
+        });
+      };
+
+      const closeAndSave = (fromPopState = false) => {
+        if (!submitted) persistQuizProgress();
+        closeModal(fromPopState);
+      };
+      const modalBackdrop = el("readerModal");
+      if (modalBackdrop) {
+        registerModalHistory(modalBackdrop, closeAndSave);
+      }
 
       let html = `
         <div class="quiz-topbar" style="position:static;margin-bottom:14px;">
@@ -8130,7 +8383,7 @@ HOW TO ANSWER (CRITICAL):
             <b>${i + 1}. ${escapeHtml(cleanMathNotation(q.q))}</b>
             ${(q.options || []).map((o, j) => `
               <label class="quizopt" id="mOptLabel_${i}_${j}">
-                <input type="radio" name="mq${i}" value="${j}">
+                <input type="radio" name="mq${i}" value="${j}"${resumeState?.answers?.[i] === j ? " checked" : ""}>
                 <span>${escapeHtml(cleanMathNotation(o))}</span>
               </label>
             `).join("")}
@@ -8159,10 +8412,13 @@ HOW TO ANSWER (CRITICAL):
       const timerEl = el("quizTimer");
       timerEl.textContent = formatTime(secondsLeft);
 
+      host.querySelectorAll('input[type=radio]').forEach(inp => inp.addEventListener("change", persistQuizProgress));
+
       const submitModalQuiz = () => {
         if (submitted) return;
         submitted = true;
         stopQuizTimer();
+        clearPendingTest();
 
         let score = 0;
         qs.forEach((q, i) => {
@@ -8212,12 +8468,13 @@ HOW TO ANSWER (CRITICAL):
           timerEl.textContent = formatTime(Math.max(0, secondsLeft));
           if (secondsLeft <= 30) timerEl.classList.add("low");
         }
+        if (secondsLeft > 0 && secondsLeft % 5 === 0) persistQuizProgress();
         if (secondsLeft <= 0) submitModalQuiz();
       }, 1000);
 
-      el("btnCloseModalQuizTop").addEventListener("click", closeModal);
+      el("btnCloseModalQuizTop").addEventListener("click", () => closeAndSave(false));
       el("btnSubmitModalQuiz").addEventListener("click", submitModalQuiz);
-      el("btnDoneModalQuiz").addEventListener("click", closeModal);
+      el("btnDoneModalQuiz").addEventListener("click", () => closeModal(false));
       el("btnNewSetModalQuiz").addEventListener("click", () => openChapterMCQQuiz(sub, chapter));
     }
 
@@ -8887,16 +9144,39 @@ HOW TO ANSWER (CRITICAL):
         validateItem: x => x && x.q && Array.isArray(x.opts) && x.opts.length >= 4 && typeof x.ans === "number" && x.exp,
         buildPrompt: (avoid, seed) => ({
           system: "You are a senior SSC CGL, UPSC Prelims & RRB NTPC question bank editor. Output ONLY a valid JSON array.",
-          prompt: `Generate 8 BRAND-NEW, authentic SSC CGL/CHSL & RRB NTPC PYQ-pattern questions across varied subjects (History, Polity, Geography, Economy, Science, English, Maths). Verify the calculation/fact before setting "ans" (0-3) and write a clear structured explanation (Concept/Fact + Exam Tip). Seed: ${seed}. NEVER repeat any of these: [${avoid.slice(-20).join(" | ")}]. JSON format: [{"sub":"Subject • Topic","q":"...","opts":["opt1","opt2","opt3","opt4"],"exp":"Concept: ... • Exam Tip: ...","ans":0}]`
+          prompt: `Generate 8 BRAND-NEW, authentic SSC CGL/CHSL & RRB NTPC PYQ-pattern questions across varied subjects (History, Polity, Geography, Economy, Science, English, Maths). Use clean Unicode math (like x + 1/x = 5, x³, √, π) — NEVER use raw LaTeX like $...$ or \\frac. Verify the calculation/fact before setting "ans" (0-3) and write a clear structured explanation. Seed: ${seed}. NEVER repeat any of these: [${avoid.slice(-20).join(" | ")}]. JSON format: [{"sub":"Subject • Topic","q":"...","opts":["opt1","opt2","opt3","opt4"],"exp":"Concept/Formula: ... • Why Others Are Wrong: ... • Exam Tip: ...","ans":0}]`
         })
       });
 
       let pyqRight = 0;
       let pyqWrong = 0;
       let pyqAdvanceTimer = null;
+      let pyqPaused = false;
+      let pyqAnsweredCurrent = false;
+
+      const schedulePyqAdvance = () => {
+        if (pyqAdvanceTimer) { clearTimeout(pyqAdvanceTimer); pyqAdvanceTimer = null; }
+        const fill = el("pyqNextBarFill");
+        if (pyqPaused) {
+          if (fill) { fill.style.transition = "none"; }
+          if (el("pyqModeHint")) el("pyqModeHint").textContent = "Paused — tap Resume to continue";
+          return;
+        }
+        if (el("pyqModeHint")) el("pyqModeHint").textContent = "Auto-advances in 3s after answer";
+        if (fill) {
+          fill.style.transition = "none";
+          fill.style.width = "100%";
+          requestAnimationFrame(() => {
+            fill.style.transition = "width 3s linear";
+            fill.style.width = "0%";
+          });
+        }
+        pyqAdvanceTimer = setTimeout(loadNextPyq, 3000);
+      };
 
       const loadNextPyq = async () => {
         if (pyqAdvanceTimer) { clearTimeout(pyqAdvanceTimer); pyqAdvanceTimer = null; }
+        pyqAnsweredCurrent = false;
         const grid = el("pyqOptionsGrid");
         if (el("pyqQuestionText")) el("pyqQuestionText").textContent = "Loading fresh unseen PYQ...";
         if (grid) grid.innerHTML = "";
@@ -8909,18 +9189,21 @@ HOW TO ANSWER (CRITICAL):
           return;
         }
 
+        const cleanQ = cleanMathNotation(item.q);
+        const cleanOpts = (item.opts || []).slice(0, 4).map(o => cleanMathNotation(o));
         if (el("pyqSubjectBadge")) el("pyqSubjectBadge").textContent = item.sub;
-        if (el("pyqQuestionText")) el("pyqQuestionText").textContent = item.q;
+        if (el("pyqQuestionText")) el("pyqQuestionText").textContent = cleanQ;
         const fill = el("pyqNextBarFill");
         if (fill) { fill.style.transition = "none"; fill.style.width = "100%"; }
 
         if (!grid) return;
-        item.opts.slice(0, 4).forEach((optText, i) => {
+        cleanOpts.forEach((optText, i) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "pyq-opt-btn";
           btn.innerHTML = `<span class="pyq-opt-letter">${String.fromCharCode(65 + i)}</span><span>${escapeHtml(optText)}</span>`;
           btn.addEventListener("click", () => {
+            pyqAnsweredCurrent = true;
             const allBtns = grid.querySelectorAll("button");
             allBtns.forEach(b => b.disabled = true);
             const isCorrect = i === item.ans;
@@ -8933,8 +9216,8 @@ HOW TO ANSWER (CRITICAL):
               if (allBtns[item.ans]) allBtns[item.ans].classList.add("is-correct");
               addMistakeToVault({
                 subject: item.sub || "PYQ",
-                q: item.q,
-                options: item.opts,
+                q: cleanQ,
+                options: cleanOpts,
                 answer: item.ans,
                 chosen: i,
                 explanation: item.exp || ""
@@ -8942,21 +9225,31 @@ HOW TO ANSWER (CRITICAL):
             }
             if (el("pyqScoreBadge")) el("pyqScoreBadge").textContent = `✓ ${pyqRight} • ✗ ${pyqWrong}`;
             if (el("pyqFeedbackText")) {
-              el("pyqFeedbackText").innerHTML = `<b>${isCorrect ? "✅ Correct!" : "❌ Incorrect!"}</b> ${escapeHtml(item.exp)} <span class="muted">(Next in 3s...)</span>`;
+              el("pyqFeedbackText").innerHTML = formatStructuredExplanationHtml(
+                { answer: item.ans, options: cleanOpts, explanation: item.exp || "" },
+                isCorrect,
+                i
+              );
             }
             el("pyqFeedbackBox")?.classList.remove("hidden");
-            if (fill) {
-              requestAnimationFrame(() => {
-                fill.style.transition = "width 3s linear";
-                fill.style.width = "0%";
-              });
-            }
-            pyqAdvanceTimer = setTimeout(loadNextPyq, 3000);
+            schedulePyqAdvance();
           });
           grid.appendChild(btn);
         });
       };
 
+      el("btnPausePyq")?.addEventListener("click", () => {
+        pyqPaused = !pyqPaused;
+        const btn = el("btnPausePyq");
+        if (btn) btn.textContent = pyqPaused ? "▶ Resume" : "⏸ Pause";
+        if (pyqPaused) {
+          if (pyqAdvanceTimer) { clearTimeout(pyqAdvanceTimer); pyqAdvanceTimer = null; }
+          if (el("pyqModeHint")) el("pyqModeHint").textContent = "Paused — tap Resume to continue";
+        } else {
+          if (el("pyqModeHint")) el("pyqModeHint").textContent = "Auto-advances in 3s after answer";
+          if (pyqAnsweredCurrent) schedulePyqAdvance();
+        }
+      });
       el("btnSkipPyq")?.addEventListener("click", loadNextPyq);
       loadNextPyq();
 
@@ -8998,6 +9291,7 @@ HOW TO ANSWER (CRITICAL):
       let sprintAttempted = 0;
       let sprintStreak = 0;
       let sprintRunning = false;
+      let sprintPaused = false;
 
       const finishSprint = () => {
         sprintRunning = false;
@@ -9031,13 +9325,13 @@ HOW TO ANSWER (CRITICAL):
           return;
         }
         if (el("sprintSubjectPill")) el("sprintSubjectPill").textContent = item.sub;
-        if (el("sprintQuestionText")) el("sprintQuestionText").textContent = item.q;
+        if (el("sprintQuestionText")) el("sprintQuestionText").textContent = cleanMathNotation(item.q);
         if (!grid) return;
         item.opts.slice(0, 4).forEach((opt, i) => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "pyq-opt-btn";
-          b.textContent = opt;
+          b.textContent = cleanMathNotation(opt);
           b.addEventListener("click", () => {
             sprintAttempted++;
             if (i === item.ans) {
@@ -9054,13 +9348,26 @@ HOW TO ANSWER (CRITICAL):
         });
       };
 
+      const runSprintInterval = () => {
+        if (sprintTimer) clearInterval(sprintTimer);
+        sprintTimer = setInterval(() => {
+          if (!sprintRunning || sprintPaused) return;
+          sprintSec--;
+          if (el("sprintTimeLeft")) el("sprintTimeLeft").textContent = `⏱️ ${sprintSec}s`;
+          if (el("sprintTimerFill")) el("sprintTimerFill").style.width = `${Math.max(0, (sprintSec / 60) * 100)}%`;
+          if (sprintSec <= 0) finishSprint();
+        }, 1000);
+      };
+
       const startSprint = () => {
         if (sprintTimer) clearInterval(sprintTimer);
         sprintRunning = true;
+        sprintPaused = false;
         sprintSec = 60;
         sprintScore = 0;
         sprintAttempted = 0;
         sprintStreak = 0;
+        if (el("btnPauseSprint")) el("btnPauseSprint").textContent = "⏸ Pause";
         el("sprintIdleView")?.classList.add("hidden");
         el("sprintResultView")?.classList.add("hidden");
         el("sprintActiveView")?.classList.remove("hidden");
@@ -9069,13 +9376,27 @@ HOW TO ANSWER (CRITICAL):
         if (el("sprintStreakLive")) el("sprintStreakLive").textContent = "🔥 x0";
         if (el("sprintTimerFill")) el("sprintTimerFill").style.width = "100%";
         showSprintQuestion();
-        sprintTimer = setInterval(() => {
-          sprintSec--;
-          if (el("sprintTimeLeft")) el("sprintTimeLeft").textContent = `⏱️ ${sprintSec}s`;
-          if (el("sprintTimerFill")) el("sprintTimerFill").style.width = `${Math.max(0, (sprintSec / 60) * 100)}%`;
-          if (sprintSec <= 0) finishSprint();
-        }, 1000);
+        runSprintInterval();
       };
+
+      el("btnPauseSprint")?.addEventListener("click", () => {
+        if (!sprintRunning) return;
+        sprintPaused = !sprintPaused;
+        const pBtn = el("btnPauseSprint");
+        if (pBtn) pBtn.textContent = sprintPaused ? "▶ Resume" : "⏸ Pause";
+        if (el("sprintTimeLeft")) el("sprintTimeLeft").textContent = sprintPaused ? `⏸️ ${sprintSec}s` : `⏱️ ${sprintSec}s`;
+        el("sprintOptionsGrid")?.querySelectorAll("button").forEach(b => { b.disabled = sprintPaused; });
+      });
+
+      el("btnCancelSprint")?.addEventListener("click", () => {
+        sprintRunning = false;
+        sprintPaused = false;
+        if (sprintTimer) { clearInterval(sprintTimer); sprintTimer = null; }
+        el("sprintActiveView")?.classList.add("hidden");
+        el("sprintResultView")?.classList.add("hidden");
+        el("sprintIdleView")?.classList.remove("hidden");
+        if (el("sprintSubjectPill")) el("sprintSubjectPill").textContent = "Mixed Drill";
+      });
 
       el("btnStartSprint")?.addEventListener("click", startSprint);
       el("btnRestartSprint")?.addEventListener("click", startSprint);
@@ -9320,6 +9641,7 @@ HOW TO ANSWER (CRITICAL):
       });
 
       initHomeInteractiveHub();
+      renderPendingTestBanner();
       initSwipeNavigation();
 
       /* Student Online Presence Ping (updates last_seen_at every 45s) */
@@ -9491,10 +9813,9 @@ HOW TO ANSWER (CRITICAL):
       });
 
       /* Mistake Vault Filter & Re-test */
-      el("vaultSubjectFilter")?.addEventListener("change", renderMistakeVault);
       el("btnRetestVault")?.addEventListener("click", () => {
         const list = loadMistakeVault();
-        const active = el("vaultSubjectFilter")?.value || "ALL";
+        const active = activeVaultFilter || "ALL";
         const deck = (active === "ALL" ? list : list.filter(x => x.subject === active)).slice(0, 20);
         if (!deck.length) return alert("No mistakes in this filter yet!");
         openCustomExamModal("🔄 Mistake Vault Re-test", active === "ALL" ? "All Subjects" : active, deck, 0, 0, (q, ok) => {
@@ -9554,15 +9875,29 @@ HOW TO ANSWER (CRITICAL):
           if (loaderElapsed) loaderElapsed.textContent = `${secs}s`;
         }, 650);
 
+        let mockCancelled = false;
+        const mockAbortCtrl = new AbortController();
+        const cancelBtn = el("btnCancelMockBuild");
+        const onCancelMock = () => {
+          mockCancelled = true;
+          mockAbortCtrl.abort();
+          clearInterval(loadTimer);
+          loaderBox?.classList.add("hidden");
+          if (btn) { btn.disabled = false; btn.textContent = "🚀 Start Custom Mini-Mock →"; }
+          if (statusEl) statusEl.textContent = "Mock generation cancelled.";
+        };
+        if (cancelBtn) cancelBtn.onclick = onCancelMock;
+
         const seed = Math.floor(Math.random() * 10000000);
-        const promptText = `Generate ${count} AUTHENTIC, verified SSC CGL, CHSL, CPO & RRB NTPC / Group D exam-level MCQs evenly split across ONLY these subjects: [${checkedSubs.join(", ")}]. Solve/verify every question accurately BEFORE choosing "correct_answer" and "answer" index. Avoid childish trivia or doubtful facts. Include a structured explanation with Concept/Formula, Why Others Are Wrong, and Exam Tip. Seed: ${seed}. Reply ONLY with a valid JSON array: [{"subject":"Subject Name","q":"...","options":["opt1","opt2","opt3","opt4"],"explanation":"Concept/Formula: ... • Why Others Are Wrong: ... • Exam Tip: ...","correct_answer":"exact text of right option","answer":0}]`;
+        const promptText = `Generate ${count} AUTHENTIC, verified SSC CGL, CHSL, CPO & RRB NTPC / Group D exam-level MCQs evenly split across ONLY these subjects: [${checkedSubs.join(", ")}]. Use clean Unicode math (no $...$ or LaTeX). Solve/verify every question accurately BEFORE choosing "correct_answer" and "answer" index. Include a concise structured explanation with Concept/Formula, Why Others Are Wrong, and Exam Tip. Seed: ${seed}. Reply ONLY with a valid JSON array: [{"subject":"Subject Name","q":"...","options":["opt1","opt2","opt3","opt4"],"explanation":"Concept/Formula: ... • Why Others Are Wrong: ... • Exam Tip: ...","correct_answer":"exact text of right option","answer":0}]`;
         let parsed = [];
         try {
           const res = await fetch("/api/gemini", {
             method: "POST",
+            signal: mockAbortCtrl.signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              system: "You are a senior SSC CGL & RRB NTPC exam paper setter. Generate only verified, authentic exam-grade questions with 100% accurate answers and structured step-by-step explanations. Output ONLY a valid JSON array.",
+              system: "You are a senior SSC CGL & RRB NTPC exam paper setter. Generate only verified, authentic exam-grade questions with 100% accurate answers and concise structured explanations. Output ONLY a valid JSON array.",
               temperature: 0.2,
               prompt: promptText,
               jsonMode: true
@@ -9573,10 +9908,11 @@ HOW TO ANSWER (CRITICAL):
             parsed = extractJsonQuestionsArray(data?.text || "");
           }
         } catch {}
-        if (!parsed.length) {
+        if (!parsed.length && !mockCancelled) {
           try {
             const res = await fetch("https://text.pollinations.ai/openai", {
               method: "POST",
+              signal: mockAbortCtrl.signal,
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }], seed })
             });
@@ -9586,6 +9922,9 @@ HOW TO ANSWER (CRITICAL):
             }
           } catch {}
         }
+
+        clearInterval(loadTimer);
+        if (mockCancelled) return;
 
         const cleanQs = parsed
           .map((item, idx) => {
@@ -9597,7 +9936,6 @@ HOW TO ANSWER (CRITICAL):
           .filter(Boolean)
           .slice(0, count);
 
-        clearInterval(loadTimer);
         if (cleanQs.length) {
           if (loaderFill) loaderFill.style.width = "100%";
           if (loaderPct) loaderPct.textContent = "100%";
