@@ -37,13 +37,25 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
     body {
       margin: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
       background: var(--bg);
       color: var(--ink);
       font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
       transition: background 0.25s ease, color 0.25s ease;
+    }
+    main, .page, .wrap, .card, .hub-card, .syllabus-section-card, .chapter-item {
+      max-width: 100%;
+      min-width: 0;
     }
 
     button, input, textarea, select { font: inherit; }
@@ -416,6 +428,168 @@
       font-size: 12px;
       color: var(--muted);
       font-weight: 600;
+    }
+
+    /* Structured Quiz & Mock Explanation Card */
+    .quiz-exp-card {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(248, 250, 252, 0.9);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    body.dark .quiz-exp-card {
+      background: rgba(15, 23, 42, 0.65);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+    .quiz-exp-card.is-ok {
+      border-left: 4px solid #16a34a;
+      background: rgba(22, 163, 74, 0.06);
+    }
+    .quiz-exp-card.is-bad {
+      border-left: 4px solid #dc2626;
+      background: rgba(220, 38, 38, 0.06);
+    }
+    body.dark .quiz-exp-card.is-ok { background: rgba(22, 163, 74, 0.12); }
+    body.dark .quiz-exp-card.is-bad { background: rgba(220, 38, 38, 0.12); }
+    .quiz-exp-head {
+      font-weight: 800;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .quiz-exp-card.is-ok .quiz-exp-head { color: #15803d; }
+    .quiz-exp-card.is-bad .quiz-exp-head { color: #dc2626; }
+    body.dark .quiz-exp-card.is-ok .quiz-exp-head { color: #4ade80; }
+    body.dark .quiz-exp-card.is-bad .quiz-exp-head { color: #f87171; }
+    .quiz-exp-body { display: flex; flex-direction: column; gap: 4px; }
+    .quiz-exp-line { color: var(--ink); }
+    .quiz-exp-line b { color: var(--blue); }
+    body.dark .quiz-exp-line b { color: #93c5fd; }
+
+    /* Premium Swipe Transitions & Floating Pill */
+    @keyframes edSwipeInFromRight {
+      from { transform: translate3d(26px, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+    @keyframes edSwipeInFromLeft {
+      from { transform: translate3d(-26px, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+    .ed-swipe-in-next {
+      animation: edSwipeInFromRight 0.19s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .ed-swipe-in-prev {
+      animation: edSwipeInFromLeft 0.19s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .ed-swipe-hint-pill {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 120;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.90);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.1px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.26);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+      max-width: 86vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ed-swipe-hint-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Premium Material Search Bar in Study Library */
+    .lib-material-wrap {
+      margin-bottom: 18px;
+    }
+    .lib-material-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 6px 16px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    body.dark .lib-material-bar {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
+    .lib-material-bar:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.16);
+    }
+    .lib-material-bar input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 500;
+      padding: 8px 0;
+    }
+    .lib-material-bar input::placeholder {
+      color: var(--muted);
+    }
+    .lib-material-clear {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lib-material-submit {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .lib-material-submit svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     /* Dashboard-only Clean Footer */
@@ -1505,9 +1679,7 @@
       border-radius: 14px;
       box-shadow: var(--shadow);
       scrollbar-width: none;
-      position: sticky;
-      top: 76px;
-      z-index: 30;
+      position: relative;
     }
     .section-tabs-bar::-webkit-scrollbar { display: none; }
     .subsection-tabs-bar {
@@ -2431,14 +2603,7 @@
     #library .library-intro .section-kicker { color: #93c5fd; }
     #library .library-intro h2 { color: #ffffff; margin: 4px 0 4px; }
     #library .library-intro .muted { color: #cbd5e1; }
-    #library #searchContent {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      color: #ffffff;
-      border-radius: 12px;
-      backdrop-filter: blur(8px);
-    }
-    #library #searchContent::placeholder { color: #cbd5e1; }
+
 
     #subjectsHubGrid .subject-card {
       border-radius: 18px;
@@ -3322,9 +3487,19 @@
       clearTimeout(edStatsSyncTimer);
       edStatsSyncTimer = setTimeout(async () => {
         try {
+          const base = stats || getStats();
+          let mistakes = [];
+          let mockHistory = [];
+          let sprintBest = 0;
+          try { mistakes = typeof loadMistakeVault === "function" ? loadMistakeVault().slice(-150) : []; } catch {}
+          try { mockHistory = typeof loadMockHistory === "function" ? loadMockHistory().slice(0, 15) : []; } catch {}
+          try { sprintBest = Number(localStorage.getItem("examdesk_sprint_best_v1") || "0"); } catch {}
           const compact = {
-            ...stats,
-            history: Array.isArray(stats.history) ? stats.history.slice(0, 30) : []
+            ...base,
+            history: Array.isArray(base.history) ? base.history.slice(0, 30) : [],
+            mistakes,
+            mockHistory,
+            sprintBest
           };
           await db.from('profiles').update({ study_stats: compact }).eq('id', session.user.id);
         } catch {}
@@ -3629,18 +3804,24 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const availW = Math.max(260, viewport.clientWidth - 28);
 
-        // Step A: Pre-create ALL placeholders at exact final dimensions so scrollHeight is immediately accurate
+        // Step A: Pre-create ALL placeholders with crisp white fill so zooming never flashes black
         pagesEl.innerHTML = "";
+        const maxPixelScale = window.innerWidth <= 760 ? 2.05 : 2.6;
         const slots = cachedPages.map((info) => {
           const fitScale = (availW / info.baseW) * zoomScale;
-          // Cap total pixel scale at 2.6 so rapid/high zoom never exhausts mobile GPU RAM
-          const pixelScale = Math.min(fitScale * dpr, 2.6);
+          const pixelScale = Math.min(fitScale * dpr, maxPixelScale);
           const renderVp = info.page.getViewport({ scale: pixelScale });
           const canvas = document.createElement("canvas");
-          canvas.width = Math.floor(renderVp.width);
-          canvas.height = Math.floor(renderVp.height);
+          canvas.width = Math.max(1, Math.floor(renderVp.width));
+          canvas.height = Math.max(1, Math.floor(renderVp.height));
           canvas.style.width = `${Math.floor(info.baseW * fitScale)}px`;
           canvas.style.height = `${Math.floor(info.baseH * fitScale)}px`;
+          canvas.style.background = "#ffffff";
+          const preCtx = canvas.getContext("2d", { alpha: false });
+          if (preCtx) {
+            preCtx.fillStyle = "#ffffff";
+            preCtx.fillRect(0, 0, canvas.width, canvas.height);
+          }
           pagesEl.appendChild(canvas);
           return { page: info.page, renderVp, canvas };
         });
@@ -3677,8 +3858,20 @@
 
       const scheduleZoomRender = () => {
         if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
+        // Instantly preview zoom on existing canvases so rapid taps never go black
+        if (pagesEl && cachedPages.length) {
+          const availW = Math.max(260, (viewport?.clientWidth || 340) - 28);
+          const canvases = pagesEl.querySelectorAll("canvas");
+          canvases.forEach((c, idx) => {
+            const info = cachedPages[idx];
+            if (!info) return;
+            const fitScale = (availW / info.baseW) * zoomScale;
+            c.style.width = `${Math.floor(info.baseW * fitScale)}px`;
+            c.style.height = `${Math.floor(info.baseH * fitScale)}px`;
+          });
+        }
         if (zoomDebounceTimer) clearTimeout(zoomDebounceTimer);
-        zoomDebounceTimer = setTimeout(() => { renderAllPages(); }, 160);
+        zoomDebounceTimer = setTimeout(() => { renderAllPages(); }, 220);
       };
       el("btnPdfZoomIn")?.addEventListener("click", () => {
         zoomScale = Math.min(2.5, +(zoomScale + 0.25).toFixed(2));
@@ -3745,6 +3938,28 @@
     let edCurrentSubId = null;
     let edCurrentSecIdx = 0;
     let edCurrentSubSecIdx = 0;
+    const edScrollMemory = Object.create(null);
+
+    function getEdScrollKey(page = edCurrentPage, subId = edCurrentSubId, secIdx = edCurrentSecIdx, subSecIdx = edCurrentSubSecIdx) {
+      if (page === "subjectView") return `sub:${subId}:${secIdx}:${subSecIdx}`;
+      return `page:${page}`;
+    }
+
+    function saveEdScrollPos() {
+      try {
+        edScrollMemory[getEdScrollKey()] = window.scrollY || 0;
+      } catch {}
+    }
+
+    function applyEdScrollPos(key) {
+      const saved = edScrollMemory[key];
+      const targetY = typeof saved === "number" ? saved : 0;
+      const root = document.documentElement;
+      const prevBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo({ top: targetY, left: 0, behavior: "instant" });
+      root.style.scrollBehavior = prevBehavior;
+    }
 
     function registerModalHistory(modal, closeFn) {
       edModalRef = modal;
@@ -3966,7 +4181,6 @@
                 <div>
                   <div class="eyebrow" style="color:var(--blue)">SMART REVISION</div>
                   <h2>Mistake Vault</h2>
-                  <p class="small" style="margin:2px 0 0;">Review and re-test every wrong question from your quizzes and mocks.</p>
                 </div>
               </div>
               <!-- 2. MISTAKE VAULT -->
@@ -3978,7 +4192,6 @@
                     </div>
                     <span class="hub-pill" id="vaultCountBadge">0 Mistakes</span>
                   </div>
-                  <p class="small" style="margin:0;">Every wrong answer from Home PYQs, Chapter Quizzes &amp; Mini-Mocks is saved here automatically.</p>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                     <select id="vaultSubjectFilter" style="flex:1;min-width:130px;">
                       <option value="ALL">All Subjects</option>
@@ -3999,7 +4212,6 @@
                 <div>
                   <div class="eyebrow" style="color:var(--blue)">PRACTICE ENGINE</div>
                   <h2>Mock Builder</h2>
-                  <p class="small" style="margin:2px 0 0;">Create custom timed mini-mocks across any combination of subjects.</p>
                 </div>
               </div>
               <!-- B. 60-SECOND MULTI-SUBJECT SPEED SPRINT -->
@@ -4009,9 +4221,6 @@
                     <span class="hub-pill" id="sprintSubjectPill">Mixed Drill</span>
                   </div>
                   <div id="sprintIdleView">
-                    <p class="muted" style="margin:4px 0 12px;font-size:13.5px;line-height:1.5;">
-                      Rapid-fire 60-second drill across <b>Maths</b>, <b>GK</b>, <b>English</b> &amp; <b>Reasoning</b>. Answer fast to build your streak!
-                    </p>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                       <span class="small" id="sprintBestBadge" style="font-weight:700;">🏆 Best Score: 0</span>
                       <button type="button" id="btnStartSprint">Start 60s Sprint →</button>
@@ -4037,7 +4246,6 @@
                   <div>
                     <span class="tag">MINI-MOCK BUILDER</span>
                     <h3 style="margin:6px 0 2px;">🧪 Build Your Custom Mini-Mock</h3>
-                    <p class="small" style="margin:2px 0 0;">Mix any subjects, set question count, timer &amp; negative marking.</p>
                   </div>
                   <div>
                     <label style="font-size:12.5px;font-weight:700;">Select Subjects</label>
@@ -4088,9 +4296,7 @@
             <div class="wrap section">
               <div class="sectionhead">
                 <div>
-                  <div class="section-kicker">ANALYTICS & CHAPTER COMPLETION</div>
                   <h2>Study Progress</h2>
-                  <div class="muted">Track your XP rank, daily streak, chapter completion across subjects, and recent quiz scores.</div>
                 </div>
                 <button type="button" class="ghost" id="btnBackHomeFromProgress">← Back to Home</button>
               </div>
@@ -4131,17 +4337,15 @@
           <!-- LIBRARY -->
           <section id="library" class="page hidden">
             <div class="wrap section">
-              <div class="library-intro">
-                <div class="section-kicker">LEARN • REVISE • REPEAT</div>
-                <h2>Study Library</h2>
-                <p class="muted">Browse by exam, content type, or tap a subject pill below.</p>
-                <div class="library-tools">
-                  <div class="lib-search-box">
-                    <input id="searchContent" type="search" enterkeyhint="search" placeholder="Search any subject, section, chapter, or uploaded PDF..." aria-label="Search study materials">
-                    <button type="button" class="lib-search-icon-btn" id="btnLibSearchIcon" aria-label="Focus search and open keyboard" title="Search">🔍</button>
-                  </div>
+              <div class="lib-material-wrap">
+                <div class="lib-material-bar">
+                  <input id="searchContent" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search subjects, sections, or chapters..." aria-label="Search study materials">
+                  <button type="button" class="lib-material-clear hidden" id="btnLibClearSearch" aria-label="Clear search">✕</button>
+                  <button type="button" class="lib-material-submit" id="btnLibSearchIcon" aria-label="Search" title="Search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  </button>
                 </div>
-                <div id="librarySearchResults" class="home-search-results hidden"></div>
+                <div id="librarySearchResults" class="chapter-list hidden" style="margin-top:12px;"></div>
               </div>
               <div id="libraryGate"></div>
               <div class="subjects-grid" id="subjectsHubGrid" style="margin-bottom:28px;">
@@ -4964,7 +5168,7 @@ HOW TO ANSWER (CRITICAL):
         attemptedSectionsHtml = `
           <div class="card" style="margin-top:18px;">
             <h3>Attempted Chapter Quizzes</h3>
-            <div class="small">No chapter quizzes attempted yet. Open any subject in Study Library to take a 10-MCQ quiz.</div>
+            <div class="small">No chapter quizzes attempted yet.</div>
           </div>
         `;
       } else {
@@ -5204,8 +5408,9 @@ HOW TO ANSWER (CRITICAL):
       } catch { return []; }
     }
 
-    function saveMistakeVault(arr) {
+    function saveMistakeVault(arr, skipCloud = false) {
       try { localStorage.setItem(getMistakeVaultKey(), JSON.stringify(arr.slice(-300))); } catch {}
+      if (!skipCloud) syncStatsToSupabase(getStats());
     }
 
     function addMistakeToVault({ subject, q, options, answer, chosen, explanation }) {
@@ -5318,8 +5523,9 @@ HOW TO ANSWER (CRITICAL):
       } catch { return []; }
     }
 
-    function saveMockHistory(arr) {
+    function saveMockHistory(arr, skipCloud = false) {
       try { localStorage.setItem(getMockHistoryKey(), JSON.stringify(arr.slice(0, 30))); } catch {}
+      if (!skipCloud) syncStatsToSupabase(getStats());
     }
 
     function recordMockAttempt({ mockId, badge, mins, neg, qs, correct, wrong, net }) {
@@ -5380,7 +5586,7 @@ HOW TO ANSWER (CRITICAL):
               </div>
               <span class="hub-pill">0 Mocks</span>
             </div>
-            <p class="small" style="margin:4px 0 0;">No custom mini-mocks attempted yet. Build and submit a mock above to save and reattempt it here.</p>
+            <p class="small" style="margin:4px 0 0;">No mocks attempted yet.</p>
           </div>
         `;
         return;
@@ -5532,7 +5738,7 @@ HOW TO ANSWER (CRITICAL):
           el(`cOptLabel_${i}_${q.answer}`)?.classList.add("correct-opt");
           if (!ok && chosenVal >= 0) el(`cOptLabel_${i}_${chosenVal}`)?.classList.add("wrong-opt");
           const expEl = el(`cex${i}`);
-          if (expEl) expEl.textContent = (ok ? "✅ Correct. " : "❌ Incorrect. ") + (q.explanation || "");
+          if (expEl) expEl.innerHTML = formatStructuredExplanationHtml(q, ok, chosenVal);
           if (onFinishExtra) onFinishExtra(q, ok);
         });
 
@@ -5583,6 +5789,9 @@ HOW TO ANSWER (CRITICAL):
 
     function go(page, autoFocusAI = true, opts = {}) {
       stopQuizTimer();
+      if (edCurrentPage && (page !== edCurrentPage || opts.saveScrollFirst)) {
+        saveEdScrollPos();
+      }
       if (!opts.fromPopState && page !== edCurrentPage) {
         try {
           history.pushState({ edView: page, subId: page === "subjectView" ? edCurrentSubId : null, secIdx: page === "subjectView" ? edCurrentSecIdx : 0, subSecIdx: page === "subjectView" ? edCurrentSubSecIdx : 0 }, "", "#" + page);
@@ -5609,7 +5818,9 @@ HOW TO ANSWER (CRITICAL):
         }
         return;
       }
-      window.scrollTo(0, 0);
+      if (!opts.preserveScroll) {
+        applyEdScrollPos(getEdScrollKey(page, edCurrentSubId, edCurrentSecIdx, edCurrentSubSecIdx));
+      }
     }
 
     function openFilteredLibrary(opts = {}) {
@@ -7263,12 +7474,14 @@ HOW TO ANSWER (CRITICAL):
     function openSubjectSection(subId, opts = {}) {
       const sub = EXAM_SUBJECTS.find(s => s.id === subId);
       if (!sub) return;
+      saveEdScrollPos();
       const changedSub = edCurrentSubId !== subId;
       const targetSecIdx = opts.secIdx !== undefined ? opts.secIdx : (changedSub ? 0 : edCurrentSecIdx);
       const targetSubSecIdx = opts.subSecIdx !== undefined ? opts.subSecIdx : (changedSub ? 0 : edCurrentSubSecIdx);
+      const changedTarget = changedSub || targetSecIdx !== edCurrentSecIdx || targetSubSecIdx !== edCurrentSubSecIdx;
       edCurrentSubId = subId;
       renderSubjectSyllabus(sub, targetSecIdx, targetSubSecIdx);
-      if (!opts.fromPopState && edCurrentPage === "subjectView" && changedSub) {
+      if (!opts.fromPopState && edCurrentPage === "subjectView" && changedTarget) {
         try {
           history.pushState({ edView: "subjectView", subId, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx }, "", "#subjectView");
         } catch {}
@@ -7375,13 +7588,12 @@ HOW TO ANSWER (CRITICAL):
 
       host.innerHTML = `
         ${subjectSwitcherHtml}
-        <div class="syllabus-hero compact">
+        <div class="syllabus-hero compact" id="subjectHeroCard">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div style="display:flex;align-items:center;gap:12px;">
               <div class="icon" style="width:44px;height:44px;font-size:20px;background:${sub.bg};color:${sub.color}">${sub.icon}</div>
               <div>
-                <span class="tag">${escapeHtml(sub.badge)} • ${totalChapters} CHAPTERS</span>
-                <h2>${escapeHtml(sub.title)}</h2>
+                <h2 style="margin:0;">${escapeHtml(sub.title)}</h2>
               </div>
             </div>
             <span class="chap-progress-pill" id="subjectCompletionPill">✓ ${completedCount} / ${totalChapters} Completed</span>
@@ -7402,18 +7614,22 @@ HOW TO ANSWER (CRITICAL):
 
       host.querySelectorAll("button[data-sec-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
+          saveEdScrollPos();
           renderSubjectSyllabus(sub, Number(btn.dataset.secIdx), 0);
+          applyEdScrollPos(getEdScrollKey("subjectView", sub.id, edCurrentSecIdx, edCurrentSubSecIdx));
           try {
-            history.replaceState({ edView: "subjectView", subId: sub.id, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx }, "", "#subjectView");
+            history.pushState({ edView: "subjectView", subId: sub.id, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx }, "", "#subjectView");
           } catch {}
         });
       });
 
       host.querySelectorAll("button[data-subsec-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
+          saveEdScrollPos();
           renderSubjectSyllabus(sub, safeIdx, Number(btn.dataset.subsecIdx));
+          applyEdScrollPos(getEdScrollKey("subjectView", sub.id, edCurrentSecIdx, edCurrentSubSecIdx));
           try {
-            history.replaceState({ edView: "subjectView", subId: sub.id, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx }, "", "#subjectView");
+            history.pushState({ edView: "subjectView", subId: sub.id, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx }, "", "#subjectView");
           } catch {}
         });
       });
@@ -7543,6 +7759,7 @@ HOW TO ANSWER (CRITICAL):
         return rawAnswer;
       }
       const s = String(rawAnswer ?? "").trim();
+      if (!s) return -1;
       if (/^[0-3]$/.test(s)) return Number(s);
       const letterMatch = s.match(/^(?:option\s*)?([a-d])(?:[).:\s]|$)/i);
       if (letterMatch) {
@@ -7551,24 +7768,74 @@ HOW TO ANSWER (CRITICAL):
       }
       const lowerAns = s.toLowerCase();
       const textIdx = options.findIndex(o => String(o).trim().toLowerCase() === lowerAns);
-      return textIdx >= 0 ? textIdx : 0;
+      return textIdx >= 0 ? textIdx : -1;
+    }
+
+    function hasPositionalOption(options) {
+      return (options || []).some(o => /\b(both|all of the above|none of the above|neither|a and b|b and c|a & b|b & c|only 1|only 2|1 and 2)\b/i.test(String(o || "")));
     }
 
     function normalizeQuizQuestion(rawQ, fallbackIdx = 0) {
       if (!rawQ || !Array.isArray(rawQ.options) || rawQ.options.length < 4) return null;
-      const cleanOpts = rawQ.options.slice(0, 4).map(o => String(o ?? "").trim());
+      const qText = String(rawQ.q || "").trim();
+      if (qText.length < 8) return null;
+      const cleanOpts = rawQ.options.slice(0, 4).map(o => String(o ?? "").replace(/^[A-Da-d][).:\s]+/, "").trim());
       if (cleanOpts.some(o => !o)) return null;
-      const correctIdx = parseAnswerIndex(rawQ.answer, cleanOpts);
+      if (new Set(cleanOpts.map(o => o.toLowerCase())).size < 4) return null;
+
+      let correctIdx = parseAnswerIndex(rawQ.answer, cleanOpts);
+      if (rawQ.correct_answer) {
+        const textMatch = parseAnswerIndex(rawQ.correct_answer, cleanOpts);
+        if (textMatch >= 0) correctIdx = textMatch;
+      }
+      if (correctIdx < 0 || correctIdx >= 4) return null;
+
       const indexed = cleanOpts.map((text, idx) => ({ text, isCorrect: idx === correctIdx }));
-      const shuffled = shuffleArray(indexed);
-      const newAnswer = shuffled.findIndex(o => o.isCorrect);
+      const finalOpts = hasPositionalOption(cleanOpts) ? indexed : shuffleArray(indexed);
+      const newAnswer = finalOpts.findIndex(o => o.isCorrect);
+      if (newAnswer < 0) return null;
+
+      const expText = String(rawQ.explanation || rawQ.solution || "").trim();
       return {
-        q: String(rawQ.q || "").trim(),
-        options: shuffled.map(o => o.text),
-        answer: newAnswer >= 0 ? newAnswer : 0,
+        q: qText,
+        options: finalOpts.map(o => o.text),
+        answer: newAnswer,
         level: normalizeLevelTag(rawQ.level, fallbackIdx),
-        explanation: String(rawQ.explanation || "").trim()
+        explanation: expText
       };
+    }
+
+    function formatStructuredExplanationHtml(q, ok, chosenVal = -1) {
+      const correctText = Array.isArray(q?.options) ? (q.options[Number(q.answer)] || "") : "";
+      const rawExp = cleanMathNotation(String(q?.explanation || "").trim());
+      const headerText = ok
+        ? "✅ Correct Answer"
+        : (chosenVal >= 0 ? `❌ Incorrect — Correct: ${escapeHtml(correctText)}` : `⏭️ Skipped — Correct: ${escapeHtml(correctText)}`);
+
+      let lines = [];
+      if (rawExp) {
+        lines = rawExp
+          .split(/\n+|\s*[•▪]\s*|\s+(?=(?:Step\s*\d*|Concept|Why others|Distractor|Exam Tip|Shortcut|Formula|Note)\s*:)/i)
+          .map(s => s.trim())
+          .filter(Boolean);
+      }
+      if (!lines.length && correctText) {
+        lines = [`Answer: ${correctText} is the correct option based on standard SSC/Railway syllabus facts.`];
+      }
+
+      const bodyHtml = lines.map(line => {
+        let safe = escapeHtml(line);
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+        safe = safe.replace(/^([A-Za-z][A-Za-z0-9 /&-]{1,26}:)/, "<b>$1</b>");
+        return `<div class="quiz-exp-line">• ${safe}</div>`;
+      }).join("");
+
+      return `
+        <div class="quiz-exp-card ${ok ? "is-ok" : "is-bad"}">
+          <div class="quiz-exp-head">${headerText}</div>
+          <div class="quiz-exp-body">${bodyHtml}</div>
+        </div>
+      `;
     }
 
     /* ---------------- NON-REPEATING PER-USER CHAPTER QUIZ ENGINE ---------------- */
@@ -7763,9 +8030,11 @@ HOW TO ANSWER (CRITICAL):
         `4. NEVER write meta-questions about how to study, revise, or take quizzes.`,
         `5. Write clean plain text (no LaTeX like \\frac or \\boxed).`,
         avoidSample ? `6. ANTI-REPEAT: DO NOT repeat or paraphrase any of these previously asked questions: [${avoidSample}].` : "",
+        `6. AUTHENTICITY & ACCURACY: Base every question on genuine SSC CGL/CHSL/MTS/CPO & RRB NTPC/Group D PYQs or verified NCERT/standard exam facts. Solve/verify the answer internally BEFORE setting "correct_answer" and "answer" index. Never include ambiguous or factually doubtful questions.`,
+        `7. WELL-STRUCTURED EXPLANATION: For every question, write a clear multi-part explanation using "•" bullets covering: **Concept/Formula:** (step-by-step math/logic or exact Article/Year/Fact), **Why Others Are Wrong:** (brief elimination), and **Exam Tip:** (quick SSC/Railway shortcut).`,
         `Randomization Seed: ${seed}.`,
         `Reply ONLY with a valid JSON array:`,
-        `[{"q":"...","options":["opt1","opt2","opt3","opt4"],"answer":0,"level":"Basic|Intermediate|Advance","explanation":"concise 1-line exam solution"}]`
+        `[{"q":"...","options":["opt1","opt2","opt3","opt4"],"explanation":"Concept/Formula: ... • Why Others Are Wrong: ... • Exam Tip: ...","correct_answer":"exact text of the right option","answer":0,"level":"Basic|Intermediate|Advance"}]`
       ].filter(Boolean).join(" ");
 
       const endpoints = [
@@ -7777,7 +8046,7 @@ HOW TO ANSWER (CRITICAL):
             body: JSON.stringify({
               system: `You are a senior SSC CGL, UPSC Prelims & RRB NTPC paper setter. Generate genuine, high-standard competitive exam MCQs strictly on "${chapter}" (${sub.title}). Reject elementary/school-level questions. Never mix chapters and never repeat previously asked questions. Output ONLY a valid JSON array.`,
               prompt: compactPrompt,
-              temperature: 0.5,
+              temperature: 0.2,
               jsonMode: true,
               caSearchQuery: sub?.id === "ca" ? buildCaSearchQuery(chapter) : ""
             })
@@ -7800,7 +8069,7 @@ HOW TO ANSWER (CRITICAL):
                 },
                 { role: "user", content: compactPrompt }
               ],
-              temperature: 0.5,
+              temperature: 0.2,
               seed
             })
           });
@@ -8085,7 +8354,7 @@ HOW TO ANSWER (CRITICAL):
               explanation: q.explanation || ""
             });
           }
-          el("mex" + i).textContent = (ok ? "✅ Correct. " : "❌ Incorrect. ") + cleanMathNotation(q.explanation || "");
+          el("mex" + i).innerHTML = formatStructuredExplanationHtml(q, ok, chosenVal);
         });
 
         recordTestResult(`${chapter} (${sub.title.split(' (')[0]})`, score, qs.length, sub.id, chapter);
@@ -8246,6 +8515,222 @@ HOW TO ANSWER (CRITICAL):
 
 
     /* ---------------- INTERACTIVE HOMEPAGE ENGINE (ZERO-REPEAT) ---------------- */
+    function initSwipeNavigation() {
+      if (window._edSwipeBound) return;
+      window._edSwipeBound = true;
+
+      let startX = 0, startY = 0, startTime = 0;
+      let ignoreSwipe = false;
+      let isHorizontalLock = false;
+      let swipeOnSubjectHero = false;
+      let lastDx = 0;
+
+      const SWIPE_PAGES = ["home", "library", "vault", "mocks", "progress"];
+      const PAGE_LABELS = {
+        home: "Home",
+        library: "Study Library",
+        vault: "Mistake Vault",
+        mocks: "Mock Builder",
+        progress: "Study Progress"
+      };
+
+      const isHorizScrollable = (node) => {
+        let cur = node;
+        while (cur && cur !== document.body) {
+          if (cur.scrollWidth > cur.clientWidth + 10) {
+            const style = window.getComputedStyle(cur);
+            if (style.overflowX === "auto" || style.overflowX === "scroll") return true;
+          }
+          cur = cur.parentElement;
+        }
+        return false;
+      };
+
+      const getSwipeTargetEl = () => {
+        if (edCurrentPage === "subjectView") {
+          return el("subjectSyllabusContainer") || el("subjectView");
+        }
+        return el(edCurrentPage);
+      };
+
+      const resolveSwipeTarget = (dir) => {
+        if (edCurrentPage === "subjectView") {
+          const subIdx = EXAM_SUBJECTS.findIndex(s => s.id === edCurrentSubId);
+          if (subIdx < 0) return null;
+          const sub = EXAM_SUBJECTS[subIdx];
+          if (swipeOnSubjectHero) {
+            if (dir === 1) {
+              const nextSub = EXAM_SUBJECTS[(subIdx + 1) % EXAM_SUBJECTS.length];
+              return { type: "sub", sameSub: false, sub: nextSub, secIdx: 0, subSecIdx: 0, label: `${nextSub.icon} ${nextSub.title.split(" (")[0]} →` };
+            } else {
+              const prevSub = EXAM_SUBJECTS[(subIdx - 1 + EXAM_SUBJECTS.length) % EXAM_SUBJECTS.length];
+              return { type: "sub", sameSub: false, sub: prevSub, secIdx: 0, subSecIdx: 0, label: `← ${prevSub.icon} ${prevSub.title.split(" (")[0]}` };
+            }
+          }
+          const sections = Array.isArray(sub.sections) ? sub.sections : [];
+          const curSec = sections[edCurrentSecIdx];
+          const curSubSecs = Array.isArray(curSec?.subSections) ? curSec.subSections : [];
+
+          if (dir === 1) {
+            if (curSubSecs.length > 0 && edCurrentSubSecIdx + 1 < curSubSecs.length) {
+              const targetSubSec = curSubSecs[edCurrentSubSecIdx + 1];
+              return { type: "sub", sameSub: true, sub, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx + 1, label: `${targetSubSec.name || targetSubSec.fullName} →` };
+            }
+            if (edCurrentSecIdx + 1 < sections.length) {
+              const nextSec = sections[edCurrentSecIdx + 1];
+              const firstSubSec = Array.isArray(nextSec.subSections) && nextSec.subSections.length ? nextSec.subSections[0] : null;
+              return { type: "sub", sameSub: true, sub, secIdx: edCurrentSecIdx + 1, subSecIdx: 0, label: `${firstSubSec ? (firstSubSec.name || firstSubSec.fullName) : nextSec.name} →` };
+            }
+            const nextSub = EXAM_SUBJECTS[(subIdx + 1) % EXAM_SUBJECTS.length];
+            return { type: "sub", sameSub: false, sub: nextSub, secIdx: 0, subSecIdx: 0, label: `${nextSub.icon} ${nextSub.title.split(" (")[0]} →` };
+          } else {
+            if (curSubSecs.length > 0 && edCurrentSubSecIdx > 0) {
+              const targetSubSec = curSubSecs[edCurrentSubSecIdx - 1];
+              return { type: "sub", sameSub: true, sub, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx - 1, label: `← ${targetSubSec.name || targetSubSec.fullName}` };
+            }
+            if (edCurrentSecIdx > 0) {
+              const prevSecIdx = edCurrentSecIdx - 1;
+              const prevSec = sections[prevSecIdx];
+              const prevSubSecs = Array.isArray(prevSec?.subSections) ? prevSec.subSections : [];
+              const lastSubIdx = Math.max(0, prevSubSecs.length - 1);
+              const targetSubSec = prevSubSecs[lastSubIdx];
+              return { type: "sub", sameSub: true, sub, secIdx: prevSecIdx, subSecIdx: lastSubIdx, label: `← ${targetSubSec ? (targetSubSec.name || targetSubSec.fullName) : prevSec.name}` };
+            }
+            const prevSub = EXAM_SUBJECTS[(subIdx - 1 + EXAM_SUBJECTS.length) % EXAM_SUBJECTS.length];
+            const pSecs = Array.isArray(prevSub.sections) ? prevSub.sections : [];
+            const lastSecIdx = Math.max(0, pSecs.length - 1);
+            const lastSubSecs = Array.isArray(pSecs[lastSecIdx]?.subSections) ? pSecs[lastSecIdx].subSections : [];
+            return { type: "sub", sameSub: false, sub: prevSub, secIdx: lastSecIdx, subSecIdx: Math.max(0, lastSubSecs.length - 1), label: `← ${prevSub.icon} ${prevSub.title.split(" (")[0]}` };
+          }
+        }
+
+        const pageIdx = SWIPE_PAGES.indexOf(edCurrentPage);
+        if (pageIdx >= 0) {
+          const nextIdx = pageIdx + dir;
+          if (nextIdx >= 0 && nextIdx < SWIPE_PAGES.length) {
+            const nextPage = SWIPE_PAGES[nextIdx];
+            return { type: "page", page: nextPage, label: dir === 1 ? `${PAGE_LABELS[nextPage]} →` : `← ${PAGE_LABELS[nextPage]}` };
+          }
+        }
+        return null;
+      };
+
+      document.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) { ignoreSwipe = true; return; }
+        const t = e.target;
+        if (
+          document.querySelector(".modal-backdrop") ||
+          t.closest("#homeFlashcardCard, input, textarea, select, option, .pdf-viewer-shell, .chip-check-grid") ||
+          isHorizScrollable(t)
+        ) {
+          ignoreSwipe = true;
+          return;
+        }
+        ignoreSwipe = false;
+        isHorizontalLock = false;
+        swipeOnSubjectHero = Boolean(t.closest("#subjectHeroCard"));
+        lastDx = 0;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+      }, { passive: true });
+
+      document.addEventListener("touchmove", (e) => {
+        if (ignoreSwipe || !e.touches || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (!isHorizontalLock) {
+          if (Math.abs(dy) > 14 && Math.abs(dy) >= Math.abs(dx)) {
+            ignoreSwipe = true;
+            return;
+          }
+          if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+            isHorizontalLock = true;
+          } else {
+            return;
+          }
+        }
+
+        lastDx = dx;
+        const dir = dx < 0 ? 1 : -1;
+        const target = resolveSwipeTarget(dir);
+        const targetEl = getSwipeTargetEl();
+        if (targetEl) {
+          const maxDrag = target ? 40 : 14;
+          const damped = Math.max(-maxDrag, Math.min(maxDrag, dx * 0.24));
+          targetEl.style.transition = "none";
+          targetEl.style.transform = `translate3d(${damped}px, 0, 0)`;
+        }
+      }, { passive: true });
+
+      const resetDragStyles = (targetEl) => {
+        if (!targetEl) return;
+        targetEl.style.transition = "transform 0.18s ease";
+        targetEl.style.transform = "";
+        setTimeout(() => {
+          if (targetEl) targetEl.style.transition = "";
+        }, 190);
+      };
+
+      document.addEventListener("touchend", (e) => {
+        if (ignoreSwipe || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        const dt = Date.now() - startTime;
+        const targetEl = getSwipeTargetEl();
+
+        const isFastFlick = Math.abs(dx) >= 38 && dt < 260;
+        const isFullSwipe = Math.abs(dx) >= 60;
+        if ((!isFullSwipe && !isFastFlick) || Math.abs(dx) < Math.abs(dy) * 1.35 || dt > 800) {
+          resetDragStyles(targetEl);
+          return;
+        }
+
+        const dir = dx < 0 ? 1 : -1;
+        const target = resolveSwipeTarget(dir);
+        if (!target) {
+          resetDragStyles(targetEl);
+          return;
+        }
+
+        if (targetEl) {
+          targetEl.style.transition = "";
+          targetEl.style.transform = "";
+        }
+
+        const animClass = dir === 1 ? "ed-swipe-in-next" : "ed-swipe-in-prev";
+        const playSlideAnim = (node) => {
+          if (!node) return;
+          node.classList.remove("ed-swipe-in-next", "ed-swipe-in-prev");
+          node.classList.add(animClass);
+          setTimeout(() => node.classList.remove(animClass), 210);
+        };
+
+        if (target.type === "sub") {
+          if (target.sameSub) {
+            saveEdScrollPos();
+            renderSubjectSyllabus(target.sub, target.secIdx, target.subSecIdx);
+            applyEdScrollPos(getEdScrollKey("subjectView", target.sub.id, edCurrentSecIdx, edCurrentSubSecIdx));
+            try {
+              history.pushState({ edView: "subjectView", subId: target.sub.id, secIdx: edCurrentSecIdx, subSecIdx: edCurrentSubSecIdx }, "", "#subjectView");
+            } catch {}
+          } else {
+            openSubjectSection(target.sub.id, { secIdx: target.secIdx, subSecIdx: target.subSecIdx });
+          }
+          playSlideAnim(el("subjectSyllabusContainer") || el("subjectView"));
+        } else if (target.type === "page") {
+          go(target.page, false, { saveScrollFirst: true });
+          playSlideAnim(el(target.page));
+        }
+
+      }, { passive: true });
+
+      document.addEventListener("touchcancel", () => {
+        resetDragStyles(getSwipeTargetEl());
+      }, { passive: true });
+    }
+
     function initHomeInteractiveHub() {
       /* 1. Custom Exam Countdown */
       const CD_KEY = "examdesk_custom_exam_v1";
@@ -8559,7 +9044,7 @@ HOW TO ANSWER (CRITICAL):
         validateItem: x => x && x.q && Array.isArray(x.opts) && x.opts.length >= 4 && typeof x.ans === "number" && x.exp,
         buildPrompt: (avoid, seed) => ({
           system: "You are a senior SSC CGL, UPSC Prelims & RRB NTPC question bank editor. Output ONLY a valid JSON array.",
-          prompt: `Generate 8 BRAND-NEW, unseen Indian competitive exam PYQs across varied subjects (History, Polity, Geography, Economy, Science, English, Maths). Seed: ${seed}. NEVER repeat any of these: [${avoid.slice(-20).join(" | ")}]. JSON format: [{"sub":"Subject • Topic","q":"...","opts":["A","B","C","D"],"ans":0,"exp":"1-line explanation"}]`
+          prompt: `Generate 8 BRAND-NEW, authentic SSC CGL/CHSL & RRB NTPC PYQ-pattern questions across varied subjects (History, Polity, Geography, Economy, Science, English, Maths). Verify the calculation/fact before setting "ans" (0-3) and write a clear structured explanation (Concept/Fact + Exam Tip). Seed: ${seed}. NEVER repeat any of these: [${avoid.slice(-20).join(" | ")}]. JSON format: [{"sub":"Subject • Topic","q":"...","opts":["opt1","opt2","opt3","opt4"],"exp":"Concept: ... • Exam Tip: ...","ans":0}]`
         })
       });
 
@@ -8683,6 +9168,7 @@ HOW TO ANSWER (CRITICAL):
           bestSprint = sprintScore;
           isNewBest = true;
           try { localStorage.setItem(SPRINT_BEST_KEY, String(bestSprint)); } catch {}
+          syncStatsToSupabase(getStats());
           if (el("sprintBestBadge")) el("sprintBestBadge").textContent = `🏆 Best Score: ${bestSprint}`;
         }
         if (el("sprintResultSummary")) {
@@ -8991,6 +9477,7 @@ HOW TO ANSWER (CRITICAL):
       });
 
       initHomeInteractiveHub();
+      initSwipeNavigation();
 
       /* Student Online Presence Ping (updates last_seen_at every 45s) */
       const pingPresence = () => {
@@ -9032,6 +9519,11 @@ HOW TO ANSWER (CRITICAL):
       });
 
       el('searchContent')?.addEventListener('input', runLibraryAdvancedSearch);
+      el('btnLibClearSearch')?.addEventListener('click', () => {
+        const inp = el('searchContent');
+        if (inp) { inp.value = ''; inp.blur(); }
+        runLibraryAdvancedSearch();
+      });
       el('btnLibSearchIcon')?.addEventListener('click', () => {
         const inp = el('searchContent');
         if (inp) {
@@ -9220,14 +9712,15 @@ HOW TO ANSWER (CRITICAL):
         }, 650);
 
         const seed = Math.floor(Math.random() * 10000000);
-        const promptText = `Generate ${count} SSC CGL / UPSC Prelims / RRB NTPC level MCQs evenly split across ONLY these subjects: [${checkedSubs.join(", ")}]. Seed: ${seed}. Reply ONLY with a valid JSON array: [{"subject":"Subject Name","q":"...","options":["A","B","C","D"],"answer":0,"explanation":"1-line solution"}]`;
+        const promptText = `Generate ${count} AUTHENTIC, verified SSC CGL, CHSL, CPO & RRB NTPC / Group D exam-level MCQs evenly split across ONLY these subjects: [${checkedSubs.join(", ")}]. Solve/verify every question accurately BEFORE choosing "correct_answer" and "answer" index. Avoid childish trivia or doubtful facts. Include a structured explanation with Concept/Formula, Why Others Are Wrong, and Exam Tip. Seed: ${seed}. Reply ONLY with a valid JSON array: [{"subject":"Subject Name","q":"...","options":["opt1","opt2","opt3","opt4"],"explanation":"Concept/Formula: ... • Why Others Are Wrong: ... • Exam Tip: ...","correct_answer":"exact text of right option","answer":0}]`;
         let parsed = [];
         try {
           const res = await fetch("/api/gemini", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              system: "You are a senior SSC CGL & RRB NTPC mock paper setter. Output ONLY a valid JSON array.",
+              system: "You are a senior SSC CGL & RRB NTPC exam paper setter. Generate only verified, authentic exam-grade questions with 100% accurate answers and structured step-by-step explanations. Output ONLY a valid JSON array.",
+              temperature: 0.2,
               prompt: promptText,
               jsonMode: true
             })
@@ -9374,6 +9867,35 @@ HOW TO ANSWER (CRITICAL):
         if (p && p.study_stats && typeof p.study_stats === 'object') {
           const merged = mergeStudyStats(getStats(), p.study_stats);
           saveStats(merged, true);
+          if (Array.isArray(p.study_stats.mistakes)) {
+            const localM = loadMistakeVault();
+            const seenQ = new Set();
+            const mergedM = [];
+            for (const m of [...p.study_stats.mistakes, ...localM]) {
+              if (!m || !m.q) continue;
+              const k = String(m.q).trim().toLowerCase();
+              if (!seenQ.has(k)) { seenQ.add(k); mergedM.push(m); }
+            }
+            saveMistakeVault(mergedM, true);
+          }
+          if (Array.isArray(p.study_stats.mockHistory)) {
+            const localH = loadMockHistory();
+            const seenId = new Set();
+            const mergedH = [];
+            for (const item of [...p.study_stats.mockHistory, ...localH]) {
+              if (!item || !item.id) continue;
+              if (!seenId.has(item.id)) { seenId.add(item.id); mergedH.push(item); }
+            }
+            saveMockHistory(mergedH, true);
+          }
+          if (Number(p.study_stats.sprintBest || 0) > 0) {
+            const localBest = Number(localStorage.getItem("examdesk_sprint_best_v1") || "0");
+            const best = Math.max(localBest, Number(p.study_stats.sprintBest || 0));
+            try { localStorage.setItem("examdesk_sprint_best_v1", String(best)); } catch {}
+            if (el("sprintBestBadge")) el("sprintBestBadge").textContent = `🏆 Best Score: ${best}`;
+          }
+          renderMistakeVault();
+          renderMockHistory();
         } else {
           const localNow = getStats();
           if ((localNow.completedChapters?.length || 0) > 0 || (localNow.testsCompleted || 0) > 0) {
@@ -9446,10 +9968,12 @@ HOW TO ANSWER (CRITICAL):
     function runLibraryAdvancedSearch() {
       const inputEl = el("searchContent");
       const resBox = el("librarySearchResults");
+      const clearBtn = el("btnLibClearSearch");
       if (!inputEl || !resBox) return;
 
       const rawQ = inputEl.value.trim();
       const q = rawQ.toLowerCase();
+      clearBtn?.classList.toggle("hidden", !rawQ);
 
       if (!q) {
         resBox.classList.add("hidden");
@@ -9461,84 +9985,132 @@ HOW TO ANSWER (CRITICAL):
       const matchesAllTerms = (str) => terms.every(t => str.includes(t));
 
       const chapMatches = [];
+      const seenChapKey = new Set();
       for (const sub of EXAM_SUBJECTS) {
         (sub.sections || []).forEach((sec, secIdx) => {
           sec.chapters.forEach(chap => {
             const hay = `${chap} ${sec.name} ${sub.title} ${sub.badge}`.toLowerCase();
             if (matchesAllTerms(hay)) {
-              chapMatches.push({ sub, secIdx, secName: sec.name, chapter: chap });
+              const k = `${sub.id}::${chap.toLowerCase()}`;
+              if (!seenChapKey.has(k)) {
+                seenChapKey.add(k);
+                chapMatches.push({ sub, secIdx, secName: sec.name, chapter: chap });
+              }
             }
           });
         });
       }
 
-      const fileMatches = (items || []).filter(it => {
-        const hay = `${it.title || ""} ${it.subject || ""} ${it.body || ""} ${it.exam || ""} ${it.type || ""}`.toLowerCase();
-        return matchesAllTerms(hay);
-      });
-
       resBox.classList.remove("hidden");
-      if (!chapMatches.length && !fileMatches.length) {
-        resBox.innerHTML = `<div class="small" style="padding:8px;">No chapters or uploaded materials found for "${escapeHtml(rawQ)}".</div>`;
+      if (!chapMatches.length) {
+        resBox.innerHTML = `<div class="small" style="padding:10px;">No chapters found for "${escapeHtml(rawQ)}".</div>`;
         return;
       }
 
-      let htmlOut = "";
-      chapMatches.slice(0, 20).forEach(m => {
+      const htmlOut = chapMatches.slice(0, 25).map((m, idx) => {
         const done = isChapterCompleted(m.sub.id, m.chapter);
-        htmlOut += `
-          <div class="hs-item">
-            <div style="min-width:0;">
-              <div class="small">${m.sub.icon} ${escapeHtml(m.sub.title.split(' (')[0])} • ${escapeHtml(m.secName.replace(/^Section\s+[A-Z]:\s*/i, ''))} ${done ? '• ✅ Done' : ''}</div>
-              <b>${escapeHtml(m.chapter)}</b>
+        return `
+          <div class="chapter-item ${done ? 'completed' : ''}">
+            <div class="chapter-title-wrap">
+              <button type="button" class="chap-check-btn ${done ? 'checked' : ''}" data-ls-chap-check="${idx}" title="Mark chapter as completed">${done ? '✓' : ''}</button>
+              <span class="chapter-num">${m.sub.icon}</span>
+              <span class="chapter-name">${escapeHtml(m.chapter)}</span>
             </div>
-            <div style="display:flex;gap:6px;flex:none;">
-              <button type="button" class="secondary" style="padding:6px 10px;font-size:12px;" data-ls-sub="${m.sub.id}" data-ls-sec="${m.secIdx}">Open</button>
-              <button type="button" style="background:var(--green);padding:6px 10px;font-size:12px;" data-ls-qsub="${m.sub.id}" data-ls-qchap="${escapeHtml(m.chapter)}">🧩 Quiz</button>
+            <div class="chap-menu-wrap">
+              <button type="button" class="chap-menu-btn" data-ls-menu-btn="${idx}" aria-expanded="false" title="Chapter options">⋮</button>
+              <div class="chap-menu-dropdown hidden" data-ls-menu-panel="${idx}">
+                <button type="button" class="chap-menu-item" data-ls-watch="${idx}"><span class="chap-menu-ico yt">▶️</span><span>Watch Video</span><span class="chap-menu-arrow">›</span></button>
+                <button type="button" class="chap-menu-item" data-ls-notes="${idx}"><span class="chap-menu-ico pdf">📄</span><span>Notes PDF</span><span class="chap-menu-arrow">›</span></button>
+                <button type="button" class="chap-menu-item" data-ls-quiz="${idx}"><span class="chap-menu-ico quiz">🧩</span><span>Practice Quiz</span><span class="chap-menu-arrow">›</span></button>
+                <button type="button" class="chap-menu-item" data-ls-ai="${idx}"><span class="chap-menu-ico ai">✨</span><span>Ask AI</span><span class="chap-menu-arrow">›</span></button>
+              </div>
             </div>
           </div>
         `;
-      });
-
-      fileMatches.slice(0, 12).forEach(it => {
-        htmlOut += `
-          <div class="hs-item">
-            <div style="min-width:0;">
-              <div class="small">📄 ${escapeHtml((it.type || 'file').toUpperCase())} • ${escapeHtml(it.subject || it.exam || 'General')}</div>
-              <b>${escapeHtml(it.title)}</b>
-            </div>
-            <button type="button" style="padding:6px 11px;font-size:12px;" data-ls-open-id="${it.id}">Open →</button>
-          </div>
-        `;
-      });
+      }).join("");
 
       resBox.innerHTML = htmlOut;
 
-      resBox.querySelectorAll("button[data-ls-sub]").forEach(btn => {
+      const closeAllSearchMenus = () => {
+        resBox.querySelectorAll(".chap-menu-dropdown").forEach(p => p.classList.add("hidden"));
+        resBox.querySelectorAll(".chap-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+        resBox.querySelectorAll(".chapter-item.chap-menu-open").forEach(row => row.classList.remove("chap-menu-open"));
+      };
+
+      resBox.querySelectorAll("button[data-ls-chap-check]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const s = EXAM_SUBJECTS.find(x => x.id === btn.dataset.lsSub);
-          if (s) {
-            renderSubjectSyllabus(s, Number(btn.dataset.lsSec || 0));
-            go("subjectView");
+          const m = chapMatches[Number(btn.dataset.lsChapCheck)];
+          if (!m) return;
+          toggleChapterCompleted(m.sub.id, m.chapter);
+          runLibraryAdvancedSearch();
+        });
+      });
+
+      resBox.querySelectorAll("button[data-ls-menu-btn]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = btn.dataset.lsMenuBtn;
+          const panel = resBox.querySelector(`.chap-menu-dropdown[data-ls-menu-panel="${idx}"]`);
+          const wasHidden = panel ? panel.classList.contains("hidden") : true;
+          closeAllSearchMenus();
+          if (panel && wasHidden) {
+            panel.classList.remove("hidden");
+            btn.setAttribute("aria-expanded", "true");
+            btn.closest(".chapter-item")?.classList.add("chap-menu-open");
           }
         });
       });
 
-      resBox.querySelectorAll("button[data-ls-qsub]").forEach(btn => {
+      resBox.querySelectorAll("button[data-ls-watch]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const s = EXAM_SUBJECTS.find(x => x.id === btn.dataset.lsQsub);
-          if (s) openChapterMCQQuiz(s, btn.dataset.lsQchap);
+          closeAllSearchMenus();
+          const m = chapMatches[Number(btn.dataset.lsWatch)];
+          if (m) openYoutubeVideoModal(m.sub, m.chapter);
         });
       });
 
-      resBox.querySelectorAll("button[data-ls-open-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
+      resBox.querySelectorAll("button[data-ls-notes]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          closeAllSearchMenus();
+          const m = chapMatches[Number(btn.dataset.lsNotes)];
+          if (!m) return;
           if (!session) {
             go("account");
-            msg("authNotice", "Please sign in to open study files.");
+            msg("authNotice", "Please sign in to open chapter PDFs and notes.");
             return;
           }
-          openContent(btn.dataset.lsOpenId);
+          if (!items.length) {
+            await loadDriveSyncedItems();
+            const { data } = db ? await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }) : { data: [] };
+            items = mergeAllStudyItems(data || []);
+          }
+          const matches = findItemsForChapter(m.sub, m.chapter).filter(x => !['mcq', 'mock_test', 'video'].includes(x.type));
+          if (matches.length === 1) {
+            openContent(matches[0].id);
+          } else if (matches.length > 1) {
+            openChapterResourcesModal(m.sub, m.chapter, matches);
+          } else {
+            openChapterEmptyModal(m.sub, m.chapter);
+          }
+        });
+      });
+
+      resBox.querySelectorAll("button[data-ls-quiz]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          closeAllSearchMenus();
+          const m = chapMatches[Number(btn.dataset.lsQuiz)];
+          if (m) openChapterMCQQuiz(m.sub, m.chapter);
+        });
+      });
+
+      resBox.querySelectorAll("button[data-ls-ai]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          closeAllSearchMenus();
+          const m = chapMatches[Number(btn.dataset.lsAi)];
+          if (!m) return;
+          const req = buildChapterAIRequest(m.sub, m.chapter);
+          go("ai", false);
+          sendAIMessage(req.query, { displayPrompt: req.display });
         });
       });
     }
