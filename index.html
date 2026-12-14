@@ -502,12 +502,62 @@
       right: 0;
       bottom: 0;
       z-index: 90;
+      border-radius: 22px 22px 0 0;
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
       border-top: 1px solid var(--line);
       box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.06);
-      padding: 4px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      will-change: transform, opacity;
+    }
+    .bottom-nav.is-hidden {
+      transform: translateY(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .bottom-nav-reveal {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%) translateY(100%);
+      z-index: 89;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 28px calc(7px + env(safe-area-inset-bottom, 0px));
+      border-radius: 16px 16px 0 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .bottom-nav-grabber {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.45);
+      display: block;
+    }
+    body.dark .bottom-nav-reveal {
+      background: rgba(15, 23, 42, 0.94);
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.4);
+    }
+    body.dark .bottom-nav-grabber {
+      background: rgba(148, 163, 184, 0.55);
+    }
+    body.nav-is-hidden .bottom-nav-reveal {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
     }
     body.dark .bottom-nav {
       background: rgba(15, 23, 42, 0.96);
@@ -604,7 +654,10 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34), 0 4px 10px rgba(109, 40, 217, 0.24);
       cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.nav-is-hidden .fab-ask-ai {
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     }
     .fab-ask-ai:hover {
       transform: translateY(-2px);
@@ -613,8 +666,7 @@
     .fab-ask-ai:active { transform: scale(0.96); }
     @media (min-width: 761px) {
       .fab-ask-ai { right: 24px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
-    }
-    }
+      body.nav-is-hidden .fab-ask-ai { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
     }
 
     /* Student Dashboard Theme Switch Card */
@@ -2571,14 +2623,63 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    /* Mistake Vault Clean Pill Styling */
+    /* Mistake Vault Clean Premium Pill Styling */
     #dashVaultCard {
       border-radius: 20px;
       border-top: 3px solid #f43f5e;
     }
-    #vaultSubjectPills .section-tab-btn {
+    .vault-pills-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .vault-pills-row::-webkit-scrollbar { display: none; }
+    .vault-pill-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
       font-size: 12.5px;
-      padding: 7px 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .vault-pill-btn:hover {
+      border-color: rgba(37, 99, 235, 0.35);
+      transform: none;
+    }
+    .vault-pill-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .vault-pill-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--muted);
+    }
+    body.dark .vault-pill-count {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+    .vault-pill-btn.active .vault-pill-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
     }
   </style>
 </head>
@@ -3896,6 +3997,7 @@
     }
 
     function applyEdScrollPos(key) {
+      window.__edSuppressNavRevealUntil = Date.now() + 500;
       const saved = edScrollMemory[key];
       const targetY = typeof saved === "number" ? saved : 0;
       const root = document.documentElement;
@@ -4140,7 +4242,7 @@
                     </div>
                     <span class="hub-pill" id="vaultCountBadge">0 Mistakes</span>
                   </div>
-                  <div class="section-tabs-bar" id="vaultSubjectPills" style="padding:2px 0;"></div>
+                  <div class="vault-pills-row" id="vaultSubjectPills"></div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                     <button type="button" class="secondary" id="btnToggleVaultList" style="padding:8px 14px;font-size:12.5px;border-radius:12px;">👁 Show Mistakes</button>
                     <button type="button" id="btnRetestVault" style="padding:8px 14px;font-size:13px;border-radius:12px;">🔄 Re-test Mistakes</button>
@@ -4592,6 +4694,11 @@
 
         <!-- FLOATING ASK AI BUTTON -->
         <button type="button" class="fab-ask-ai" id="fabAskAi" data-page="ai" aria-label="Ask ExamDesk AI">✨ Ask AI</button>
+
+        <!-- FLUSH BOTTOM GESTURE HANDLE WHEN BOTTOM BAR AUTO-HIDES -->
+        <button type="button" class="bottom-nav-reveal" id="bottomNavRevealBtn" aria-label="Show navigation bar">
+          <span class="bottom-nav-grabber" aria-hidden="true"></span>
+        </button>
 
         <!-- FIXED BOTTOM NAVIGATION BAR -->
         <nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
@@ -5394,6 +5501,24 @@ HOW TO ANSWER (CRITICAL):
       renderMistakeVault();
     }
 
+    function normalizeVaultSubject(raw) {
+      const base = String(raw || "General").split("•")[0].split("—")[0].trim();
+      const low = base.toLowerCase();
+      if (low.includes("history")) return "History";
+      if (low.includes("polity") || low.includes("constitution")) return "Polity";
+      if (low.includes("geography")) return "Geography";
+      if (low.includes("economy") || low.includes("economics")) return "Economy";
+      if (low.includes("science") || low.includes("biology") || low.includes("physics") || low.includes("chemistry")) return "Science";
+      if (low.includes("math") || low.includes("quantitative")) return "Maths";
+      if (low.includes("reason") || low.includes("intelligence")) return "Reasoning";
+      if (low.includes("english")) return "English";
+      if (low.includes("static gk")) return "Static GK";
+      if (low.includes("current affair")) return "Current Affairs";
+      if (low.includes("computer")) return "Computer";
+      if (low.includes("general awareness") || low === "ga") return "General Awareness";
+      return base || "General";
+    }
+
     let activeVaultFilter = "ALL";
     function renderMistakeVault() {
       const host = el("mistakeVaultList");
@@ -5403,18 +5528,21 @@ HOW TO ANSWER (CRITICAL):
       if (badge) badge.textContent = `${list.length} Mistake${list.length === 1 ? "" : "s"}`;
       if (!host) return;
 
-      const subs = Array.from(new Set(list.map(x => x.subject).filter(Boolean))).sort();
+      const counts = {};
+      list.forEach(x => {
+        const sub = normalizeVaultSubject(x.subject);
+        counts[sub] = (counts[sub] || 0) + 1;
+      });
+      const subs = Object.keys(counts).sort();
       if (activeVaultFilter !== "ALL" && !subs.includes(activeVaultFilter)) {
         activeVaultFilter = "ALL";
       }
       if (pillsEl) {
-        const counts = {};
-        list.forEach(x => { if (x.subject) counts[x.subject] = (counts[x.subject] || 0) + 1; });
-        const pills = [{ key: "ALL", label: `All Subjects (${list.length})` }].concat(
-          subs.map(s => ({ key: s, label: `${s} (${counts[s] || 0})` }))
+        const pills = [{ key: "ALL", name: "All Subjects", count: list.length }].concat(
+          subs.map(s => ({ key: s, name: s, count: counts[s] || 0 }))
         );
         pillsEl.innerHTML = pills.map(p =>
-          `<button type="button" class="section-tab-btn${activeVaultFilter === p.key ? " active" : ""}" data-vault-sub="${escapeHtml(p.key)}">${escapeHtml(p.label)}</button>`
+          `<button type="button" class="vault-pill-btn${activeVaultFilter === p.key ? " active" : ""}" data-vault-sub="${escapeHtml(p.key)}"><span>${escapeHtml(p.name)}</span><span class="vault-pill-count">${p.count}</span></button>`
         ).join("");
         pillsEl.querySelectorAll("button[data-vault-sub]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -5425,7 +5553,7 @@ HOW TO ANSWER (CRITICAL):
       }
 
       const activeFilter = activeVaultFilter || "ALL";
-      const filtered = activeFilter === "ALL" ? list : list.filter(x => x.subject === activeFilter);
+      const filtered = activeFilter === "ALL" ? list : list.filter(x => normalizeVaultSubject(x.subject) === activeFilter);
 
       if (filtered.length === 0) {
         host.innerHTML = `<div class="notice">No mistakes saved yet. Wrong answers from Home PYQs, Chapter Quizzes &amp; Mini-Mocks will appear here automatically!</div>`;
@@ -5853,6 +5981,7 @@ HOW TO ANSWER (CRITICAL):
       el(page)?.classList.remove('hidden');
       const activeNavPage = (page === 'subjectView') ? 'library' : page;
       document.querySelectorAll('#bottomNav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === activeNavPage));
+      if (!opts.fromSwipe && typeof window.showBottomNavTemporarily === 'function') window.showBottomNavTemporarily();
       el('topProfileBtn')?.classList.toggle('active', page === 'dashboard' || page === 'account' || page === 'admin');
       el('fabAskAi')?.classList.toggle('hidden', page === 'ai');
       if (page === 'library') loadLibrary();
@@ -8608,6 +8737,54 @@ HOW TO ANSWER (CRITICAL):
 
 
     /* ---------------- INTERACTIVE HOMEPAGE ENGINE (ZERO-REPEAT) ---------------- */
+    function initAutoHideBottomNav() {
+      const nav = el("bottomNav");
+      const revealBtn = el("bottomNavRevealBtn");
+      if (!nav) return;
+      let hideTimer = null;
+      let lastScrollY = window.scrollY || 0;
+
+      const hideNav = () => {
+        nav.classList.add("is-hidden");
+        document.body.classList.add("nav-is-hidden");
+      };
+      const showNav = () => {
+        nav.classList.remove("is-hidden");
+        document.body.classList.remove("nav-is-hidden");
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(hideNav, 2600);
+      };
+      window.showBottomNavTemporarily = showNav;
+
+      let revealTouchY = 0;
+      revealBtn?.addEventListener("click", showNav);
+      revealBtn?.addEventListener("touchstart", (e) => {
+        revealTouchY = e.touches?.[0]?.clientY || 0;
+      }, { passive: true });
+      revealBtn?.addEventListener("touchmove", (e) => {
+        const curY = e.touches?.[0]?.clientY || 0;
+        if (revealTouchY - curY > 10) showNav();
+      }, { passive: true });
+
+      nav.addEventListener("pointerdown", showNav, { passive: true });
+      nav.addEventListener("touchstart", showNav, { passive: true });
+      nav.addEventListener("click", showNav);
+
+      window.addEventListener("scroll", () => {
+        const curY = window.scrollY || 0;
+        if (Date.now() < (window.__edSuppressNavRevealUntil || 0)) {
+          lastScrollY = curY;
+          return;
+        }
+        if (curY < lastScrollY - 22) {
+          showNav();
+        }
+        lastScrollY = curY;
+      }, { passive: true });
+
+      showNav();
+    }
+
     function initSwipeNavigation() {
       if (window._edSwipeBound) return;
       window._edSwipeBound = true;
@@ -8820,7 +8997,7 @@ HOW TO ANSWER (CRITICAL):
           }
           playSlideAnim(el("subjectSyllabusContainer") || el("subjectView"));
         } else if (target.type === "page") {
-          go(target.page, false, { saveScrollFirst: true });
+          go(target.page, false, { saveScrollFirst: true, fromSwipe: true });
           playSlideAnim(el(target.page));
         }
 
@@ -9643,6 +9820,7 @@ HOW TO ANSWER (CRITICAL):
       initHomeInteractiveHub();
       renderPendingTestBanner();
       initSwipeNavigation();
+      initAutoHideBottomNav();
 
       /* Student Online Presence Ping (updates last_seen_at every 45s) */
       const pingPresence = () => {
@@ -9816,7 +9994,7 @@ HOW TO ANSWER (CRITICAL):
       el("btnRetestVault")?.addEventListener("click", () => {
         const list = loadMistakeVault();
         const active = activeVaultFilter || "ALL";
-        const deck = (active === "ALL" ? list : list.filter(x => x.subject === active)).slice(0, 20);
+        const deck = (active === "ALL" ? list : list.filter(x => normalizeVaultSubject(x.subject) === active)).slice(0, 20);
         if (!deck.length) return alert("No mistakes in this filter yet!");
         openCustomExamModal("🔄 Mistake Vault Re-test", active === "ALL" ? "All Subjects" : active, deck, 0, 0, (q, ok) => {
           if (ok) removeMistakeFromVault(q.q);
