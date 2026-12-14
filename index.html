@@ -933,7 +933,7 @@
     .p-metric span { font-size: 12px; color: var(--muted); }
 
     /* Sections & Cards */
-    .section { padding: 40px 0; }
+    .section { padding-top: 28px; padding-bottom: 28px; }
     .sectionhead {
       display: flex;
       justify-content: space-between;
@@ -1876,7 +1876,7 @@
       .subjects-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
       .quick-grid, .progress-grid { grid-template-columns: repeat(2, 1fr); }
       .quick-grid { margin-top: 14px; }
-      .nav { padding: 10px 0; flex-wrap: wrap; }
+      .nav { padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
       .navlinks { width: 100%; overflow-x: auto; }
       .hero { padding: 48px 0; }
       .sectionhead, .contentitem { flex-direction: column; align-items: flex-start; }
@@ -2071,17 +2071,18 @@
     }
     .pdf-hd-pages {
       display: flex; flex-direction: column; align-items: center; gap: 14px;
-      padding: 14px; min-width: 100%;
+      padding: 10px; width: 100%; min-width: 100%; box-sizing: border-box;
     }
     .pdf-hd-pages canvas {
       display: block; background: #fff; border-radius: 6px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: none;
     }
     .pdf-modal-fullscreen {
-      max-width: 100vw !important; width: 100vw !important;
+      position: fixed !important; inset: 0 !important; z-index: 105 !important;
+      max-width: 100% !important; width: 100% !important;
       height: 100dvh !important; max-height: 100dvh !important;
       border-radius: 0 !important; margin: 0 !important;
-      padding: 6px 8px !important;
+      padding: 6px 8px !important; box-sizing: border-box;
       display: flex; flex-direction: column;
     }
     .pdf-modal-fullscreen .pdf-hd-toolbar { margin-bottom: 6px; gap: 6px; }
@@ -2680,6 +2681,94 @@
     .vault-pill-btn.active .vault-pill-count {
       background: rgba(255, 255, 255, 0.22);
       color: #fff;
+    }
+
+    .quiz-modal-box .quiz-topbar {
+      position: sticky;
+      top: -22px;
+      z-index: 25;
+      margin: -22px -22px 16px -22px;
+      padding: 12px 18px;
+      border-radius: 18px 18px 0 0;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    body.dark .quiz-modal-box .quiz-topbar {
+      background: rgba(15, 23, 42, 0.96);
+    }
+    .quiz-q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .quiz-flag-btn {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .quiz-flag-btn.is-flagged {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+    body.dark .quiz-flag-btn.is-flagged {
+      color: #fbbf24;
+    }
+    .card.is-flagged {
+      border-color: rgba(245, 158, 11, 0.55) !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.12);
+    }
+    .quiz-review-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .quiz-filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .quiz-filter-pill.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .mock-preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mock-preset-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mock-preset-chip:hover {
+      border-color: var(--blue);
+      color: var(--blue);
     }
   </style>
 </head>
@@ -3847,7 +3936,7 @@
         try { activeRenderTask?.cancel?.(); } catch {}
         activeRenderTask = null;
         const dpr = Math.min(window.devicePixelRatio || 1, 3);
-        const availW = Math.max(260, viewport.clientWidth - 28);
+        const availW = Math.max(260, viewport.clientWidth - 20);
 
         // Step A: Pre-create ALL placeholders with crisp white fill so zooming never flashes black
         pagesEl.innerHTML = "";
@@ -3906,7 +3995,7 @@
         if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
         // Instantly preview zoom on existing canvases so rapid taps never go black
         if (pagesEl && cachedPages.length) {
-          const availW = Math.max(260, (viewport?.clientWidth || 340) - 28);
+          const availW = Math.max(260, (viewport?.clientWidth || 340) - 20);
           const canvases = pagesEl.querySelectorAll("canvas");
           canvases.forEach((c, idx) => {
             const info = cachedPages[idx];
@@ -4332,6 +4421,11 @@
                       <label class="chip-toggle"><input type="checkbox" value="Current Affairs"> Current Affairs</label>
                       <label class="chip-toggle"><input type="checkbox" value="Computer Knowledge"> Computer</label>
                     </div>
+                  </div>
+                  <div class="mock-preset-row" id="mockPresetRow">
+                    <button type="button" class="mock-preset-chip" data-q="10" data-m="10">⚡ Quick (10 Qs • 10m)</button>
+                    <button type="button" class="mock-preset-chip" data-q="25" data-m="20">📝 Standard (25 Qs • 20m)</button>
+                    <button type="button" class="mock-preset-chip" data-q="50" data-m="40">🎯 Full (50 Qs • 40m)</button>
                   </div>
                   <div class="mock-cfg-grid">
                     <div class="field" style="margin:0;">
@@ -5867,23 +5961,29 @@ HOW TO ANSWER (CRITICAL):
       registerModalHistory(modal, closeModal);
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
 
+      const isCustomMock = String(title || "").includes("Custom Mini-Mock");
+      const initAnswered = Object.keys(resumeState?.answers || {}).length;
       let htmlOut = `
-        <div class="quiz-topbar" style="position:static;margin-bottom:14px;">
+        <div class="quiz-topbar">
           <div>
-            <strong style="font-size:16.5px;">${escapeHtml(title)}</strong>
-            <div class="small">${escapeHtml(badge)} • ${qs.length} Questions${negMark ? ` • -${negMark} negative` : ""}</div>
+            <strong style="font-size:16px;">${escapeHtml(title)}</strong>
+            ${isCustomMock ? "" : `<div class="small">${escapeHtml(badge)} • ${qs.length} Qs${negMark ? ` • -${negMark}` : ""}</div>`}
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="hub-pill" id="customAnsweredBadge">${initAnswered}/${qs.length}</span>
             ${secondsLeft > 0 ? `<span class="timer-badge" id="quizTimer">--:--</span>` : ""}
-            <button type="button" class="ghost" id="btnCloseCustomQuiz">Close ✕</button>
+            <button type="button" class="ghost" id="btnCloseCustomQuiz" style="padding:6px 10px;">Close ✕</button>
           </div>
         </div>
       `;
 
       qs.forEach((q, i) => {
         htmlOut += `
-          <div class="card" style="margin:10px 0;padding:16px;">
-            <div style="margin-bottom:6px;"><span class="hub-pill">${escapeHtml(q.subject || "Mixed")}</span></div>
+          <div class="card" id="cQCard${i}" style="margin:10px 0;padding:16px;">
+            <div class="quiz-q-head">
+              <span class="hub-pill">${escapeHtml(q.subject || "Mixed")}</span>
+              <button type="button" class="quiz-flag-btn" data-cflag="${i}">🚩 Flag</button>
+            </div>
             <b>${i + 1}. ${escapeHtml(cleanMathNotation(q.q))}</b>
             ${q.options.map((o, j) => `
               <label class="quizopt" id="cOptLabel_${i}_${j}">
@@ -5908,14 +6008,30 @@ HOW TO ANSWER (CRITICAL):
       el("btnCloseCustomQuiz")?.addEventListener("click", closeModal);
       el("btnDoneCustomQuiz")?.addEventListener("click", closeModal);
 
-      host.querySelectorAll('input[type=radio]').forEach(inp => inp.addEventListener("change", persistCustomProgress));
+      const updateCustomAnswered = () => {
+        const cnt = qs.filter((_, i) => host.querySelector(`input[name=cq${i}]:checked`)).length;
+        if (el("customAnsweredBadge")) el("customAnsweredBadge").textContent = `${cnt}/${qs.length}`;
+      };
+      host.querySelectorAll('input[type=radio]').forEach(inp => inp.addEventListener("change", () => {
+        updateCustomAnswered();
+        persistCustomProgress();
+      }));
+      host.querySelectorAll('button[data-cflag]').forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = btn.dataset.cflag;
+          const card = el(`cQCard${idx}`);
+          const flagged = btn.classList.toggle("is-flagged");
+          card?.classList.toggle("is-flagged", flagged);
+          btn.textContent = flagged ? "🚩 Flagged" : "🚩 Flag";
+        });
+      });
 
       const submitCustom = () => {
         if (submitted) return;
         submitted = true;
         stopQuizTimer();
         clearPendingTest();
-        let correct = 0, wrong = 0;
+        let correct = 0, wrong = 0, flaggedCnt = 0;
         const perSub = {};
         qs.forEach((q, i) => {
           const subName = q.subject || "General";
@@ -5924,6 +6040,11 @@ HOW TO ANSWER (CRITICAL):
           const chosen = host.querySelector(`input[name=cq${i}]:checked`);
           const chosenVal = chosen ? Number(chosen.value) : -1;
           const ok = chosenVal === Number(q.answer);
+          const cardEl = el(`cQCard${i}`);
+          if (cardEl) {
+            cardEl.dataset.result = ok ? "right" : "wrong";
+            if (cardEl.classList.contains("is-flagged")) flaggedCnt++;
+          }
           if (ok) {
             correct++;
             perSub[subName].c++;
@@ -5947,14 +6068,33 @@ HOW TO ANSWER (CRITICAL):
         });
 
         const net = +(correct - wrong * Number(negMark || 0)).toFixed(2);
+        const wrongTotal = qs.length - correct;
         const breakdown = Object.entries(perSub).map(([k, v]) => `${escapeHtml(k)}: ${v.c}/${v.t}`).join(" • ");
         el("customScoreBox").innerHTML = `
           <div class="notice success">
             <strong style="font-size:17px;">Net Score: ${net} / ${qs.length}</strong>
             <div class="small" style="margin-top:4px;">✅ ${correct} Right • ❌ ${wrong} Wrong${negMark ? ` (-${(wrong * negMark).toFixed(2)})` : ""}</div>
             <div class="small" style="margin-top:4px;">${breakdown}</div>
+            <div class="quiz-review-filters" id="customReviewFilters">
+              <button type="button" class="quiz-filter-pill active" data-cfilter="all">All (${qs.length})</button>
+              <button type="button" class="quiz-filter-pill" data-cfilter="wrong">❌ Wrong Only (${wrongTotal})</button>
+              ${flaggedCnt > 0 ? `<button type="button" class="quiz-filter-pill" data-cfilter="flagged">🚩 Flagged (${flaggedCnt})</button>` : ""}
+            </div>
           </div>
         `;
+        el("customReviewFilters")?.querySelectorAll("button[data-cfilter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            el("customReviewFilters")?.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const mode = btn.dataset.cfilter;
+            qs.forEach((_, i) => {
+              const card = el(`cQCard${i}`);
+              if (!card) return;
+              const show = mode === "all" || (mode === "wrong" && card.dataset.result === "wrong") || (mode === "flagged" && card.classList.contains("is-flagged"));
+              card.classList.toggle("hidden", !show);
+            });
+          });
+        });
         if (String(title || "").includes("Custom Mini-Mock")) {
           recordMockAttempt({
             mockId: opts?.mockId || "",
@@ -7960,6 +8100,13 @@ HOW TO ANSWER (CRITICAL):
       return cycle[fallbackIdx % cycle.length];
     }
 
+    function stripOptionPrefix(rawOpt) {
+      return String(rawOpt ?? "")
+        .replace(/^(?:\([A-Da-d]\)|[A-Da-d][):])\s+/, "")
+        .replace(/^[A-Da-d]\.\s+(?![A-Z]\.)/, "")
+        .trim();
+    }
+
     function parseAnswerIndex(rawAnswer, options) {
       if (typeof rawAnswer === "number" && Number.isInteger(rawAnswer) && rawAnswer >= 0 && rawAnswer < options.length) {
         return rawAnswer;
@@ -7967,14 +8114,19 @@ HOW TO ANSWER (CRITICAL):
       const s = String(rawAnswer ?? "").trim();
       if (!s) return -1;
       if (/^[0-3]$/.test(s)) return Number(s);
-      const letterMatch = s.match(/^(?:option\s*)?([a-d])(?:[).:\s]|$)/i);
+
+      // 1. Check exact / cleaned option text match FIRST (protects names like "A. P. J. Abdul Kalam")
+      const cleanedAns = stripOptionPrefix(s).toLowerCase();
+      const textIdx = options.findIndex(o => stripOptionPrefix(o).toLowerCase() === cleanedAns || String(o).trim().toLowerCase() === s.toLowerCase());
+      if (textIdx >= 0) return textIdx;
+
+      // 2. Only treat as a letter label if it is strictly a label like "A", "(B)", "Option C", "D)"
+      const letterMatch = s.match(/^(?:option\s*)?\(?([a-d])\)?[).:]?$/i);
       if (letterMatch) {
         const idx = letterMatch[1].toUpperCase().charCodeAt(0) - 65;
         if (idx >= 0 && idx < options.length) return idx;
       }
-      const lowerAns = s.toLowerCase();
-      const textIdx = options.findIndex(o => String(o).trim().toLowerCase() === lowerAns);
-      return textIdx >= 0 ? textIdx : -1;
+      return -1;
     }
 
     function hasPositionalOption(options) {
@@ -7985,14 +8137,20 @@ HOW TO ANSWER (CRITICAL):
       if (!rawQ || !Array.isArray(rawQ.options) || rawQ.options.length < 4) return null;
       const qText = String(rawQ.q || "").trim();
       if (qText.length < 8) return null;
-      const cleanOpts = rawQ.options.slice(0, 4).map(o => String(o ?? "").replace(/^[A-Da-d][).:\s]+/, "").trim());
+      const cleanOpts = rawQ.options.slice(0, 4).map(o => stripOptionPrefix(o));
       if (cleanOpts.some(o => !o)) return null;
       if (new Set(cleanOpts.map(o => o.toLowerCase())).size < 4) return null;
 
       let correctIdx = parseAnswerIndex(rawQ.answer, cleanOpts);
       if (rawQ.correct_answer) {
-        const textMatch = parseAnswerIndex(rawQ.correct_answer, cleanOpts);
-        if (textMatch >= 0) correctIdx = textMatch;
+        const caStr = String(rawQ.correct_answer).trim();
+        const textMatch = parseAnswerIndex(caStr, cleanOpts);
+        if (textMatch >= 0) {
+          correctIdx = textMatch;
+        } else if (caStr.length > 2) {
+          // Reject malformed question if full correct_answer text matches none of the 4 options
+          return null;
+        }
       }
       if (correctIdx < 0 || correctIdx >= 4) return null;
 
@@ -8518,15 +8676,17 @@ HOW TO ANSWER (CRITICAL):
         registerModalHistory(modalBackdrop, closeAndSave);
       }
 
+      const initModalAnswered = Object.keys(resumeState?.answers || {}).length;
       let html = `
-        <div class="quiz-topbar" style="position:static;margin-bottom:14px;">
+        <div class="quiz-topbar">
           <div>
-            <strong style="font-size:16.5px;">🧩 ${escapeHtml(chapter)}</strong>
-            <div class="small">${escapeHtml(sub.title.split(' (')[0])} • ${qs.length} Questions</div>
+            <strong style="font-size:16px;">🧩 ${escapeHtml(chapter)}</strong>
+            <div class="small">${escapeHtml(sub.title.split(' (')[0])} • ${qs.length} Qs</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="hub-pill" id="modalAnsweredBadge">${initModalAnswered}/${qs.length}</span>
             <span class="timer-badge" id="quizTimer">--:--</span>
-            <button type="button" class="ghost" id="btnCloseModalQuizTop">Close ✕</button>
+            <button type="button" class="ghost" id="btnCloseModalQuizTop" style="padding:6px 10px;">Close ✕</button>
           </div>
         </div>
       `;
@@ -8534,7 +8694,10 @@ HOW TO ANSWER (CRITICAL):
       qs.forEach((q, i) => {
         html += `
           <div class="card" style="margin:10px 0;padding:16px;" id="mQCard${i}">
-            <div style="margin-bottom:6px;"><span class="q-level-badge q-level-${(q.level || 'basic').toLowerCase()}">${escapeHtml(q.level || 'Basic')}</span></div>
+            <div class="quiz-q-head">
+              <span class="q-level-badge q-level-${(q.level || 'basic').toLowerCase()}">${escapeHtml(q.level || 'Basic')}</span>
+              <button type="button" class="quiz-flag-btn" data-mflag="${i}">🚩 Flag</button>
+            </div>
             <b>${i + 1}. ${escapeHtml(cleanMathNotation(q.q))}</b>
             ${(q.options || []).map((o, j) => `
               <label class="quizopt" id="mOptLabel_${i}_${j}">
@@ -8567,7 +8730,23 @@ HOW TO ANSWER (CRITICAL):
       const timerEl = el("quizTimer");
       timerEl.textContent = formatTime(secondsLeft);
 
-      host.querySelectorAll('input[type=radio]').forEach(inp => inp.addEventListener("change", persistQuizProgress));
+      const updateModalAnswered = () => {
+        const cnt = qs.filter((_, i) => host.querySelector(`input[name=mq${i}]:checked`)).length;
+        if (el("modalAnsweredBadge")) el("modalAnsweredBadge").textContent = `${cnt}/${qs.length}`;
+      };
+      host.querySelectorAll('input[type=radio]').forEach(inp => inp.addEventListener("change", () => {
+        updateModalAnswered();
+        persistQuizProgress();
+      }));
+      host.querySelectorAll('button[data-mflag]').forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = btn.dataset.mflag;
+          const card = el(`mQCard${idx}`);
+          const flagged = btn.classList.toggle("is-flagged");
+          card?.classList.toggle("is-flagged", flagged);
+          btn.textContent = flagged ? "🚩 Flagged" : "🚩 Flag";
+        });
+      });
 
       const submitModalQuiz = () => {
         if (submitted) return;
@@ -8575,12 +8754,17 @@ HOW TO ANSWER (CRITICAL):
         stopQuizTimer();
         clearPendingTest();
 
-        let score = 0;
+        let score = 0, flaggedCnt = 0;
         qs.forEach((q, i) => {
           const chosen = host.querySelector(`input[name=mq${i}]:checked`);
           const chosenVal = chosen ? Number(chosen.value) : -1;
           const correctVal = Number(q.answer);
           const ok = chosenVal === correctVal;
+          const cardEl = el(`mQCard${i}`);
+          if (cardEl) {
+            cardEl.dataset.result = ok ? "right" : "wrong";
+            if (cardEl.classList.contains("is-flagged")) flaggedCnt++;
+          }
           if (ok) score++;
 
           host.querySelectorAll(`input[name=mq${i}]`).forEach(inp => inp.disabled = true);
@@ -8606,12 +8790,31 @@ HOW TO ANSWER (CRITICAL):
 
         recordTestResult(`${chapter} (${sub.title.split(' (')[0]})`, score, qs.length, sub.id, chapter);
         const pct = Math.round((score / qs.length) * 100);
+        const wrongTotal = qs.length - score;
         el("modalScoreBox").innerHTML = `
           <div class="notice success">
             <strong style="font-size:17px;">Your Score: ${score} / ${qs.length} (${pct}%)</strong>
             <div class="small" style="margin-top:4px;">XP and accuracy updated in your Study Progress tracker.</div>
+            <div class="quiz-review-filters" id="modalReviewFilters">
+              <button type="button" class="quiz-filter-pill active" data-mfilter="all">All (${qs.length})</button>
+              <button type="button" class="quiz-filter-pill" data-mfilter="wrong">❌ Wrong Only (${wrongTotal})</button>
+              ${flaggedCnt > 0 ? `<button type="button" class="quiz-filter-pill" data-mfilter="flagged">🚩 Flagged (${flaggedCnt})</button>` : ""}
+            </div>
           </div>
         `;
+        el("modalReviewFilters")?.querySelectorAll("button[data-mfilter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            el("modalReviewFilters")?.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const mode = btn.dataset.mfilter;
+            qs.forEach((_, i) => {
+              const card = el(`mQCard${i}`);
+              if (!card) return;
+              const show = mode === "all" || (mode === "wrong" && card.dataset.result === "wrong") || (mode === "flagged" && card.classList.contains("is-flagged"));
+              card.classList.toggle("hidden", !show);
+            });
+          });
+        });
         el("btnSubmitModalQuiz").classList.add("hidden");
         el("btnNewSetModalQuiz").classList.remove("hidden");
         el("btnDoneModalQuiz").classList.remove("hidden");
@@ -10020,6 +10223,12 @@ HOW TO ANSWER (CRITICAL):
       });
 
       /* Custom Mini-Mock Builder */
+      el("mockPresetRow")?.querySelectorAll("button[data-q]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (el("mockCountInput")) el("mockCountInput").value = btn.dataset.q || "15";
+          if (el("mockTimerInput")) el("mockTimerInput").value = btn.dataset.m || "15";
+        });
+      });
       el("mockTimerSelect")?.addEventListener("change", e => {
         const isCustom = e.target.value === "__custom__";
         el("mockCustomMinsInput")?.classList.toggle("hidden", !isCustom);
