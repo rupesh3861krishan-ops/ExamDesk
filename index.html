@@ -7698,7 +7698,8 @@ HOW TO ANSWER (CRITICAL):
 
       if (db && profile?.role === "admin") {
         try {
-          const existing = (allAdminItems || []).find(x => x.type === "video" && x.subject === subId && (x.title === chapter || String(x.body || "").includes(`[Chapter: ${chapter}]`)));
+          const pool = [...(allAdminItems || []), ...(items || [])];
+          const existing = pool.find(x => x && x.id && !String(x.id).startsWith("static-") && x.type === "video" && x.subject === subId && (x.title === chapter || String(x.body || "").includes(`[Chapter: ${chapter}]`)));
           if (cleanList.length || hiddenList.length) {
             const bodyParts = [`[Chapter: ${chapter}]`, `[VIDEOS_JSON:${JSON.stringify(cleanList)}]`];
             if (hiddenList.length) bodyParts.push(`[HIDDEN_PRESETS_JSON:${JSON.stringify(hiddenList)}]`);
@@ -7720,8 +7721,11 @@ HOW TO ANSWER (CRITICAL):
           } else if (existing?.id) {
             await db.from("content").delete().eq("id", existing.id);
           }
-          const { data } = await db.from("content").select("*").eq("published", true).order("created_at", { ascending: false });
-          if (data) items = mergeAllStudyItems(data);
+          const { data } = await db.from("content").select("*").order("created_at", { ascending: false });
+          if (data) {
+            allAdminItems = data;
+            items = mergeAllStudyItems(data.filter(x => x.published !== false));
+          }
         } catch {}
       }
     }
@@ -8192,7 +8196,7 @@ HOW TO ANSWER (CRITICAL):
         el("btnSaveAdminVid")?.addEventListener("click", async () => {
           const rawUrl = el("adminVidUrlInput")?.value || "";
           const labelVal = (el("adminVidLabelInput")?.value || "").trim();
-          const parsedId = extractYouTubeId(rawUrl);
+          const parsedId = extractYouTubeVideoId(rawUrl);
           if (parsedId) {
             const key = `${sub.id}::${chapter}`;
             const curHidden = loadHiddenPresetVideos()[key] || [];
