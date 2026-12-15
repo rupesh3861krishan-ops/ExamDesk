@@ -2592,6 +2592,372 @@
       font-weight: 600;
     }
 
+    /* ---------------- TCS iON CBT EXAM SIMULATOR ---------------- */
+    .tcs-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (max-width: 560px) {
+      .tcs-preset-grid { grid-template-columns: 1fr; }
+    }
+    .tcs-preset-card {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .tcs-preset-card:hover {
+      border-color: #0d9488;
+    }
+    .tcs-preset-card.active {
+      border-color: #0d9488;
+      background: rgba(13, 148, 136, 0.10);
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.16);
+    }
+    .tcs-preset-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tcs-preset-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tcs-verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f766e;
+      background: rgba(13, 148, 136, 0.11);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    body.dark .tcs-verified-badge { color: #5eead4; background: rgba(13, 148, 136, 0.18); }
+
+    /* TCS iON Fullscreen Modal Runner */
+    .quiz-modal-box.tcs-ion-modal {
+      max-width: 1120px;
+      width: 98vw;
+      height: 94dvh;
+      max-height: 94dvh;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    @media (max-width: 640px) {
+      .quiz-modal-box.tcs-ion-modal {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+      }
+    }
+    .tcs-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .tcs-topbar-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+    }
+    .tcs-topbar-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+    .tcs-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tcs-timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+    .tcs-timer.is-urgent {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+    .tcs-submit-top {
+      background: #16a34a;
+      color: #fff;
+      border: 0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tcs-palette-toggle {
+      display: none;
+      background: rgba(255,255,255,0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tcs-section-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .tcs-section-tabs::-webkit-scrollbar { display: none; }
+    .tcs-sec-tab {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tcs-sec-tab.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .tcs-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      position: relative;
+      overflow: hidden;
+    }
+    .tcs-stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tcs-q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tcs-marks-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+    }
+    body.dark .tcs-marks-pill { color: #86efac; }
+    .tcs-q-text {
+      font-size: 15.5px;
+      line-height: 1.55;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .tcs-opts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .tcs-opts-list .quizopt {
+      margin: 0;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .tcs-opts-list .quizopt:has(input:checked) {
+      border-color: #2563eb;
+      background: rgba(37, 99, 235, 0.08);
+    }
+    .tcs-palette-pane {
+      border-left: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px;
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .tcs-body { grid-template-columns: 1fr; }
+      .tcs-palette-toggle { display: inline-flex; align-items: center; gap: 4px; }
+      .tcs-palette-pane {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(310px, 86vw);
+        z-index: 30;
+        box-shadow: -8px 0 28px rgba(0,0,0,0.28);
+        transform: translateX(105%);
+        transition: transform 0.2s ease;
+      }
+      .tcs-palette-pane.is-open { transform: translateX(0); }
+    }
+    .tcs-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tcs-leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+    }
+    .tcs-leg-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .tcs-pal-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .tcs-pal-btn {
+      position: relative;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tcs-pal-btn.is-current {
+      box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #38bdf8;
+    }
+    body.dark .tcs-pal-btn.is-current {
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #38bdf8;
+    }
+    .tcs-st-not-vis { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+    body.dark .tcs-st-not-vis { background: #334155; color: #e2e8f0; border-color: #475569; }
+    .tcs-st-not-ans { background: #dc2626; color: #fff; border-radius: 8px 8px 14px 14px; }
+    .tcs-st-ans { background: #16a34a; color: #fff; border-radius: 14px 14px 8px 8px; }
+    .tcs-st-rev { background: #7c3aed; color: #fff; border-radius: 50%; }
+    .tcs-st-ans-rev { background: #7c3aed; color: #fff; border-radius: 50%; }
+    .tcs-st-ans-rev::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid #fff;
+    }
+    .tcs-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--card);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .tcs-footer-left { display: flex; gap: 7px; flex-wrap: wrap; }
+    .tcs-btn-review {
+      background: #7c3aed;
+      color: #fff;
+      border: 0;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tcs-btn-clear {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tcs-btn-save {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tcs-review-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 18px;
+    }
+
   
     #dashProfileCard .profile-dropdown {
       background: var(--card);
@@ -4789,11 +5155,11 @@
                     <button type="button" id="btnRestartSprint">Play Again ↻</button>
                   </div>
                 </div>
-              <!-- 3. CUSTOM MINI-MOCK BUILDER -->
+              <!-- 3. CUSTOM MOCK BUILDER -->
                 <div class="card" id="dashMockCard" style="display:flex;flex-direction:column;gap:12px;">
                   <div>
-                    <span class="tag">MINI-MOCK BUILDER</span>
-                    <h3 style="margin:6px 0 2px;">🧪 Build Your Custom Mini-Mock</h3>
+                    <span class="tag">MOCK BUILDER</span>
+                    <h3 style="margin:6px 0 2px;">🧪 Build Your Custom Mock</h3>
                   </div>
                   <div>
                     <label style="font-size:12.5px;font-weight:700;">Select Subjects</label>
@@ -4808,28 +5174,35 @@
                       <label class="chip-toggle"><input type="checkbox" value="Computer Knowledge"> Computer</label>
                     </div>
                   </div>
-                  <div class="mock-preset-row" id="mockPresetRow">
-                    <button type="button" class="mock-preset-chip" data-q="10" data-m="10">⚡ Quick (10 Qs • 10m)</button>
-                    <button type="button" class="mock-preset-chip" data-q="25" data-m="20">📝 Standard (25 Qs • 20m)</button>
-                    <button type="button" class="mock-preset-chip" data-q="50" data-m="40">🎯 Full (50 Qs • 40m)</button>
+                  <div id="mockChapterPickerWrap" style="display:flex;flex-direction:column;gap:7px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                      <label style="font-size:12.5px;font-weight:700;">Select Chapters <span class="small" id="mockChapterCountBadge" style="font-weight:600;">(All chapters)</span></label>
+                      <button type="button" class="ghost hidden" id="btnClearMockChapters" style="padding:3px 8px;font-size:11.5px;">Clear</button>
+                    </div>
+                    <input type="text" id="mockChapterSearch" placeholder="Search chapters (optional)..." style="width:100%;padding:8px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:13px;">
+                    <div class="chip-check-grid" id="mockChapterChips" style="max-height:150px;overflow-y:auto;padding-right:2px;"></div>
                   </div>
-                  <div class="mock-cfg-grid">
+                  <div class="mock-cfg-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
                     <div class="field" style="margin:0;">
-                      <label for="mockCountInput">Questions (Custom)</label>
-                      <input type="number" id="mockCountInput" min="5" max="100" value="15" placeholder="e.g. 15">
+                      <label for="mockCountInput">Questions (5–100)</label>
+                      <input type="number" id="mockCountInput" min="5" max="100" value="25" placeholder="25">
                     </div>
                     <div class="field" style="margin:0;">
                       <label for="mockTimerInput">Time (Mins, 0 = None)</label>
-                      <input type="number" id="mockTimerInput" min="0" max="180" value="15" placeholder="e.g. 15">
+                      <input type="number" id="mockTimerInput" min="0" max="180" value="20" placeholder="20">
                     </div>
                     <div class="field" style="margin:0;">
-                      <label for="mockNegInput">Negative Mark</label>
-                      <input type="number" id="mockNegInput" min="0" max="2" step="0.05" value="0.25" placeholder="e.g. 0.25">
+                      <label for="mockPosInput">+Marks (Right)</label>
+                      <input type="number" id="mockPosInput" min="0.5" max="5" step="0.5" value="2" placeholder="2">
+                    </div>
+                    <div class="field" style="margin:0;">
+                      <label for="mockNegInput">-Negative (Wrong)</label>
+                      <input type="number" id="mockNegInput" min="0" max="2" step="0.01" value="0.5" placeholder="0.5">
                     </div>
                   </div>
                   <div class="mock-loader-box hidden" id="mockLoaderBox" aria-live="polite">
                     <div class="mock-loader-head">
-                      <span><span class="mock-loader-spin" aria-hidden="true"></span><span id="mockLoaderTitle">Generating Custom Mini-Mock...</span></span>
+                      <span><span class="mock-loader-spin" aria-hidden="true"></span><span id="mockLoaderTitle">Building Custom Mock...</span></span>
                       <div style="display:flex;align-items:center;gap:8px;">
                         <span id="mockLoaderPct">10%</span>
                         <button type="button" class="ghost" id="btnCancelMockBuild" style="padding:3px 8px;font-size:11.5px;color:#ef4444;">Cancel ✕</button>
@@ -4837,12 +5210,12 @@
                     </div>
                     <div class="mock-loader-track"><div class="mock-loader-fill" id="mockLoaderFill"></div></div>
                     <div class="mock-loader-meta">
-                      <span id="mockLoaderStep">Selecting balanced exam questions...</span>
+                      <span id="mockLoaderStep">Selecting verified questions...</span>
                       <span id="mockLoaderElapsed">0s</span>
                     </div>
                   </div>
                   <div id="mockBuilderStatus" class="small"></div>
-                  <button type="button" id="btnLaunchMiniMock" style="margin-top:auto;">🚀 Start Custom Mini-Mock →</button>
+                  <button type="button" id="btnLaunchMiniMock" style="margin-top:auto;">🚀 Start Custom Mock →</button>
                 </div>
               <div id="mockHistoryHost"></div>
             </div>
@@ -6157,13 +6530,17 @@ HOW TO ANSWER (CRITICAL):
       if (!skipCloud) syncStatsToSupabase(getStats());
     }
 
-    function recordMockAttempt({ mockId, badge, mins, neg, qs, correct, wrong, net }) {
+    function recordMockAttempt({ mockId, title, badge, mins, pos, neg, qs, correct, wrong, net }) {
       const list = loadMockHistory();
       const nowLabel = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      const posVal = Number(pos || 1);
+      const maxMarks = +(qs.length * posVal).toFixed(2);
       if (mockId) {
         const idx = list.findIndex(m => m.id === mockId);
         if (idx >= 0) {
           list[idx].latestNet = net;
+          list[idx].maxMarks = maxMarks;
+          list[idx].pos = posVal;
           list[idx].latestCorrect = correct;
           list[idx].latestWrong = wrong;
           list[idx].bestNet = Math.max(Number(list[idx].bestNet ?? net), net);
@@ -6178,10 +6555,13 @@ HOW TO ANSWER (CRITICAL):
       }
       const entry = {
         id: "mock_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        title: String(title || "🧪 Custom Mock"),
         badge: String(badge || "Mixed Mock"),
         count: qs.length,
         mins: Number(mins || 0),
+        pos: posVal,
         neg: Number(neg || 0),
+        maxMarks,
         latestNet: net,
         bestNet: net,
         latestCorrect: correct,
@@ -6223,6 +6603,8 @@ HOW TO ANSWER (CRITICAL):
 
       const cardsHtml = list.map((m, idx) => {
         const acc = m.count ? Math.round((Number(m.latestCorrect || 0) / m.count) * 100) : 0;
+        const maxM = Number(m.maxMarks || (m.count * Number(m.pos || 1)));
+        const posM = Number(m.pos || 1);
         return `
           <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -6235,10 +6617,10 @@ HOW TO ANSWER (CRITICAL):
             <div>
               <h4 style="margin:0 0 4px;font-size:15px;">${escapeHtml(m.badge)}</h4>
               <div class="small">
-                Latest: <b>${m.latestNet}/${m.count}</b> (${acc}% accuracy) • Best: <b>${m.bestNet}/${m.count}</b>
+                Latest: <b>${m.latestNet}/${maxM}</b> (${acc}% accuracy) • Best: <b>${m.bestNet}/${maxM}</b>
               </div>
               <div class="small" style="margin-top:2px;">
-                ${m.count} Qs • ${m.mins ? `${m.mins} min` : "No timer"} • ${m.neg ? `-${m.neg} negative` : "No negative"}
+                ${m.count} Qs • ${m.mins ? `${m.mins} min` : "No timer"} • +${posM} / ${m.neg ? `-${m.neg}` : "0"}
               </div>
             </div>
             <button type="button" class="secondary" data-reattempt-mock="${idx}" style="width:100%;padding:9px 12px;font-size:13px;">🔄 Reattempt Mock</button>
@@ -6263,7 +6645,7 @@ HOW TO ANSWER (CRITICAL):
         btn.addEventListener("click", () => {
           const item = list[Number(btn.dataset.reattemptMock)];
           if (item && Array.isArray(item.qs) && item.qs.length) {
-            openCustomExamModal("🧪 Custom Mini-Mock", item.badge, item.qs, item.mins, item.neg, null, { mockId: item.id });
+            openCustomExamModal(item.title || "🧪 Custom Mock", item.badge, item.qs, item.mins, item.neg, null, { mockId: item.id, posMark: item.pos || 1 });
           }
         });
       });
@@ -6320,7 +6702,7 @@ HOW TO ANSWER (CRITICAL):
             const subObj = (window.STUDY_DATA?.subjects || []).find(s => s.id === cur.subId) || { id: cur.subId, title: cur.badge || "Subject" };
             openChapterMCQQuiz(subObj, cur.chapter, { resumeState: cur });
           } else {
-            openCustomExamModal(cur.title || "🧪 Custom Mini-Mock", cur.badge || "Mixed Mock", cur.qs, cur.timeMins, cur.negMark, null, { mockId: cur.mockId || "", resumeState: cur });
+            openCustomExamModal(cur.title || "🧪 Custom Mock", cur.badge || "Mixed Mock", cur.qs, cur.timeMins, cur.negMark, null, { mockId: cur.mockId || "", posMark: cur.posMark || 1, resumeState: cur });
           }
         });
         host.querySelector(".btn-discard-pending")?.addEventListener("click", clearPendingTest);
@@ -6332,10 +6714,12 @@ HOW TO ANSWER (CRITICAL):
       const existing = el("readerModal");
       if (existing) existing.remove();
 
+      const useTcsIon = opts?.tcsMode !== false && !String(title || "").includes("Mistake Vault");
+      const posMark = Number(opts?.posMark || 1);
       const modal = document.createElement("div");
       modal.id = "readerModal";
       modal.className = "modal-backdrop";
-      modal.innerHTML = `<div class="quiz-modal-box" id="chapterQuizModalBody"></div>`;
+      modal.innerHTML = `<div class="quiz-modal-box${useTcsIon ? " tcs-ion-modal" : ""}" id="chapterQuizModalBody"></div>`;
       document.body.appendChild(modal);
 
       const host = el("chapterQuizModalBody");
@@ -6344,6 +6728,384 @@ HOW TO ANSWER (CRITICAL):
       let secondsLeft = resumeState && typeof resumeState.secondsLeft === "number"
         ? resumeState.secondsLeft
         : (Number(timeMins) > 0 ? Number(timeMins) * 60 : 0);
+
+      if (useTcsIon) {
+        const answers = Object.assign({}, resumeState?.answers || {});
+        const statuses = Object.assign({}, resumeState?.statuses || {});
+        const flaggedMap = Object.assign({}, resumeState?.flaggedMap || {});
+        qs.forEach((_, i) => {
+          if (!statuses[i]) statuses[i] = answers[i] !== undefined ? "ans" : "not-vis";
+        });
+
+        // Build ordered section groups
+        const sections = [];
+        const secMap = new Map();
+        qs.forEach((q, idx) => {
+          const secName = String(q.subject || "General").trim() || "General";
+          if (!secMap.has(secName)) {
+            const secObj = { name: secName, indices: [] };
+            secMap.set(secName, secObj);
+            sections.push(secObj);
+          }
+          secMap.get(secName).indices.push(idx);
+        });
+
+        let currentIdx = Math.min(qs.length - 1, Math.max(0, Number(resumeState?.currentIdx || 0)));
+        if (statuses[currentIdx] === "not-vis") statuses[currentIdx] = answers[currentIdx] !== undefined ? "ans" : "not-ans";
+
+        const persistTcsProgress = () => {
+          if (submitted) return;
+          savePendingTest({
+            type: "mock",
+            title,
+            badge,
+            timeMins: Number(timeMins || 0),
+            posMark,
+            negMark: Number(negMark || 0),
+            mockId: opts?.mockId || "",
+            qs,
+            answers,
+            statuses,
+            flaggedMap,
+            currentIdx,
+            secondsLeft,
+            savedAt: Date.now()
+          });
+        };
+
+        const closeModal = (fromPopState = false) => {
+          if (!submitted) persistTcsProgress();
+          stopQuizTimer();
+          releaseModalHistory(modal, fromPopState);
+        };
+        registerModalHistory(modal, closeModal);
+        modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
+
+        const fmtClock = s => {
+          const sec = Math.max(0, Number(s || 0));
+          const hh = Math.floor(sec / 3600);
+          const mm = Math.floor((sec % 3600) / 60);
+          const ss = sec % 60;
+          return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+        };
+
+        const getCounts = () => {
+          let ans = 0, notAns = 0, rev = 0, ansRev = 0, notVis = 0;
+          qs.forEach((_, i) => {
+            const st = statuses[i] || "not-vis";
+            if (st === "ans") ans++;
+            else if (st === "not-ans") notAns++;
+            else if (st === "rev") rev++;
+            else if (st === "ans-rev") ansRev++;
+            else notVis++;
+          });
+          return { ans, notAns, rev, ansRev, notVis };
+        };
+
+        const renderTcsRunner = () => {
+          if (submitted) return;
+          const q = qs[currentIdx];
+          const curSecName = String(q.subject || "General").trim() || "General";
+          const curSecObj = secMap.get(curSecName) || sections[0];
+          const counts = getCounts();
+          const chosenVal = answers[currentIdx] !== undefined ? Number(answers[currentIdx]) : -1;
+          const isFlagged = Boolean(flaggedMap[currentIdx]);
+
+          const secTabsHtml = sections.map(sec => {
+            const active = sec.name === curSecObj.name ? " active" : "";
+            return `<button type="button" class="tcs-sec-tab${active}" data-tcs-sec="${escapeHtml(sec.name)}">${escapeHtml(sec.name)} (${sec.indices.length})</button>`;
+          }).join("");
+
+          const palGridHtml = curSecObj.indices.map(idx => {
+            const st = statuses[idx] || "not-vis";
+            const cls = st === "ans" ? "tcs-st-ans"
+              : st === "not-ans" ? "tcs-st-not-ans"
+              : st === "rev" ? "tcs-st-rev"
+              : st === "ans-rev" ? "tcs-st-ans-rev"
+              : "tcs-st-not-vis";
+            const curCls = idx === currentIdx ? " is-current" : "";
+            return `<button type="button" class="tcs-pal-btn ${cls}${curCls}" data-tcs-jump="${idx}">${idx + 1}</button>`;
+          }).join("");
+
+          const optLetters = ["A", "B", "C", "D"];
+          const optsHtml = q.options.map((o, j) => `
+            <label class="quizopt">
+              <input type="radio" name="tcs_opt" value="${j}"${chosenVal === j ? " checked" : ""}>
+              <span><b>${optLetters[j] || (j + 1)}.</b> ${escapeHtml(cleanMathNotation(o))}</span>
+            </label>
+          `).join("");
+
+          host.innerHTML = `
+            <div class="tcs-topbar">
+              <div>
+                <div class="tcs-topbar-title">${escapeHtml(title)}</div>
+                <div class="tcs-topbar-sub">${escapeHtml(badge)} • ${qs.length} Qs</div>
+              </div>
+              <div class="tcs-topbar-actions">
+                ${secondsLeft > 0 ? `<span class="tcs-timer${secondsLeft <= 300 ? " is-urgent" : ""}" id="quizTimer">⏱ ${fmtClock(secondsLeft)}</span>` : ""}
+                <button type="button" class="tcs-palette-toggle" id="btnTcsPaletteToggle">📊 Palette (${counts.ans + counts.ansRev}/${qs.length})</button>
+                <button type="button" class="tcs-submit-top" id="btnTcsSubmitTop">Submit Exam</button>
+                <button type="button" class="ghost" id="btnCloseCustomQuiz" style="color:#cbd5e1;border-color:rgba(255,255,255,0.2);padding:5px 9px;font-size:12px;">Save &amp; Exit ✕</button>
+              </div>
+            </div>
+            <div class="tcs-section-tabs" id="tcsSectionTabs">${secTabsHtml}</div>
+            <div class="tcs-body">
+              <div class="tcs-stage">
+                <div class="tcs-q-meta">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:15px;">Question No. ${currentIdx + 1} of ${qs.length}</strong>
+                    <span class="hub-pill">${escapeHtml(curSecName)}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="tcs-marks-pill">+${posMark} / ${negMark ? `-${negMark}` : "0"}</span>
+                    <button type="button" class="quiz-flag-btn${isFlagged ? " is-flagged" : ""}" id="btnTcsFlag">${isFlagged ? "🚩 Flagged" : "🚩 Flag"}</button>
+                  </div>
+                </div>
+                <div class="tcs-q-text">${escapeHtml(cleanMathNotation(q.q))}</div>
+                <div class="tcs-opts-list">${optsHtml}</div>
+              </div>
+              <aside class="tcs-palette-pane" id="tcsPalettePane">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:13px;">Question Palette</strong>
+                  <button type="button" class="ghost" id="btnTcsPaletteClose" style="padding:3px 7px;font-size:11px;display:none;">✕</button>
+                </div>
+                <div class="tcs-legend">
+                  <div class="tcs-leg-item"><span class="tcs-leg-dot tcs-st-ans">${counts.ans}</span> Answered</div>
+                  <div class="tcs-leg-item"><span class="tcs-leg-dot tcs-st-not-ans">${counts.notAns}</span> Not Answered</div>
+                  <div class="tcs-leg-item"><span class="tcs-leg-dot tcs-st-rev">${counts.rev}</span> Marked</div>
+                  <div class="tcs-leg-item"><span class="tcs-leg-dot tcs-st-ans-rev">${counts.ansRev}</span> Ans &amp; Marked</div>
+                  <div class="tcs-leg-item"><span class="tcs-leg-dot tcs-st-not-vis">${counts.notVis}</span> Not Visited</div>
+                </div>
+                <div class="small" style="font-weight:700;padding-top:4px;border-top:1px solid var(--line);">${escapeHtml(curSecObj.name)}</div>
+                <div class="tcs-pal-grid">${palGridHtml}</div>
+              </aside>
+            </div>
+            <div class="tcs-footer">
+              <div class="tcs-footer-left">
+                <button type="button" class="tcs-btn-review" id="btnTcsMarkNext">Mark for Review &amp; Next</button>
+                <button type="button" class="tcs-btn-clear" id="btnTcsClear">Clear Response</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="tcs-btn-clear" id="btnTcsPrev"${currentIdx === 0 ? " disabled" : ""}>← Prev</button>
+                <button type="button" class="tcs-btn-save" id="btnTcsSaveNext">${currentIdx === qs.length - 1 ? "Save" : "Save & Next →"}</button>
+              </div>
+            </div>
+          `;
+
+          const palPane = el("tcsPalettePane");
+          const palClose = el("btnTcsPaletteClose");
+          if (window.innerWidth <= 820 && palClose) palClose.style.display = "inline-flex";
+          el("btnTcsPaletteToggle")?.addEventListener("click", () => palPane?.classList.toggle("is-open"));
+          palClose?.addEventListener("click", () => palPane?.classList.remove("is-open"));
+          el("btnCloseCustomQuiz")?.addEventListener("click", () => closeModal(false));
+
+          el("btnTcsFlag")?.addEventListener("click", () => {
+            flaggedMap[currentIdx] = !flaggedMap[currentIdx];
+            persistTcsProgress();
+            renderTcsRunner();
+          });
+
+          host.querySelectorAll('input[name="tcs_opt"]').forEach(inp => {
+            inp.addEventListener("change", () => {
+              answers[currentIdx] = Number(inp.value);
+              statuses[currentIdx] = statuses[currentIdx] === "rev" || statuses[currentIdx] === "ans-rev" ? "ans-rev" : "ans";
+              persistTcsProgress();
+            });
+          });
+
+          const jumpTo = (targetIdx) => {
+            if (targetIdx < 0 || targetIdx >= qs.length) return;
+            if (statuses[currentIdx] === "not-vis") {
+              statuses[currentIdx] = answers[currentIdx] !== undefined ? "ans" : "not-ans";
+            }
+            currentIdx = targetIdx;
+            if (statuses[currentIdx] === "not-vis") {
+              statuses[currentIdx] = answers[currentIdx] !== undefined ? "ans" : "not-ans";
+            }
+            persistTcsProgress();
+            renderTcsRunner();
+          };
+
+          host.querySelectorAll("button[data-tcs-sec]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const sec = secMap.get(btn.dataset.tcsSec);
+              if (sec && sec.indices.length) jumpTo(sec.indices[0]);
+            });
+          });
+          host.querySelectorAll("button[data-tcs-jump]").forEach(btn => {
+            btn.addEventListener("click", () => jumpTo(Number(btn.dataset.tcsJump)));
+          });
+
+          el("btnTcsClear")?.addEventListener("click", () => {
+            delete answers[currentIdx];
+            statuses[currentIdx] = "not-ans";
+            persistTcsProgress();
+            renderTcsRunner();
+          });
+          el("btnTcsPrev")?.addEventListener("click", () => jumpTo(currentIdx - 1));
+          el("btnTcsSaveNext")?.addEventListener("click", () => {
+            statuses[currentIdx] = answers[currentIdx] !== undefined ? "ans" : "not-ans";
+            if (currentIdx < qs.length - 1) jumpTo(currentIdx + 1);
+            else { persistTcsProgress(); renderTcsRunner(); }
+          });
+          el("btnTcsMarkNext")?.addEventListener("click", () => {
+            statuses[currentIdx] = answers[currentIdx] !== undefined ? "ans-rev" : "rev";
+            if (currentIdx < qs.length - 1) jumpTo(currentIdx + 1);
+            else { persistTcsProgress(); renderTcsRunner(); }
+          });
+          el("btnTcsSubmitTop")?.addEventListener("click", () => {
+            const c = getCounts();
+            const ok = confirm(
+              `Submit ${title}?\n\n` +
+              `• Answered: ${c.ans + c.ansRev} (includes ${c.ansRev} Answered & Marked)\n` +
+              `• Not Answered: ${c.notAns}\n` +
+              `• Marked for Review (Unanswered): ${c.rev}\n` +
+              `• Not Visited: ${c.notVis}`
+            );
+            if (ok) submitTcsExam();
+          });
+        };
+
+        const submitTcsExam = () => {
+          if (submitted) return;
+          submitted = true;
+          stopQuizTimer();
+          clearPendingTest();
+
+          let correct = 0, wrong = 0, unattempted = 0, markedCnt = 0;
+          const perSub = {};
+          qs.forEach((q, i) => {
+            const subName = String(q.subject || "General").trim() || "General";
+            if (!perSub[subName]) perSub[subName] = { c: 0, w: 0, u: 0, t: 0 };
+            perSub[subName].t++;
+            const st = statuses[i] || "not-vis";
+            if (st === "rev" || st === "ans-rev" || flaggedMap[i]) markedCnt++;
+            const chosenVal = answers[i] !== undefined ? Number(answers[i]) : -1;
+            const ok = chosenVal >= 0 && chosenVal === Number(q.answer);
+            if (chosenVal < 0) {
+              unattempted++;
+              perSub[subName].u++;
+            } else if (ok) {
+              correct++;
+              perSub[subName].c++;
+            } else {
+              wrong++;
+              perSub[subName].w++;
+              addMistakeToVault({
+                subject: subName,
+                q: q.q,
+                options: q.options,
+                answer: q.answer,
+                chosen: chosenVal,
+                explanation: q.explanation
+              });
+            }
+            if (onFinishExtra) onFinishExtra(q, ok);
+          });
+
+          const net = +(correct * posMark - wrong * Number(negMark || 0)).toFixed(2);
+          const maxMarks = +(qs.length * posMark).toFixed(2);
+          const attempted = correct + wrong;
+          const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+          recordMockAttempt({
+            mockId: opts?.mockId || "",
+            title,
+            badge,
+            mins: timeMins,
+            pos: posMark,
+            neg: negMark,
+            qs,
+            correct,
+            wrong,
+            net
+          });
+
+          const secSummaryHtml = Object.entries(perSub).map(([k, v]) => {
+            const secNet = +(v.c * posMark - v.w * Number(negMark || 0)).toFixed(2);
+            return `<span class="hub-pill">${escapeHtml(k)}: ${v.c}/${v.t} (${secNet}m)</span>`;
+          }).join(" ");
+
+          const reviewCardsHtml = qs.map((q, i) => {
+            const chosenVal = answers[i] !== undefined ? Number(answers[i]) : -1;
+            const ok = chosenVal >= 0 && chosenVal === Number(q.answer);
+            const isUnattempted = chosenVal < 0;
+            const isMarked = statuses[i] === "rev" || statuses[i] === "ans-rev" || flaggedMap[i];
+            const resType = ok ? "right" : (isUnattempted ? "unattempted" : "wrong");
+            const optLetters = ["A", "B", "C", "D"];
+            return `
+              <div class="card tcs-rev-card" data-rev-type="${resType}" data-rev-marked="${isMarked ? "1" : "0"}" style="margin:10px 0;padding:15px;">
+                <div class="quiz-q-head">
+                  <span class="hub-pill">${escapeHtml(q.subject || "General")}</span>
+                  <span class="small" style="font-weight:700;">${ok ? `✅ +${posMark}` : (isUnattempted ? "⏭️ Unattempted (0)" : `❌ -${negMark || 0}`)}${isMarked ? " • 🟣 Marked" : ""}</span>
+                </div>
+                <b>${i + 1}. ${escapeHtml(cleanMathNotation(q.q))}</b>
+                ${q.options.map((o, j) => {
+                  const cls = j === Number(q.answer) ? " correct-opt" : (!ok && j === chosenVal ? " wrong-opt" : "");
+                  return `<div class="quizopt${cls}" style="margin-top:7px;"><span><b>${optLetters[j] || (j + 1)}.</b> ${escapeHtml(cleanMathNotation(o))}</span></div>`;
+                }).join("")}
+                <div class="small" style="margin-top:8px;">${formatStructuredExplanationHtml(q, ok, chosenVal)}</div>
+              </div>
+            `;
+          }).join("");
+
+          host.innerHTML = `
+            <div class="tcs-topbar">
+              <div>
+                <div class="tcs-topbar-title">📊 ${escapeHtml(title)} — Score Card</div>
+                <div class="tcs-topbar-sub">${escapeHtml(badge)} • ${qs.length} Qs</div>
+              </div>
+              <button type="button" class="tcs-submit-top" id="btnDoneTcsReview">Done ✓</button>
+            </div>
+            <div class="tcs-review-wrap">
+              <div class="notice success" style="margin-bottom:14px;">
+                <strong style="font-size:18px;">Net Score: ${net} / ${maxMarks}</strong>
+                <div class="small" style="margin-top:4px;">✅ ${correct} Right (+${+(correct * posMark).toFixed(2)}) • ❌ ${wrong} Wrong (${negMark ? `-${+(wrong * negMark).toFixed(2)}` : "0"}) • ⏭️ ${unattempted} Unattempted • 🎯 ${accuracy}% Accuracy</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${secSummaryHtml}</div>
+                <div class="quiz-review-filters" id="tcsReviewFilters" style="margin-top:10px;">
+                  <button type="button" class="quiz-filter-pill active" data-tfilter="all">All (${qs.length})</button>
+                  <button type="button" class="quiz-filter-pill" data-tfilter="wrong">❌ Wrong (${wrong})</button>
+                  <button type="button" class="quiz-filter-pill" data-tfilter="unattempted">⏭️ Unattempted (${unattempted})</button>
+                  ${markedCnt > 0 ? `<button type="button" class="quiz-filter-pill" data-tfilter="marked">🟣 Marked (${markedCnt})</button>` : ""}
+                </div>
+              </div>
+              <div id="tcsReviewList">${reviewCardsHtml}</div>
+            </div>
+          `;
+
+          el("btnDoneTcsReview")?.addEventListener("click", () => closeModal(false));
+          el("tcsReviewFilters")?.querySelectorAll("button[data-tfilter]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              el("tcsReviewFilters")?.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+              btn.classList.add("active");
+              const mode = btn.dataset.tfilter;
+              host.querySelectorAll(".tcs-rev-card").forEach(card => {
+                const show = mode === "all"
+                  || (mode === "wrong" && card.dataset.revType === "wrong")
+                  || (mode === "unattempted" && card.dataset.revType === "unattempted")
+                  || (mode === "marked" && card.dataset.revMarked === "1");
+                card.classList.toggle("hidden", !show);
+              });
+            });
+          });
+        };
+
+        renderTcsRunner();
+
+        if (secondsLeft > 0) {
+          quizTimerInterval = setInterval(() => {
+            secondsLeft--;
+            const timerEl = el("quizTimer");
+            if (timerEl) {
+              timerEl.textContent = `⏱ ${fmtClock(secondsLeft)}`;
+              timerEl.classList.toggle("is-urgent", secondsLeft <= 300);
+            }
+            if (secondsLeft > 0 && secondsLeft % 5 === 0) persistTcsProgress();
+            if (secondsLeft <= 0) submitTcsExam();
+          }, 1000);
+        }
+        return;
+      }
 
       const persistCustomProgress = () => {
         if (submitted || String(title || "").includes("Mistake Vault")) return;
@@ -6374,13 +7136,12 @@ HOW TO ANSWER (CRITICAL):
       registerModalHistory(modal, closeModal);
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
 
-      const isCustomMock = String(title || "").includes("Custom Mini-Mock");
       const initAnswered = Object.keys(resumeState?.answers || {}).length;
       let htmlOut = `
         <div class="quiz-topbar">
           <div>
             <strong style="font-size:16px;">${escapeHtml(title)}</strong>
-            ${isCustomMock ? "" : `<div class="small">${escapeHtml(badge)} • ${qs.length} Qs${negMark ? ` • -${negMark}` : ""}</div>`}
+            <div class="small">${escapeHtml(badge)} • ${qs.length} Qs${negMark ? ` • -${negMark}` : ""}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="hub-pill" id="customAnsweredBadge">${initAnswered}/${qs.length}</span>
@@ -6508,18 +7269,6 @@ HOW TO ANSWER (CRITICAL):
             });
           });
         });
-        if (String(title || "").includes("Custom Mini-Mock")) {
-          recordMockAttempt({
-            mockId: opts?.mockId || "",
-            badge,
-            mins: timeMins,
-            neg: negMark,
-            qs,
-            correct,
-            wrong,
-            net
-          });
-        }
         el("btnSubmitCustomQuiz")?.classList.add("hidden");
         el("btnDoneCustomQuiz")?.classList.remove("hidden");
       };
@@ -10724,18 +11473,296 @@ HOW TO ANSWER (CRITICAL):
         });
       });
 
-      /* Custom Mini-Mock Builder */
-      el("mockPresetRow")?.querySelectorAll("button[data-q]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (el("mockCountInput")) el("mockCountInput").value = btn.dataset.q || "15";
-          if (el("mockTimerInput")) el("mockTimerInput").value = btn.dataset.m || "15";
-        });
+      /* Custom Mock Builder (Subjects + Custom Chapters + Verified Question Pipeline) */
+      const TCS_VERIFIED_BANK = {
+        "Quantitative Aptitude": [
+          { q: "If x + 1/x = 5, what is the value of x² + 1/x²?", options: ["23", "25", "27", "21"], answer: 0, explanation: "Concept: (x + 1/x)² = x² + 1/x² + 2. So x² + 1/x² = 5² − 2 = 23." },
+          { q: "A train 180 m long crosses a pole in 9 seconds. What is its speed in km/h?", options: ["72 km/h", "60 km/h", "80 km/h", "54 km/h"], answer: 0, explanation: "Concept: Speed = 180 / 9 = 20 m/s. Converting to km/h: 20 × (18/5) = 72 km/h." },
+          { q: "The ratio of two numbers is 3 : 4 and their HCF is 7. What is their LCM?", options: ["84", "42", "28", "63"], answer: 0, explanation: "Concept: Numbers are 3×7 = 21 and 4×7 = 28. LCM = 7 × 3 × 4 = 84." },
+          { q: "If an article is sold at ₹720 after a 20% discount, what is its marked price?", options: ["₹900", "₹864", "₹960", "₹850"], answer: 0, explanation: "Concept: SP = 80% of MP ⇒ MP = 720 / 0.80 = ₹900." },
+          { q: "At what rate of simple interest per annum will ₹4,000 amount to ₹5,200 in 3 years?", options: ["10%", "8%", "12%", "15%"], answer: 0, explanation: "Concept: SI = 5200 − 4000 = ₹1,200. Rate = (1200 × 100) / (4000 × 3) = 10%." },
+          { q: "A can complete a work in 12 days and B in 18 days. Working together, in how many days will they finish it?", options: ["7.2 days", "6.5 days", "8 days", "9 days"], answer: 0, explanation: "Concept: Combined 1-day work = 1/12 + 1/18 = 5/36. Total days = 36/5 = 7.2 days." }
+        ],
+        "Reasoning": [
+          { q: "Find the next number in the series: 3, 7, 15, 31, 63, ?", options: ["127", "125", "129", "121"], answer: 0, explanation: "Pattern: Each term is (previous × 2) + 1. So 63 × 2 + 1 = 127." },
+          { q: "If CAT is coded as 24 and DOG is coded as 26, how is BAT coded?", options: ["23", "21", "25", "22"], answer: 0, explanation: "Pattern: Sum of alphabetical positions (A=1..Z=26). B(2) + A(1) + T(20) = 23." },
+          { q: "Pointing to a photograph, Ravi said, 'He is the only son of my grandfather's only son.' How is the person in the photo related to Ravi?", options: ["Himself or Brother", "Father", "Uncle", "Cousin"], answer: 0, explanation: "Logic: Grandfather's only son is Ravi's father; his only son is Ravi himself." },
+          { q: "Which word does NOT belong to the group: Copper, Zinc, Brass, Aluminium?", options: ["Brass", "Copper", "Zinc", "Aluminium"], answer: 0, explanation: "Concept: Copper, Zinc, and Aluminium are pure metals (elements), whereas Brass is an alloy of Copper and Zinc." },
+          { q: "In a row of 40 students facing North, Priya is 14th from the left end. What is her rank from the right end?", options: ["27th", "26th", "28th", "25th"], answer: 0, explanation: "Formula: Right rank = Total − Left rank + 1 = 40 − 14 + 1 = 27th." }
+        ],
+        "General Awareness": [
+          { q: "Which Article of the Indian Constitution deals with the 'Abolition of Untouchability'?", options: ["Article 17", "Article 15", "Article 18", "Article 21"], answer: 0, explanation: "Polity: Article 17 abolishes untouchability and forbids its practice in any form." },
+          { q: "Who was the first woman President of the Indian National Congress?", options: ["Annie Besant", "Sarojini Naidu", "Nellie Sengupta", "Indira Gandhi"], answer: 0, explanation: "History: Annie Besant presided over the 1917 Calcutta session; Sarojini Naidu was the first Indian woman president (1925, Kanpur)." },
+          { q: "Which river is known as the 'Sorrow of Bihar'?", options: ["Kosi", "Damodar", "Gandak", "Son"], answer: 0, explanation: "Geography: The Kosi river frequently changes course and causes severe floods in Bihar." },
+          { q: "In which year was the Reserve Bank of India (RBI) nationalised?", options: ["1949", "1935", "1951", "1947"], answer: 0, explanation: "Economy: RBI was established on 1 April 1935 and nationalised on 1 January 1949." },
+          { q: "Which Five-Year Plan in India was based on the Mahalanobis Model?", options: ["Second Five-Year Plan", "First Five-Year Plan", "Third Five-Year Plan", "Fourth Five-Year Plan"], answer: 0, explanation: "Economy: The Second Five-Year Plan (1956–61) followed the P.C. Mahalanobis model focusing on heavy industry." }
+        ],
+        "English": [
+          { q: "Choose the correct synonym of 'ABUNDANT':", options: ["Plentiful", "Scarce", "Meagre", "Rare"], answer: 0, explanation: "Vocabulary: 'Abundant' means existing in large quantities, which matches 'Plentiful'." },
+          { q: "Choose the correct antonym of 'BENEVOLENT':", options: ["Malevolent", "Kind", "Generous", "Altruistic"], answer: 0, explanation: "Vocabulary: 'Benevolent' means well-meaning and kind; its opposite is 'Malevolent' (wishing evil)." },
+          { q: "Select the one-word substitution for 'A person who speaks many languages':", options: ["Polyglot", "Monolingual", "Philanthropist", "Bibliophile"], answer: 0, explanation: "Vocabulary: A Polyglot is someone who knows and uses several languages." },
+          { q: "Identify the correct passive voice of: 'She writes a letter.'", options: ["A letter is written by her.", "A letter was written by her.", "A letter is being written by her.", "A letter has been written by her."], answer: 0, explanation: "Grammar: Simple Present active (writes) converts to 'is/are + V3' (is written) in passive voice." },
+          { q: "What is the meaning of the idiom 'Once in a blue moon'?", options: ["Very rarely", "Every month", "Frequently", "During a full moon"], answer: 0, explanation: "Idiom: 'Once in a blue moon' means something that happens very rarely." }
+        ],
+        "General Science": [
+          { q: "What is the chemical formula of Baking Soda?", options: ["NaHCO₃", "Na₂CO₃", "CaCO₃", "NaOH"], answer: 0, explanation: "Chemistry: Baking soda is Sodium Bicarbonate (NaHCO₃); washing soda is Na₂CO₃·10H₂O." },
+          { q: "Which vitamin is essential for blood clotting?", options: ["Vitamin K", "Vitamin C", "Vitamin D", "Vitamin A"], answer: 0, explanation: "Biology: Vitamin K (Phylloquinone) is required for synthesizing clotting factors like prothrombin." },
+          { q: "What is the SI unit of Power of a Lens?", options: ["Dioptre", "Watt", "Joule", "Tesla"], answer: 0, explanation: "Physics: Power of a lens (P = 1/f in metres) is measured in Dioptres (D)." },
+          { q: "Which organelle is called the 'Powerhouse of the Cell'?", options: ["Mitochondria", "Ribosome", "Golgi apparatus", "Lysosome"], answer: 0, explanation: "Biology: Mitochondria generate ATP through cellular respiration." },
+          { q: "Which gas is primarily responsible for the greenhouse effect on Earth?", options: ["Carbon dioxide", "Nitrogen", "Argon", "Neon"], answer: 0, explanation: "Environment/Science: CO₂ (along with water vapour and methane) traps outgoing infrared radiation." }
+        ],
+        "Static GK": [
+          { q: "Where is the headquarters of UNESCO located?", options: ["Paris", "Geneva", "Vienna", "Rome"], answer: 0, explanation: "Static GK: UNESCO is headquartered in Paris, France." },
+          { q: "Kuchipudi is a classical dance form originating from which Indian state?", options: ["Andhra Pradesh", "Kerala", "Tamil Nadu", "Odisha"], answer: 0, explanation: "Culture: Kuchipudi originated in the village of Kuchipudi in Andhra Pradesh." },
+          { q: "Which is the largest freshwater lake in India?", options: ["Wular Lake", "Chilika Lake", "Sambhar Lake", "Pulicat Lake"], answer: 0, explanation: "Geography: Wular Lake in Jammu & Kashmir is India's largest freshwater lake; Chilika is the largest brackish-water lagoon." }
+        ],
+        "Current Affairs": [
+          { q: "Which city hosted the 2024 Summer Olympic Games?", options: ["Paris", "Tokyo", "Los Angeles", "London"], answer: 0, explanation: "Sports: Paris, France hosted the 2024 Summer Olympics (26 July – 11 August 2024)." },
+          { q: "ISRO's Aditya-L1 mission is dedicated to studying which celestial body?", options: ["The Sun", "Mars", "Venus", "The Moon"], answer: 0, explanation: "Space: Aditya-L1 is India's first solar observatory placed at the Sun–Earth Lagrange point L1." }
+        ],
+        "Computer": [
+          { q: "What does 'HTTP' stand for in web technology?", options: ["HyperText Transfer Protocol", "HyperText Transmission Process", "High Transfer Text Protocol", "Hyperlink Text Transport Protocol"], answer: 0, explanation: "Computer: HTTP stands for HyperText Transfer Protocol." },
+          { q: "Which shortcut key is used to 'Undo' the last action in most Windows applications?", options: ["Ctrl + Z", "Ctrl + Y", "Ctrl + X", "Ctrl + C"], answer: 0, explanation: "Computer: Ctrl + Z performs Undo, while Ctrl + Y performs Redo." }
+        ]
+      };
+
+      function mapSubjectToSectionKey(subStr) {
+        const s = String(subStr || "").toLowerCase();
+        if (s.includes("math") || s.includes("quant")) return "Quantitative Aptitude";
+        if (s.includes("reason") || s.includes("intelligence")) return "Reasoning";
+        if (s.includes("english")) return "English";
+        if (s.includes("science") || s.includes("physics") || s.includes("chem") || s.includes("bio")) return "General Science";
+        if (s.includes("static")) return "Static GK";
+        if (s.includes("current")) return "Current Affairs";
+        if (s.includes("computer")) return "Computer";
+        return "General Awareness";
+      }
+
+      const selectedMockChapters = new Map(); // chapterName -> subjectName
+
+      function getChaptersForSubjectValue(subVal) {
+        const subjects = (typeof EXAM_SUBJECTS !== "undefined" && Array.isArray(EXAM_SUBJECTS)) ? EXAM_SUBJECTS : (window.STUDY_DATA?.subjects || []);
+        const needle = mapSubjectToSectionKey(subVal).toLowerCase();
+        const chapters = [];
+        for (const s of subjects) {
+          const st = String(s.title || s.searchTerm || "").toLowerCase();
+          const match =
+            (needle === "general awareness" && (st.includes("general awareness") || st.includes("(ga)"))) ||
+            (needle === "quantitative aptitude" && (st.includes("math") || st.includes("quant"))) ||
+            (needle === "reasoning" && st.includes("reason")) ||
+            (needle === "english" && st.includes("english")) ||
+            (needle === "general science" && st.includes("science")) ||
+            (needle === "static gk" && st.includes("static")) ||
+            (needle === "current affairs" && st.includes("current")) ||
+            (needle === "computer" && st.includes("computer"));
+          if (!match) continue;
+          for (const sec of (s.sections || [])) {
+            if (Array.isArray(sec.chapters)) {
+              sec.chapters.forEach(c => chapters.push({ name: c, subject: subVal }));
+            }
+            if (Array.isArray(sec.subSections)) {
+              sec.subSections.forEach(ss => (ss.chapters || []).forEach(c => chapters.push({ name: c, subject: subVal })));
+            }
+          }
+        }
+        return chapters;
+      }
+
+      function renderMockChapterPicker() {
+        const host = el("mockChapterChips");
+        const countBadge = el("mockChapterCountBadge");
+        const clearBtn = el("btnClearMockChapters");
+        if (!host) return;
+        const checkedSubs = Array.from(document.querySelectorAll("#mockSubjectChips input:checked")).map(i => i.value);
+        const query = String(el("mockChapterSearch")?.value || "").trim().toLowerCase();
+
+        // Remove selected chapters whose subject was unchecked
+        for (const [ch, sub] of Array.from(selectedMockChapters.entries())) {
+          if (!checkedSubs.includes(sub)) selectedMockChapters.delete(ch);
+        }
+
+        const allChaps = [];
+        const seen = new Set();
+        for (const sub of checkedSubs) {
+          for (const c of getChaptersForSubjectValue(sub)) {
+            if (seen.has(c.name)) continue;
+            seen.add(c.name);
+            if (!query || c.name.toLowerCase().includes(query) || sub.toLowerCase().includes(query)) {
+              allChaps.push(c);
+            }
+          }
+        }
+
+        if (!allChaps.length) {
+          host.innerHTML = `<span class="small">${checkedSubs.length ? "No matching chapters found." : "Select at least 1 subject above."}</span>`;
+        } else {
+          host.innerHTML = allChaps.slice(0, 60).map(c => {
+            const isChecked = selectedMockChapters.has(c.name) ? " checked" : "";
+            return `<label class="chip-toggle"><input type="checkbox" value="${escapeHtml(c.name)}" data-chap-sub="${escapeHtml(c.subject)}"${isChecked}> ${escapeHtml(c.name)}</label>`;
+          }).join("");
+
+          host.querySelectorAll('input[type="checkbox"]').forEach(inp => {
+            inp.addEventListener("change", () => {
+              if (inp.checked) selectedMockChapters.set(inp.value, inp.dataset.chapSub || "General Awareness");
+              else selectedMockChapters.delete(inp.value);
+              updateMockChapterBadge();
+            });
+          });
+        }
+        updateMockChapterBadge();
+      }
+
+      function updateMockChapterBadge() {
+        const countBadge = el("mockChapterCountBadge");
+        const clearBtn = el("btnClearMockChapters");
+        const cnt = selectedMockChapters.size;
+        if (countBadge) countBadge.textContent = cnt ? `(${cnt} selected)` : "(All chapters)";
+        clearBtn?.classList.toggle("hidden", cnt === 0);
+      }
+
+      document.querySelectorAll("#mockSubjectChips input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", renderMockChapterPicker);
       });
-      el("mockTimerSelect")?.addEventListener("change", e => {
-        const isCustom = e.target.value === "__custom__";
-        el("mockCustomMinsInput")?.classList.toggle("hidden", !isCustom);
-        if (isCustom) el("mockCustomMinsInput")?.focus();
+      el("mockChapterSearch")?.addEventListener("input", renderMockChapterPicker);
+      el("btnClearMockChapters")?.addEventListener("click", () => {
+        selectedMockChapters.clear();
+        renderMockChapterPicker();
       });
+      renderMockChapterPicker();
+
+      function validateVerifiedMCQ(rawQ, sectionName, seenSet, idx = 0) {
+        const norm = normalizeQuizQuestion(rawQ, idx);
+        if (!norm) return null;
+        const qClean = cleanMathNotation(norm.q).trim();
+        const optsClean = norm.options.map(o => cleanMathNotation(o).trim());
+        const expClean = cleanMathNotation(norm.explanation || "").trim();
+
+        const badRegex = /(\frac|\sqrt|\times|\div|TBD|undefined|NaN|\[insert|option\s+[a-d])/i;
+        if (badRegex.test(qClean) || optsClean.some(o => !o || badRegex.test(o))) return null;
+        if (new Set(optsClean.map(o => o.toLowerCase())).size < 4) return null;
+        if (expClean.length < 12) return null;
+
+        const sig = qClean.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!sig || seenSet.has(sig)) return null;
+        seenSet.add(sig);
+
+        return {
+          subject: sectionName,
+          q: qClean,
+          options: optsClean,
+          answer: norm.answer,
+          level: norm.level,
+          explanation: expClean
+        };
+      }
+
+      function gatherVerifiedLocalQuestions(sectionQuerySub, sectionLabel, needed, seenSet, chapterFilterList = []) {
+        const collected = [];
+        if (chapterFilterList && chapterFilterList.length) return collected; // Chapter-specific mocks fetch targeted chapter questions
+        const bankKey = mapSubjectToSectionKey(sectionQuerySub || sectionLabel);
+
+        if (Array.isArray(items)) {
+          for (const item of items) {
+            if (collected.length >= needed) break;
+            if (!["mcq", "mock_test"].includes(item?.type)) continue;
+            if (mapSubjectToSectionKey(item.subject) !== bankKey && bankKey !== "General Awareness") continue;
+            try {
+              const arr = JSON.parse(item.body || "[]");
+              if (Array.isArray(arr)) {
+                for (let i = 0; i < arr.length && collected.length < needed; i++) {
+                  const v = validateVerifiedMCQ(arr[i], sectionLabel, seenSet, i);
+                  if (v) collected.push(v);
+                }
+              }
+            } catch {}
+          }
+        }
+
+        const bankPool = shuffleArray([...(TCS_VERIFIED_BANK[bankKey] || [])]);
+        for (let i = 0; i < bankPool.length && collected.length < needed; i++) {
+          const v = validateVerifiedMCQ(bankPool[i], sectionLabel, seenSet, i);
+          if (v) collected.push(v);
+        }
+
+        if ((bankKey === "General Awareness" || bankKey === "General Science") && Array.isArray(PYQ_STARTERS)) {
+          for (let i = 0; i < PYQ_STARTERS.length && collected.length < needed; i++) {
+            const p = PYQ_STARTERS[i];
+            const v = validateVerifiedMCQ({ q: p.q, options: p.opts, answer: p.ans, explanation: p.exp }, sectionLabel, seenSet, i);
+            if (v) collected.push(v);
+          }
+        }
+        return collected;
+      }
+
+      const MOCK_SEEN_STORAGE_KEY = "examdesk_seen_mock_qs_v1";
+      function loadSeenMockSigs() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(MOCK_SEEN_STORAGE_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch { return []; }
+      }
+      function saveSeenMockSigs(sigsArr) {
+        try { localStorage.setItem(MOCK_SEEN_STORAGE_KEY, JSON.stringify(sigsArr.slice(-500))); } catch {}
+      }
+
+      async function fetchVerifiedBatch(sectionQuerySub, sectionLabel, batchCount, seenSet, signal, chapterFilterList = [], avoidQuestions = []) {
+        const seed = Math.floor(Math.random() * 10000000);
+        const chapClause = chapterFilterList.length
+          ? ` ONLY from these specific chapters: [${chapterFilterList.join(", ")}]`
+          : "";
+        const avoidClause = avoidQuestions.length
+          ? `\n5. NEVER repeat or paraphrase these recent questions: [${avoidQuestions.slice(-20).join(" | ")}].`
+          : "";
+        const promptText = `Generate ${batchCount} BRAND-NEW, AUTHENTIC SSC CGL / CHSL / RRB NTPC / Group D exam MCQs strictly for "${sectionQuerySub}"${chapClause}.
+ACCURACY RULES (MANDATORY):
+1. Solve and double-check every math calculation, date, Constitutional Article, science formula, and reasoning pattern BEFORE writing "correct_answer" and "answer" (0-3).
+2. Ensure all 4 options are distinct, plausible, and the exact "correct_answer" text appears verbatim in "options[answer]".
+3. Use clean Unicode math (x², √, π, ÷, ×) — NEVER use $...$ or LaTeX backslashes like \frac.
+4. Include a clear step-by-step explanation proving why the answer is right.${avoidClause}
+Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1","opt2","opt3","opt4"],"correct_answer":"exact right option text","answer":0,"explanation":"Concept/Step: ..."}]`;
+
+        let parsed = [];
+        try {
+          const res = await fetch("/api/gemini", {
+            method: "POST",
+            signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system: "You are a senior SSC / RRB exam paper setter. Zero wrong questions or wrong answers allowed. Output ONLY a valid JSON array.",
+              temperature: 0.1,
+              prompt: promptText,
+              jsonMode: true
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            parsed = extractJsonQuestionsArray(data?.text || "");
+          }
+        } catch {}
+
+        if (!parsed.length && !signal?.aborted) {
+          try {
+            const res = await fetch("https://text.pollinations.ai/openai", {
+              method: "POST",
+              signal,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }], seed })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              parsed = extractJsonQuestionsArray(data?.choices?.[0]?.message?.content || "");
+            }
+          } catch {}
+        }
+
+        const out = [];
+        for (let i = 0; i < parsed.length && out.length < batchCount; i++) {
+          const v = validateVerifiedMCQ(parsed[i], sectionLabel, seenSet, i);
+          if (v) out.push(v);
+        }
+        return out;
+      }
+
       el("btnLaunchMiniMock")?.addEventListener("click", async () => {
         const checkedSubs = Array.from(document.querySelectorAll("#mockSubjectChips input:checked")).map(i => i.value);
         const statusEl = el("mockBuilderStatus");
@@ -10743,9 +11770,36 @@ HOW TO ANSWER (CRITICAL):
           if (statusEl) statusEl.textContent = "Please select at least 1 subject.";
           return;
         }
-        const count = Math.min(100, Math.max(5, Number(el("mockCountInput")?.value || 15)));
-        const mins = Math.min(180, Math.max(0, Number(el("mockTimerInput")?.value || 0)));
-        const neg = Math.min(2, Math.max(0, Number(el("mockNegInput")?.value || 0)));
+        const totalCount = Math.min(100, Math.max(5, Number(el("mockCountInput")?.value || 25)));
+        const planMins = Math.min(180, Math.max(0, Number(el("mockTimerInput")?.value || 20)));
+        const planPos = Math.min(5, Math.max(0.5, Number(el("mockPosInput")?.value || 2)));
+        const planNeg = Math.min(2, Math.max(0, Number(el("mockNegInput")?.value || 0.5)));
+
+        // Group selected chapters by subject
+        const chapsBySub = new Map();
+        for (const [ch, sub] of selectedMockChapters.entries()) {
+          if (!chapsBySub.has(sub)) chapsBySub.set(sub, []);
+          chapsBySub.get(sub).push(ch);
+        }
+
+        const activeSubs = chapsBySub.size ? Array.from(chapsBySub.keys()) : checkedSubs;
+        const perSec = Math.floor(totalCount / activeSubs.length);
+        let rem = totalCount % activeSubs.length;
+        const planSections = activeSubs.map(sub => {
+          const c = perSec + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem--;
+          return {
+            name: sub.split(" (")[0],
+            querySub: sub,
+            count: c,
+            chapters: chapsBySub.get(sub) || []
+          };
+        }).filter(s => s.count > 0);
+
+        const planTitle = "🧪 Custom Mock";
+        const chapNote = selectedMockChapters.size ? ` (${selectedMockChapters.size} Chaps)` : "";
+        const planBadge = `${planSections.map(s => s.name).join(", ")}${chapNote} • ${totalCount} Qs`;
+
         const btn = el("btnLaunchMiniMock");
         const loaderBox = el("mockLoaderBox");
         const loaderFill = el("mockLoaderFill");
@@ -10757,108 +11811,91 @@ HOW TO ANSWER (CRITICAL):
         if (btn) { btn.disabled = true; btn.textContent = "⏳ Building Mock..."; }
         if (statusEl) statusEl.textContent = "";
         loaderBox?.classList.remove("hidden");
-        if (loaderTitle) loaderTitle.textContent = `Building ${count}-Q Mini-Mock (${checkedSubs.length} Subject${checkedSubs.length > 1 ? "s" : ""})`;
+        if (loaderTitle) loaderTitle.textContent = `Building Custom Mock (${totalCount} Qs)`;
 
-        const steps = [
-          "Selecting balanced SSC & Railway questions...",
-          "Calibrating difficulty & negative marking...",
-          "Formatting options & explanations...",
-          "Finalizing timed test engine..."
-        ];
-        let pct = 12;
         let secs = 0;
-        if (loaderFill) loaderFill.style.width = `${pct}%`;
-        if (loaderPct) loaderPct.textContent = `${pct}%`;
-        if (loaderStep) loaderStep.textContent = steps[0];
+        if (loaderFill) loaderFill.style.width = "8%";
+        if (loaderPct) loaderPct.textContent = "8%";
+        if (loaderStep) loaderStep.textContent = "Selecting verified questions...";
         if (loaderElapsed) loaderElapsed.textContent = "0s";
 
         const loadTimer = setInterval(() => {
           secs++;
-          pct = Math.min(92, pct + (pct < 55 ? 11 : pct < 80 ? 5 : 2));
-          const stepIdx = Math.min(steps.length - 1, Math.floor(pct / 24));
-          if (loaderFill) loaderFill.style.width = `${pct}%`;
-          if (loaderPct) loaderPct.textContent = `${pct}%`;
-          if (loaderStep) loaderStep.textContent = steps[stepIdx];
           if (loaderElapsed) loaderElapsed.textContent = `${secs}s`;
-        }, 650);
+        }, 1000);
 
         let mockCancelled = false;
         const mockAbortCtrl = new AbortController();
         const cancelBtn = el("btnCancelMockBuild");
-        const onCancelMock = () => {
-          mockCancelled = true;
-          mockAbortCtrl.abort();
-          clearInterval(loadTimer);
-          loaderBox?.classList.add("hidden");
-          if (btn) { btn.disabled = false; btn.textContent = "🚀 Start Custom Mini-Mock →"; }
-          if (statusEl) statusEl.textContent = "Mock generation cancelled.";
-        };
-        if (cancelBtn) cancelBtn.onclick = onCancelMock;
+        if (cancelBtn) {
+          cancelBtn.onclick = () => {
+            mockCancelled = true;
+            mockAbortCtrl.abort();
+            clearInterval(loadTimer);
+            loaderBox?.classList.add("hidden");
+            if (btn) { btn.disabled = false; btn.textContent = "🚀 Start Custom Mock →"; }
+            if (statusEl) statusEl.textContent = "Mock generation cancelled.";
+          };
+        }
 
-        const seed = Math.floor(Math.random() * 10000000);
-        const promptText = `Generate ${count} AUTHENTIC, verified SSC CGL, CHSL, CPO & RRB NTPC / Group D exam-level MCQs evenly split across ONLY these subjects: [${checkedSubs.join(", ")}]. Use clean Unicode math (no $...$ or LaTeX). Solve/verify every question accurately BEFORE choosing "correct_answer" and "answer" index. Include a concise structured explanation with Concept/Formula, Why Others Are Wrong, and Exam Tip. Seed: ${seed}. Reply ONLY with a valid JSON array: [{"subject":"Subject Name","q":"...","options":["opt1","opt2","opt3","opt4"],"explanation":"Concept/Formula: ... • Why Others Are Wrong: ... • Exam Tip: ...","correct_answer":"exact text of right option","answer":0}]`;
-        let parsed = [];
-        try {
-          const res = await fetch("/api/gemini", {
-            method: "POST",
-            signal: mockAbortCtrl.signal,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              system: "You are a senior SSC CGL & RRB NTPC exam paper setter. Generate only verified, authentic exam-grade questions with 100% accurate answers and concise structured explanations. Output ONLY a valid JSON array.",
-              temperature: 0.2,
-              prompt: promptText,
-              jsonMode: true
-            })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            parsed = extractJsonQuestionsArray(data?.text || "");
-          }
-        } catch {}
-        if (!parsed.length && !mockCancelled) {
-          try {
-            const res = await fetch("https://text.pollinations.ai/openai", {
-              method: "POST",
-              signal: mockAbortCtrl.signal,
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }], seed })
-            });
-            if (res.ok) {
-              const data = await res.json();
-              parsed = extractJsonQuestionsArray(data?.choices?.[0]?.message?.content || "");
+        const persistedSigs = loadSeenMockSigs();
+        const seenSet = new Set(persistedSigs);
+        const avoidList = [];
+        const finalQs = [];
+        for (let sIdx = 0; sIdx < planSections.length; sIdx++) {
+          if (mockCancelled) break;
+          const sec = planSections[sIdx];
+          const basePct = Math.round((sIdx / planSections.length) * 85) + 8;
+          if (loaderFill) loaderFill.style.width = `${basePct}%`;
+          if (loaderPct) loaderPct.textContent = `${basePct}%`;
+          if (loaderStep) loaderStep.textContent = `Verifying ${sec.name} (${sec.count} Qs)...`;
+
+          const secQs = gatherVerifiedLocalQuestions(sec.querySub, sec.name, sec.count, seenSet, sec.chapters);
+          secQs.forEach(x => avoidList.push(x.q.slice(0, 70)));
+          let remaining = sec.count - secQs.length;
+          if (remaining > 0 && !mockCancelled) {
+            const batch1 = await fetchVerifiedBatch(sec.querySub, sec.name, Math.min(25, remaining), seenSet, mockAbortCtrl.signal, sec.chapters, avoidList);
+            batch1.forEach(x => avoidList.push(x.q.slice(0, 70)));
+            secQs.push(...batch1);
+            remaining = sec.count - secQs.length;
+            if (remaining > 0 && !mockCancelled) {
+              const batch2 = await fetchVerifiedBatch(sec.querySub, sec.name, Math.min(25, remaining), seenSet, mockAbortCtrl.signal, sec.chapters, avoidList);
+              secQs.push(...batch2);
             }
-          } catch {}
+          }
+          finalQs.push(...secQs.slice(0, sec.count));
+        }
+
+        // Offline fallback: if user exhausted local bank & API is unreachable, allow local bank reset
+        if (!finalQs.length && !mockCancelled) {
+          const freshSeen = new Set();
+          for (const sec of planSections) {
+            const fb = gatherVerifiedLocalQuestions(sec.querySub, sec.name, sec.count, freshSeen, []);
+            finalQs.push(...fb);
+          }
+        } else if (finalQs.length) {
+          saveSeenMockSigs(Array.from(seenSet));
         }
 
         clearInterval(loadTimer);
         if (mockCancelled) return;
 
-        const cleanQs = parsed
-          .map((item, idx) => {
-            const norm = normalizeQuizQuestion(item, idx);
-            if (!norm) return null;
-            norm.subject = String(item.subject || checkedSubs[idx % checkedSubs.length]).split(" (")[0];
-            return norm;
-          })
-          .filter(Boolean)
-          .slice(0, count);
-
-        if (cleanQs.length) {
+        if (finalQs.length) {
           if (loaderFill) loaderFill.style.width = "100%";
           if (loaderPct) loaderPct.textContent = "100%";
-          if (loaderStep) loaderStep.textContent = "Mock ready! Launching test...";
+          if (loaderStep) loaderStep.textContent = `Verified ${finalQs.length} questions! Launching mock...`;
         }
         setTimeout(() => {
           loaderBox?.classList.add("hidden");
-          if (btn) { btn.disabled = false; btn.textContent = "🚀 Start Custom Mini-Mock →"; }
-        }, cleanQs.length ? 260 : 0);
+          if (btn) { btn.disabled = false; btn.textContent = "🚀 Start Custom Mock →"; }
+        }, finalQs.length ? 260 : 0);
 
-        if (!cleanQs.length) {
-          if (statusEl) statusEl.textContent = "Could not generate mock right now. Please try again.";
+        if (!finalQs.length) {
+          if (statusEl) statusEl.textContent = "Could not assemble verified questions right now. Please try again.";
           return;
         }
         if (statusEl) statusEl.textContent = "";
-        openCustomExamModal("🧪 Custom Mini-Mock", checkedSubs.map(s => s.split(" (")[0]).join(", "), cleanQs, mins, neg);
+        openCustomExamModal(planTitle, planBadge, finalQs, planMins, planNeg, null, { posMark: planPos, tcsMode: true });
       });
 
       el('btnDashAdmin').addEventListener('click', () => go('admin'));
