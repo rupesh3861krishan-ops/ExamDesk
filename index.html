@@ -2267,7 +2267,7 @@
     }
     .pdf-hd-pages {
       display: flex; flex-direction: column; align-items: center; gap: 14px;
-      padding: 10px; width: 100%; min-width: 100%; box-sizing: border-box;
+      padding: 10px; width: max-content; min-width: 100%; box-sizing: border-box;
     }
     .pdf-hd-pages canvas {
       display: block; background: #fff; border-radius: 6px;
@@ -2284,9 +2284,22 @@
     .pdf-modal-fullscreen .pdf-hd-toolbar { margin-bottom: 6px; gap: 6px; }
     .pdf-modal-fullscreen .pdf-hd-toolbar .tag { display: none; }
     .pdf-modal-fullscreen .pdf-hd-toolbar h3 { font-size: 13.5px !important; margin: 0 !important; }
-    .pdf-modal-fullscreen .pdf-hd-viewport { flex: 1; height: auto !important; border-radius: 8px; }
+    .pdf-modal-fullscreen .pdf-hd-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+    }
+    .pdf-modal-fullscreen .pdf-hd-viewport {
+      flex: 1;
+      min-height: 0;
+      height: 100% !important;
+      border-radius: 8px;
+    }
     .pdf-modal-fullscreen.pdf-fs-hide-bar { padding: 0 !important; }
     .pdf-modal-fullscreen.pdf-fs-hide-bar .pdf-hd-toolbar { display: none !important; }
+    .pdf-modal-fullscreen.pdf-fs-hide-bar .pdf-hd-stage,
     .pdf-modal-fullscreen.pdf-fs-hide-bar .pdf-hd-viewport { border: none; border-radius: 0; }
     .pdf-fs-floating-pill {
       position: absolute; top: 10px; right: 12px; z-index: 6;
@@ -2307,7 +2320,8 @@
       .pdf-hd-toolbar h3 { font-size: 13px !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
       .pdf-hd-controls { gap: 4px; }
       .pdf-hd-controls button { padding: 4px 8px; font-size: 11.5px; }
-      .pdf-hd-viewport { flex: 1; height: 78dvh; }
+      .pdf-hd-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .pdf-hd-viewport { flex: 1; min-height: 0; height: 78dvh; }
     }
 
     /* ---------------- STUDENT DASHBOARD (PROFILE + MISTAKE VAULT + MINI-MOCK) ---------------- */
@@ -3994,11 +4008,11 @@
             </div>
           </div>
           <div class="pdf-hd-stage">
+            <div class="pdf-fs-floating-pill" id="pdfFsFloatingPill">
+              <button type="button" id="btnPdfShowBar" title="Show Toolbar">☰ Controls</button>
+              <button type="button" id="btnPdfExitFullFloat" title="Exit Fullscreen">✕ Exit</button>
+            </div>
             <div class="pdf-hd-viewport" id="pdfHdViewport" oncontextmenu="return false;">
-              <div class="pdf-fs-floating-pill" id="pdfFsFloatingPill">
-                <button type="button" id="btnPdfShowBar" title="Show Toolbar">☰ Controls</button>
-                <button type="button" id="btnPdfExitFullFloat" title="Exit Fullscreen">✕ Exit</button>
-              </div>
               <div id="pdfLoadingOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);z-index:2;padding:20px;text-align:center;">
                 <div class="quiz-spinner"></div>
                 <div style="font-size:14px;font-weight:700;" id="pdfLoadTitle">Opening HD Notes inside ExamDesk…</div>
@@ -4189,8 +4203,29 @@
           hasRestoredInitialPage = true;
         }
 
-        // Render visible page first, then outward, into an offscreen buffer and swap atomically (zero blink!)
-        const order = canvasSlots.map((_, idx) => idx).sort((a, b) => Math.abs(a - centerPageIdx) - Math.abs(b - centerPageIdx));
+        // Windowed HD rendering: render visible page +/- 3 pages in HD, and cap far-away pages to prevent mobile GPU/blank crashes
+        const windowRadius = canvasSlots.length > 10 ? 3 : canvasSlots.length;
+        if (canvasSlots.length > 12) {
+          for (let idx = 0; idx < canvasSlots.length; idx++) {
+            if (Math.abs(idx - centerPageIdx) > 6 && canvasSlots[idx].renderedScale > 0) {
+              const s = canvasSlots[idx];
+              s.canvas.width = Math.max(1, Math.floor(s.info.baseW));
+              s.canvas.height = Math.max(1, Math.floor(s.info.baseH));
+              const c2d = s.canvas.getContext("2d", { alpha: false });
+              if (c2d) {
+                c2d.fillStyle = "#ffffff";
+                c2d.fillRect(0, 0, s.canvas.width, s.canvas.height);
+              }
+              s.renderedScale = 0;
+            }
+          }
+        }
+
+        const order = canvasSlots
+          .map((_, idx) => idx)
+          .filter(idx => Math.abs(idx - centerPageIdx) <= windowRadius)
+          .sort((a, b) => Math.abs(a - centerPageIdx) - Math.abs(b - centerPageIdx));
+
         for (const idx of order) {
           if (closed || seq !== renderSeq) return;
           const slot = canvasSlots[idx];
@@ -4224,17 +4259,29 @@
           slot.canvas.height = tmpCanvas.height;
           const visCtx = slot.canvas.getContext("2d", { alpha: false });
           if (visCtx) visCtx.drawImage(tmpCanvas, 0, 0);
+          tmpCanvas.width = 0;
+          tmpCanvas.height = 0;
           slot.renderedScale = pixelScale;
 
-          // Yield 1 animation frame so header buttons stay 100% responsive during multi-page renders
+          // Yield 1 animation frame so header buttons & scroll stay 100% responsive
           await new Promise(r => requestAnimationFrame(r));
         }
       };
 
       const scheduleZoomRender = () => {
         if (el("pdfZoomLabel")) el("pdfZoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
-        const prevMaxScroll = Math.max(1, (viewport?.scrollHeight || 1) - (viewport?.clientHeight || 1));
-        const prevRatio = viewport && viewport.scrollHeight > viewport.clientHeight ? (viewport.scrollTop / prevMaxScroll) : 0;
+
+        // Anchor to exact visible page & vertical offset inside that page so zoom NEVER jumps to page 1
+        let anchorIdx = 0;
+        let anchorOffsetRatio = 0;
+        if (viewport && canvasSlots.length) {
+          const probeY = viewport.scrollTop + viewport.clientHeight * 0.25;
+          for (let i = 0; i < canvasSlots.length; i++) {
+            if (canvasSlots[i].canvas.offsetTop <= probeY) anchorIdx = i;
+          }
+          const aCanvas = canvasSlots[anchorIdx].canvas;
+          anchorOffsetRatio = Math.max(0, Math.min(1, (probeY - aCanvas.offsetTop) / Math.max(1, aCanvas.offsetHeight)));
+        }
 
         if (pagesEl && canvasSlots.length) {
           const availW = Math.max(260, (viewport?.clientWidth || 340) - 20);
@@ -4243,13 +4290,13 @@
             slot.canvas.style.width = `${Math.floor(slot.info.baseW * fitScale)}px`;
             slot.canvas.style.height = `${Math.floor(slot.info.baseH * fitScale)}px`;
           });
-          if (viewport && prevRatio > 0) {
-            const newMax = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-            viewport.scrollTop = Math.round(newMax * prevRatio);
+          if (viewport && canvasSlots[anchorIdx]) {
+            const aCanvas = canvasSlots[anchorIdx].canvas;
+            viewport.scrollTop = Math.max(0, Math.round(aCanvas.offsetTop + anchorOffsetRatio * aCanvas.offsetHeight - viewport.clientHeight * 0.25));
           }
         }
         if (zoomDebounceTimer) clearTimeout(zoomDebounceTimer);
-        zoomDebounceTimer = setTimeout(() => { renderAllPages(); }, 300);
+        zoomDebounceTimer = setTimeout(() => { renderAllPages(); }, 220);
       };
       el("btnPdfZoomIn")?.addEventListener("click", () => {
         zoomScale = Math.min(2.5, +(zoomScale + 0.25).toFixed(2));
@@ -4387,6 +4434,10 @@
         if (hasRestoredInitialPage) {
           try { localStorage.setItem(pdfResumeKey, String(cur)); } catch {}
         }
+        if (zoomDebounceTimer) clearTimeout(zoomDebounceTimer);
+        zoomDebounceTimer = setTimeout(() => {
+          if (!closed && pdfDoc && !pinchActive) renderAllPages();
+        }, 160);
       }, { passive: true });
 
       const loadDocument = async () => {
@@ -9482,7 +9533,10 @@ HOW TO ANSWER (CRITICAL):
       const isHorizScrollable = (node) => {
         let cur = node;
         while (cur && cur !== document.body) {
-          if (cur.scrollWidth > cur.clientWidth + 10) {
+          if (cur.classList && (cur.classList.contains("page") || cur.id === "subjectSyllabusContainer" || cur.id === "appShell")) {
+            return false;
+          }
+          if (cur.scrollWidth > cur.clientWidth + 16) {
             const style = window.getComputedStyle(cur);
             if (style.overflowX === "auto" || style.overflowX === "scroll") return true;
           }
@@ -9593,36 +9647,37 @@ HOW TO ANSWER (CRITICAL):
         const dy = e.touches[0].clientY - startY;
 
         if (!isHorizontalLock) {
-          if (Math.abs(dy) > 14 && Math.abs(dy) >= Math.abs(dx)) {
+          if (Math.abs(dy) > 16 && Math.abs(dy) >= Math.abs(dx) * 1.1) {
             ignoreSwipe = true;
             return;
           }
-          if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
             isHorizontalLock = true;
           } else {
             return;
           }
         }
 
+        if (e.cancelable) e.preventDefault();
         lastDx = dx;
         const dir = dx < 0 ? 1 : -1;
         const target = resolveSwipeTarget(dir);
         const targetEl = getSwipeTargetEl();
         if (targetEl) {
-          const maxDrag = target ? 40 : 14;
-          const damped = Math.max(-maxDrag, Math.min(maxDrag, dx * 0.24));
+          const maxDrag = target ? 56 : 18;
+          const damped = Math.max(-maxDrag, Math.min(maxDrag, dx * 0.32));
           targetEl.style.transition = "none";
           targetEl.style.transform = `translate3d(${damped}px, 0, 0)`;
         }
-      }, { passive: true });
+      }, { passive: false });
 
       const resetDragStyles = (targetEl) => {
         if (!targetEl) return;
-        targetEl.style.transition = "transform 0.18s ease";
+        targetEl.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
         targetEl.style.transform = "";
         setTimeout(() => {
           if (targetEl) targetEl.style.transition = "";
-        }, 190);
+        }, 210);
       };
 
       document.addEventListener("touchend", (e) => {
@@ -9632,9 +9687,9 @@ HOW TO ANSWER (CRITICAL):
         const dt = Date.now() - startTime;
         const targetEl = getSwipeTargetEl();
 
-        const isFastFlick = Math.abs(dx) >= 38 && dt < 260;
-        const isFullSwipe = Math.abs(dx) >= 60;
-        if ((!isFullSwipe && !isFastFlick) || Math.abs(dx) < Math.abs(dy) * 1.35 || dt > 800) {
+        const isFastFlick = Math.abs(dx) >= 32 && dt < 280;
+        const isFullSwipe = Math.abs(dx) >= 48;
+        if ((!isFullSwipe && !isFastFlick) || Math.abs(dx) < Math.abs(dy) * 1.15 || dt > 900) {
           resetDragStyles(targetEl);
           return;
         }
