@@ -1,7 +1,9 @@
 // ExamDesk Vercel Serverless Function — place at: api/gemini.js
-// Standard Vercel ESM format (export default) — works cleanly on Vercel Hobby & Pro
+// Fast responses (thinkingBudget: 0) + generous 55s wait + Native Google Search Grounding
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+export const maxDuration = 60;
+
+const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -15,21 +17,28 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const rawKey =
+  const rawKeys =
     process.env.GEMINI_API_KEY ||
+    process.env.GEMINI_API_KEYS ||
     process.env.GOOGLE_API_KEY ||
     process.env.GOOGLE_GEMINI_API_KEY ||
     process.env.VITE_GEMINI_API_KEY ||
     process.env.API_KEY ||
     "";
-  const apiKey = rawKey.split(",")[0].trim();
+  const keys = rawKeys.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
 
-  if (!apiKey) {
+  if (!keys.length) {
     return res.status(500).json({ error: "Missing GEMINI_API_KEY in Vercel environment variables." });
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    let body = req.body || {};
+    if (typeof body === "string") {
+      body = JSON.parse(body || "{}");
+    } else if (Buffer.isBuffer(body)) {
+      body = JSON.parse(body.toString("utf8") || "{}");
+    }
+
     const prompt = String(body.prompt || "").trim();
     const system = String(body.system || "").trim();
     const temperature = typeof body.temperature === "number" ? body.temperature : 0.2;
@@ -52,44 +61,44 @@ export default async function handler(req, res) {
       ? [
           system,
           `Today's date in India (IST) is ${todayIST}.`,
-          "You have live Google Search enabled via the google_search tool. ALWAYS search the live web for real, verified, up-to-date Indian and global news before answering.",
-          "Never say you lack internet access when Google Search results are available. Focus strictly on high-yield SSC (CGL, CHSL, MTS, GD) & Railway (RRB NTPC, Group D) exam facts: exact names, dates, venues, figures, ministries, awards, treaties, sports winners, and Important Days.",
+          "You have live Google Search enabled. Always search the live web for real, verified, up-to-date Indian and global news before answering.",
+          "Focus strictly on high-yield SSC (CGL, CHSL, MTS, GD) & Railway (RRB NTPC, Group D) exam facts: exact names, dates, venues, figures, ministries, awards, treaties, sports winners, and Important Days.",
           jsonMode ? "Return ONLY a valid raw JSON array with no markdown code fences or extra prose." : ""
         ].filter(Boolean).join("\n")
       : system;
 
     const userPromptText = useSearch && caSearchQuery
-      ? `${prompt}\n\n[Search Focus Keywords: ${caSearchQuery.replace(/\|/g, " ; ")}]`
+      ? `${prompt}\n\n[Search Focus: ${caSearchQuery.replace(/\|/g, " ; ")}]`
       : prompt;
 
-    let lastErr = "Gemini request failed.";
-
-    for (const model of MODELS) {
+    const callModel = async (apiKey, model, enableSearch) => {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const generationConfig = {
+        temperature,
+        maxOutputTokens: jsonMode ? 4096 : 2500
+      };
+
+      if (model.startsWith("gemini-2.5")) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
 
       const payload = {
         contents: [{ role: "user", parts: [{ text: userPromptText }] }],
-        generationConfig: {
-          temperature,
-          maxOutputTokens: jsonMode ? 4096 : 2500
-        }
+        generationConfig
       };
 
       if (systemInstructionText) {
-        payload.systemInstruction = {
-          parts: [{ text: systemInstructionText }]
-        };
+        payload.systemInstruction = { parts: [{ text: systemInstructionText }] };
       }
 
-      if (useSearch) {
+      if (enableSearch) {
         payload.tools = [{ google_search: {} }];
       } else if (jsonMode) {
         payload.generationConfig.responseMimeType = "application/json";
       }
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 25000);
-
+      const timeout = setTimeout(() => controller.abort(), 55000);
       try {
         const apiRes = await fetch(url, {
           method: "POST",
@@ -98,30 +107,37 @@ export default async function handler(req, res) {
           signal: controller.signal
         });
         clearTimeout(timeout);
-
         const data = await apiRes.json().catch(() => ({}));
         if (!apiRes.ok) {
-          lastErr = data?.error?.message || `HTTP ${apiRes.status}`;
-          continue;
+          return { ok: false, status: apiRes.status, error: data?.error?.message || `HTTP ${apiRes.status}` };
         }
-
         const parts = data?.candidates?.[0]?.content?.parts || [];
-        const text = parts
-          .map(p => (typeof p?.text === "string" ? p.text : ""))
-          .join("")
-          .trim();
-
-        if (text) {
-          return res.status(200).json({
-            text,
-            model,
-            grounded: useSearch
-          });
-        }
-        lastErr = "Empty response from Gemini.";
+        const text = parts.map(p => (typeof p?.text === "string" ? p.text : "")).join("").trim();
+        if (text) return { ok: true, text, model, grounded: enableSearch };
+        return { ok: false, status: 502, error: "Empty response from Gemini." };
       } catch (err) {
         clearTimeout(timeout);
-        lastErr = err?.name === "AbortError" ? "Gemini request timed out." : String(err?.message || err);
+        return { ok: false, status: 504, error: err?.name === "AbortError" ? "Timeout" : String(err?.message || err) };
+      }
+    };
+
+    const startKeyIdx = Math.floor(Math.random() * keys.length);
+    let lastErr = "Gemini request failed.";
+
+    for (let kOff = 0; kOff < Math.min(keys.length, 2); kOff++) {
+      const apiKey = keys[(startKeyIdx + kOff) % keys.length];
+      for (const model of MODELS) {
+        const attempt = await callModel(apiKey, model, useSearch);
+        if (attempt.ok) {
+          return res.status(200).json({ text: attempt.text, model: attempt.model, grounded: attempt.grounded });
+        }
+        lastErr = attempt.error;
+        if (useSearch && (attempt.status === 400 || attempt.status === 403)) {
+          const fallback = await callModel(apiKey, model, false);
+          if (fallback.ok) {
+            return res.status(200).json({ text: fallback.text, model: fallback.model, grounded: false });
+          }
+        }
       }
     }
 
