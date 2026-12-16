@@ -1,10 +1,9 @@
 // ExamDesk Vercel Serverless Function — place at: api/gemini.js
-// Required Vercel Environment Variable: GEMINI_API_KEY
-// Uses CommonJS so it works on Vercel even without package.json ("type": "module")
+// Standard Vercel ESM format (export default) — works cleanly on Vercel Hobby & Pro
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
 
-async function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -16,7 +15,15 @@ async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+  const rawKey =
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.GOOGLE_GEMINI_API_KEY ||
+    process.env.VITE_GEMINI_API_KEY ||
+    process.env.API_KEY ||
+    "";
+  const apiKey = rawKey.split(",")[0].trim();
+
   if (!apiKey) {
     return res.status(500).json({ error: "Missing GEMINI_API_KEY in Vercel environment variables." });
   }
@@ -75,14 +82,13 @@ async function handler(req, res) {
       }
 
       if (useSearch) {
-        // Official Gemini native live Google Search grounding (real-time web search)
         payload.tools = [{ google_search: {} }];
       } else if (jsonMode) {
         payload.generationConfig.responseMimeType = "application/json";
       }
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 50000);
+      const timeout = setTimeout(() => controller.abort(), 25000);
 
       try {
         const apiRes = await fetch(url, {
@@ -124,6 +130,3 @@ async function handler(req, res) {
     return res.status(500).json({ error: String(err?.message || err) });
   }
 }
-
-module.exports = handler;
-module.exports.config = { maxDuration: 60 };
