@@ -1,13 +1,14 @@
 // ExamDesk Vercel Serverless Function — place at: api/gemini.js
-// All 10 keys (5 Gemini + 5 Groq) work continuously together!
-// - Non-search requests (Mocks, Chat, Quizzes): load-balances across BOTH Gemini and Groq keys continuously (or honors preferProvider: "gemini" | "groq")
-// - Live Search / Current Affairs requests: routes to Gemini first (Native Google Search Grounding), with Groq + Google News RSS fallback
-// - Automatic live model discovery for both Gemini and Groq so retired models never break ExamDesk
+// All 10 keys (5 Gemini + 5 Groq) work continuously together with hedged fast racing!
+// - Non-search requests (Mocks, Chat, Quizzes): load-balances across BOTH Gemini and Groq keys continuously,
+//   with hedged backup racing so a single slow key never causes an 18s+ stall or timeout.
+// - Live Search / Current Affairs requests: routes to Gemini first (Native Google Search Grounding), with Groq + Google News RSS fallback.
+// - Automatic live model discovery for both Gemini and Groq so retired models never break ExamDesk.
 
 export const maxDuration = 60;
 
 const DEFAULT_GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
-const DEFAULT_GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+const DEFAULT_GROQ_MODELS = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"];
 
 let cachedGeminiModels = null;
 let cachedGeminiAt = 0;
@@ -46,7 +47,7 @@ async function discoverLiveGeminiModels(apiKey) {
   }
   try {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 5000);
+    const t = setTimeout(() => ctrl.abort(), 4000);
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: ctrl.signal });
     clearTimeout(t);
     if (!r.ok) return DEFAULT_GEMINI_MODELS;
@@ -66,7 +67,7 @@ async function discoverLiveGeminiModels(apiKey) {
       };
       return score(a) - score(b);
     });
-    cachedGeminiModels = Array.from(new Set([...DEFAULT_GEMINI_MODELS.filter(m => list.includes(m)), ...list])).slice(0, 5);
+    cachedGeminiModels = Array.from(new Set([...DEFAULT_GEMINI_MODELS.filter(m => list.includes(m)), ...list])).slice(0, 4);
     cachedGeminiAt = Date.now();
     return cachedGeminiModels;
   } catch {
@@ -80,7 +81,7 @@ async function discoverLiveGroqModels(groqKey) {
   }
   try {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 5000);
+    const t = setTimeout(() => ctrl.abort(), 4000);
     const r = await fetch("https://api.groq.com/openai/v1/models", {
       headers: { "Authorization": `Bearer ${groqKey}` },
       signal: ctrl.signal
@@ -90,18 +91,20 @@ async function discoverLiveGroqModels(groqKey) {
     const data = await r.json().catch(() => ({}));
     const list = (data?.data || [])
       .map(m => String(m?.id || "").trim())
-      .filter(id => id && !/(whisper|guard|tts|playai|orpheus|embed|safeguard|prompt-guard)/i.test(id));
+      .filter(id => id && !/(whisper|guard|tts|playai|orpheus|embed|safeguard|prompt-guard|allam)/i.test(id));
 
     if (!list.length) return DEFAULT_GROQ_MODELS;
+    // Prioritize fastest reliable instruction models first for 5s quiz/mock speed
     list.sort((a, b) => {
       const score = (s) => {
-        if (/llama.*70b|llama-4|qwen.*32b|gpt-oss-120b/i.test(s)) return 0;
-        if (/llama|qwen|gpt-oss|deepseek|mixtral/i.test(s)) return 1;
-        return 2;
+        if (/llama-4-scout|llama-3\.1-8b-instant/i.test(s)) return 0;
+        if (/llama-3\.3-70b|qwen.*32b|llama-4/i.test(s)) return 1;
+        if (/llama|qwen|gpt-oss|deepseek|mixtral/i.test(s)) return 2;
+        return 3;
       };
       return score(a) - score(b);
     });
-    cachedGroqModels = list.slice(0, 5);
+    cachedGroqModels = list.slice(0, 4);
     cachedGroqAt = Date.now();
     return cachedGroqModels;
   } catch {
@@ -123,7 +126,7 @@ async function fetchGoogleNewsRssSnippets(queryStr) {
     await Promise.all(queries.map(async (q) => {
       const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-IN&gl=IN&ceid=IN:en`;
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 4500);
+      const t = setTimeout(() => ctrl.abort(), 4000);
       try {
         const r = await fetch(rssUrl, { signal: ctrl.signal });
         clearTimeout(t);
@@ -223,12 +226,13 @@ export default async function handler(req, res) {
 
     const errors = [];
     const reqIdx = rrCounter++;
+    const callTimeoutMs = jsonMode ? 9500 : 14000;
 
     const callGemini = async (apiKey, model, enableSearch) => {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const generationConfig = {
         temperature,
-        maxOutputTokens: jsonMode ? 4096 : 2500
+        maxOutputTokens: jsonMode ? 3200 : 2400
       };
 
       const payload = {
@@ -245,7 +249,7 @@ export default async function handler(req, res) {
       }
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 18000);
+      const timeout = setTimeout(() => controller.abort(), callTimeoutMs);
       try {
         const apiRes = await fetch(url, {
           method: "POST",
@@ -264,7 +268,7 @@ export default async function handler(req, res) {
         return { ok: false, status: 502, error: "Empty Gemini response" };
       } catch (err) {
         clearTimeout(timeout);
-        return { ok: false, status: 504, error: err?.name === "AbortError" ? "Gemini timeout" : String(err?.message || err) };
+        return { ok: false, status: 504, error: err?.name === "AbortError" ? "Gemini slow" : String(err?.message || err) };
       }
     };
 
@@ -333,7 +337,7 @@ export default async function handler(req, res) {
         for (let mIdx = 0; mIdx < groqModels.length; mIdx++) {
           const model = groqModels[mIdx];
           const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 18000);
+          const timeout = setTimeout(() => controller.abort(), callTimeoutMs);
           try {
             const apiRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
               method: "POST",
@@ -344,7 +348,7 @@ export default async function handler(req, res) {
               body: JSON.stringify({
                 model,
                 temperature,
-                max_tokens: jsonMode ? 4096 : 2200,
+                max_tokens: jsonMode ? 3200 : 2200,
                 messages: [
                   ...(systemInstructionText ? [{ role: "system", content: systemInstructionText }] : []),
                   { role: "user", content: groqPrompt }
@@ -377,30 +381,66 @@ export default async function handler(req, res) {
             }
           } catch (err) {
             clearTimeout(timeout);
-            errors.push(`groq[k${(startGroqIdx + kOff) % groqKeys.length + 1}]/${model}: ${err?.name === "AbortError" ? "timeout" : String(err?.message || err)}`);
+            errors.push(`groq[k${(startGroqIdx + kOff) % groqKeys.length + 1}]/${model}: ${err?.name === "AbortError" ? "slow" : String(err?.message || err)}`);
           }
         }
       }
       return null;
     };
 
-    // Route across all 10 keys continuously:
-    // - Live Search / Current Affairs: Gemini first (Google Search Grounding), then Groq + RSS
-    // - Explicit preferProvider === "groq" or 50% of auto non-search requests: Groq first, then Gemini
-    // - Otherwise: Gemini first, then Groq
     const pickGroqFirst = !useSearch && groqKeys.length > 0 && (
       preferProvider === "groq" ||
       (preferProvider === "auto" && (reqIdx % 2 === 1))
     );
 
-    const firstResult = pickGroqFirst ? await runGroqPool() : await runGeminiPool();
-    if (firstResult) {
-      return res.status(200).json(firstResult);
-    }
+    // Hedged racing: if primary pool doesn't finish in 4s (and both providers exist),
+    // start the secondary pool in parallel so whichever responds first wins immediately!
+    const primaryFn = pickGroqFirst ? runGroqPool : runGeminiPool;
+    const secondaryFn = pickGroqFirst ? runGeminiPool : runGroqPool;
+    const hasBoth = geminiKeys.length > 0 && groqKeys.length > 0 && !useSearch;
 
-    const secondResult = pickGroqFirst ? await runGeminiPool() : await runGroqPool();
-    if (secondResult) {
-      return res.status(200).json(secondResult);
+    if (hasBoth) {
+      const result = await new Promise((resolve) => {
+        let settled = false;
+        let finishedCount = 0;
+        let hedgeStarted = false;
+
+        const finish = (val) => {
+          if (settled) return;
+          if (val) {
+            settled = true;
+            clearTimeout(hedgeTimer);
+            resolve(val);
+            return;
+          }
+          finishedCount++;
+          if (!hedgeStarted) {
+            startSecondary();
+          } else if (finishedCount >= 2) {
+            settled = true;
+            clearTimeout(hedgeTimer);
+            resolve(null);
+          }
+        };
+
+        const startSecondary = () => {
+          if (hedgeStarted || settled) return;
+          hedgeStarted = true;
+          secondaryFn().then(finish).catch(() => finish(null));
+        };
+
+        const hedgeTimer = setTimeout(startSecondary, 4000);
+        primaryFn().then(finish).catch(() => finish(null));
+      });
+
+      if (result) {
+        return res.status(200).json(result);
+      }
+    } else {
+      const firstResult = await primaryFn();
+      if (firstResult) return res.status(200).json(firstResult);
+      const secondResult = await secondaryFn();
+      if (secondResult) return res.status(200).json(secondResult);
     }
 
     console.error(`[ExamDesk /api/gemini] All providers failed (geminiKeys=${geminiKeys.length}, groqKeys=${groqKeys.length}):`, errors.join(" | "));
