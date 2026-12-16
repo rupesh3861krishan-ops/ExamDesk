@@ -2649,23 +2649,60 @@
     body.dark .tcs-verified-badge { color: #5eead4; background: rgba(13, 148, 136, 0.18); }
 
     /* TCS iON Fullscreen Modal Runner */
+    .modal-backdrop.tcs-backdrop {
+      padding: 14px;
+    }
     .quiz-modal-box.tcs-ion-modal {
       max-width: 1120px;
-      width: 98vw;
+      width: min(1120px, 100%);
       height: 94dvh;
       max-height: 94dvh;
       padding: 0;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       border-radius: 16px;
+      box-sizing: border-box;
     }
     @media (max-width: 640px) {
+      .modal-backdrop.tcs-backdrop {
+        padding: 0 !important;
+        display: block !important;
+      }
       .quiz-modal-box.tcs-ion-modal {
-        width: 100vw;
-        height: 100dvh;
-        max-height: 100dvh;
-        border-radius: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        border: 0 !important;
+        margin: 0 !important;
+      }
+      .tcs-topbar {
+        padding: max(12px, env(safe-area-inset-top)) 14px 11px !important;
+      }
+      .tcs-stage {
+        padding: 14px 15px 18px !important;
+      }
+      .tcs-footer {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 10px 14px calc(12px + env(safe-area-inset-bottom)) !important;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      }
+      .tcs-footer-left,
+      .tcs-footer-right {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px !important;
+        width: 100%;
+      }
+      .tcs-footer button {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 10px !important;
       }
     }
     .tcs-topbar {
@@ -5804,8 +5841,30 @@ Strict rule: Use only verified facts and live search context; never invent dates
       }
 
       const detectedCa = (!caSearchQuery && !displayLabel) ? detectMonthlyCaQuery(text) : null;
-      const finalPrompt = detectedCa ? buildMonthlyCAPrompt(detectedCa.matchedMonth, detectedCa.targetYear) : text;
-      const finalCaQuery = caSearchQuery || (detectedCa ? buildCaSearchQuery(detectedCa.matchedMonth) : "");
+      const detectLiveSearchQuery = (raw) => {
+        const q = String(raw || "").trim();
+        const lower = q.toLowerCase();
+        const isLive = /\b(today|today's|todays|yesterday|latest|recent|recently|current affairs|current\s+news|breaking|this week|this month|right now|live|2026|2025|new\s+appointment|who\s+is\s+the\s+current|who\s+is\s+present|present\s+chief|repo\s+rate|budget|just\s+announced|won\s+the)\b/i.test(lower);
+        if (!isLive) return "";
+        const now = new Date();
+        const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const beforeD = fmt(tomorrow);
+        if (/\b(today|today's|todays|daily|yesterday)\b/i.test(lower) && /\b(current\s*affair|\bca\b|news)\b/i.test(lower)) {
+          const past3 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 3);
+          const afterD = fmt(past3);
+          return `India current affairs news after:${afterD} before:${beforeD}|India (scheme OR appointment OR award OR RBI OR ISRO OR defence OR sports) after:${afterD} before:${beforeD}`;
+        }
+        const past30 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+        const cleanQ = q.replace(/[^\w\s-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+        return `${cleanQ} India after:${fmt(past30)} before:${beforeD}|${cleanQ} latest news`;
+      };
+      const liveSearchFallback = (!caSearchQuery && !detectedCa) ? detectLiveSearchQuery(text) : "";
+      const todayLabel = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+      const finalPrompt = detectedCa
+        ? buildMonthlyCAPrompt(detectedCa.matchedMonth, detectedCa.targetYear)
+        : (liveSearchFallback ? `[Today's Date: ${todayLabel}] ${text}` : text);
+      const finalCaQuery = caSearchQuery || (detectedCa ? buildCaSearchQuery(detectedCa.matchedMonth) : liveSearchFallback);
 
       const sendBtn = el("btnSendAI");
       if (sendBtn) sendBtn.disabled = true;
@@ -6718,7 +6777,7 @@ HOW TO ANSWER (CRITICAL):
       const posMark = Number(opts?.posMark || 1);
       const modal = document.createElement("div");
       modal.id = "readerModal";
-      modal.className = "modal-backdrop";
+      modal.className = useTcsIon ? "modal-backdrop tcs-backdrop" : "modal-backdrop";
       modal.innerHTML = `<div class="quiz-modal-box${useTcsIon ? " tcs-ion-modal" : ""}" id="chapterQuizModalBody"></div>`;
       document.body.appendChild(modal);
 
@@ -6839,7 +6898,7 @@ HOW TO ANSWER (CRITICAL):
             <div class="tcs-topbar">
               <div>
                 <div class="tcs-topbar-title">${escapeHtml(title)}</div>
-                <div class="tcs-topbar-sub">${escapeHtml(badge)} • ${qs.length} Qs</div>
+                <div class="tcs-topbar-sub">${escapeHtml(badge)}${/\bQs\b/i.test(String(badge || "")) ? "" : ` • ${qs.length} Qs`}</div>
               </div>
               <div class="tcs-topbar-actions">
                 ${secondsLeft > 0 ? `<span class="tcs-timer${secondsLeft <= 300 ? " is-urgent" : ""}" id="quizTimer">⏱ ${fmtClock(secondsLeft)}</span>` : ""}
@@ -6885,7 +6944,7 @@ HOW TO ANSWER (CRITICAL):
                 <button type="button" class="tcs-btn-review" id="btnTcsMarkNext">Mark for Review &amp; Next</button>
                 <button type="button" class="tcs-btn-clear" id="btnTcsClear">Clear Response</button>
               </div>
-              <div style="display:flex;gap:8px;align-items:center;">
+              <div class="tcs-footer-right" style="display:flex;gap:8px;">
                 <button type="button" class="tcs-btn-clear" id="btnTcsPrev"${currentIdx === 0 ? " disabled" : ""}>← Prev</button>
                 <button type="button" class="tcs-btn-save" id="btnTcsSaveNext">${currentIdx === qs.length - 1 ? "Save" : "Save & Next →"}</button>
               </div>
@@ -11053,15 +11112,39 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
         if (loaderTitle) loaderTitle.textContent = `Building Custom Mock (${totalCount} Qs)`;
 
         let secs = 0;
-        if (loaderFill) loaderFill.style.width = "8%";
+        let currentPct = 8;
+        let targetPct = Math.min(88, Math.round((0.88 / Math.max(1, planSections.length)) * 88) + 8);
+        let activeSecName = planSections[0]?.name || "Questions";
+        const buildStartedAt = Date.now();
+        if (loaderFill) {
+          loaderFill.style.transition = "width 0.35s ease";
+          loaderFill.style.width = "8%";
+        }
         if (loaderPct) loaderPct.textContent = "8%";
         if (loaderStep) loaderStep.textContent = "Selecting verified questions...";
         if (loaderElapsed) loaderElapsed.textContent = "0s";
 
         const loadTimer = setInterval(() => {
-          secs++;
+          secs = Math.floor((Date.now() - buildStartedAt) / 1000);
           if (loaderElapsed) loaderElapsed.textContent = `${secs}s`;
-        }, 1000);
+          if (currentPct < targetPct) {
+            const gap = targetPct - currentPct;
+            currentPct = Math.min(targetPct, currentPct + Math.max(0.7, gap * 0.14));
+            const shown = Math.round(currentPct);
+            if (loaderFill) loaderFill.style.width = `${shown}%`;
+            if (loaderPct) loaderPct.textContent = `${shown}%`;
+          }
+          if (loaderStep && secs >= 2) {
+            const stageIdx = Math.min(3, Math.floor((secs - 2) / 3));
+            const stages = [
+              `Generating ${activeSecName} MCQs...`,
+              `Cross-checking ${activeSecName} answer keys...`,
+              `Filtering previously seen questions...`,
+              `Finalizing ${activeSecName} exam paper...`
+            ];
+            loaderStep.textContent = stages[stageIdx];
+          }
+        }, 400);
 
         let mockCancelled = false;
         const mockAbortCtrl = new AbortController();
@@ -11084,10 +11167,13 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
         for (let sIdx = 0; sIdx < planSections.length; sIdx++) {
           if (mockCancelled) break;
           const sec = planSections[sIdx];
-          const basePct = Math.round((sIdx / planSections.length) * 85) + 8;
-          if (loaderFill) loaderFill.style.width = `${basePct}%`;
-          if (loaderPct) loaderPct.textContent = `${basePct}%`;
-          if (loaderStep) loaderStep.textContent = `Verifying ${sec.name} (${sec.count} Qs)...`;
+          activeSecName = sec.name;
+          const basePct = Math.max(currentPct, Math.round((sIdx / planSections.length) * 85) + 8);
+          currentPct = basePct;
+          targetPct = Math.min(93, Math.round(((sIdx + 0.92) / planSections.length) * 88) + 8);
+          if (loaderFill) loaderFill.style.width = `${Math.round(currentPct)}%`;
+          if (loaderPct) loaderPct.textContent = `${Math.round(currentPct)}%`;
+          if (loaderStep) loaderStep.textContent = `Preparing ${sec.name} (${sec.count} Qs)...`;
 
           const secQs = gatherVerifiedLocalQuestions(sec.querySub, sec.name, sec.count, seenSet, sec.chapters);
           secQs.forEach(x => avoidList.push(x.q.slice(0, 70)));
