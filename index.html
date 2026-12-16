@@ -9083,6 +9083,74 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       `;
     }
 
+    const EXAMDESK_CONCEPT_STOPWORDS = new Set([
+      "what","which","who","whom","whose","when","where","why","how","that","this","these","those",
+      "the","and","or","but","for","nor","with","without","from","into","onto","upon","over","under",
+      "between","among","through","during","before","after","above","below","about","against","across",
+      "is","are","was","were","be","been","being","have","has","had","do","does","did","will","would",
+      "can","could","should","may","might","must","shall","following","correct","incorrect","true","false",
+      "statement","statements","consider","find","value","values","ratio","respectively","called","known",
+      "term","name","named","type","types","one","two","three","four","five","six","seven","eight","nine","ten",
+      "unit","units","quantity","quantities","india","indian","exam","question","option","options","none","all","both"
+    ]);
+
+    function buildQuestionConcept(qText, correctAnswerText) {
+      const cleanStr = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      const qNorm = cleanStr(qText);
+      const ansNorm = cleanStr(correctAnswerText);
+      const tokenize = (s) => s.split(" ").filter(w => w.length >= 3 && !EXAMDESK_CONCEPT_STOPWORDS.has(w));
+      const qTokens = tokenize(qNorm);
+      const aTokens = tokenize(ansNorm);
+      const allTokens = new Set([...qTokens, ...aTokens]);
+      return { qNorm, ansNorm, qTokens, aTokens, allTokens };
+    }
+
+    function isFlippedOrDuplicateConcept(qText, correctAnswerText, acceptedConcepts) {
+      if (!Array.isArray(acceptedConcepts) || !acceptedConcepts.length) return false;
+      const cand = buildQuestionConcept(qText, correctAnswerText);
+      const hasWord = (haystack, needle) => {
+        if (!needle || needle.length < 3) return false;
+        const paddedH = " " + haystack + " ";
+        return paddedH.includes(" " + needle + " ");
+      };
+
+      for (const prev of acceptedConcepts) {
+        // 1. Exact flipped Q<->A pair: e.g. "SI unit of force -> Newton" vs "Newton is SI unit of -> Force"
+        if (cand.ansNorm.length >= 3 && prev.ansNorm.length >= 3 && cand.ansNorm !== prev.ansNorm) {
+          const prevQHasNewAns = hasWord(prev.qNorm, cand.ansNorm) || (cand.aTokens.length > 0 && cand.aTokens.every(t => hasWord(prev.qNorm, t)));
+          const newQHasPrevAns = hasWord(cand.qNorm, prev.ansNorm) || (prev.aTokens.length > 0 && prev.aTokens.every(t => hasWord(cand.qNorm, t)));
+          if (prevQHasNewAns && newQHasPrevAns) {
+            return true;
+          }
+        }
+
+        // 2. Same answer + overlapping core subject keywords
+        if (cand.ansNorm && cand.ansNorm === prev.ansNorm && cand.qTokens.length && prev.qTokens.length) {
+          let sharedQ = 0;
+          const prevQSet = new Set(prev.qTokens);
+          for (const t of cand.qTokens) {
+            if (prevQSet.has(t)) sharedQ++;
+          }
+          if (sharedQ >= 2 || (sharedQ >= 1 && Math.min(cand.qTokens.length, prev.qTokens.length) <= 4)) {
+            return true;
+          }
+        }
+
+        // 3. High overall concept overlap (paraphrased or reversed fact)
+        if (cand.allTokens.size >= 3 && prev.allTokens.size >= 3) {
+          let inter = 0;
+          for (const t of cand.allTokens) {
+            if (prev.allTokens.has(t)) inter++;
+          }
+          const minSize = Math.min(cand.allTokens.size, prev.allTokens.size);
+          if (inter / minSize >= 0.62) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
     /* ---------------- NON-REPEATING PER-USER CHAPTER QUIZ ENGINE ---------------- */
     function normalizeQuestionTextKey(qText) {
       return String(qText || "")
@@ -9261,7 +9329,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       return `Match UPSC Prelims, SSC CGL & RRB NTPC standard on "${chapter}". Include specific articles, chronology, sites, dynasties, treaties, or UPSC-style 2-statement ("Consider the following statements: 1... 2... Which is/are correct?") questions with close, tricky options. NEVER ask basic school trivia.`;
     }
 
-    async function fetchQuizBatchWithTimeout(sub, chapter, count, seed, avoidList = [], angleHint = "", timeoutMs = 14000, externalSignal = null, preferProvider = "auto") {
+    async function fetchQuizBatchWithTimeout(sub, chapter, count, seed, avoidList = [], angleHint = "", timeoutMs = 10000, externalSignal = null, preferProvider = "auto") {
       const avoidSample = avoidList.slice(-25).map(t => t.slice(0, 70)).join(" | ");
       const subjGuide = getSubjectExamGuidance(sub, chapter);
       const isCA = sub?.id === "ca";
@@ -9275,7 +9343,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         `3. DIFFICULTY MIX: Mix Basic (CHSL/NTPC), Intermediate (CGL Tier-1), and Advance (CGL Tier-2 / 2-statement / chronology).`,
         `4. VERIFIED ACCURACY: Solve & verify math/dates/articles internally BEFORE setting "correct_answer" and "answer" (0-3). Never reference "Option A/B/C/D" in explanation.`,
         `5. Clean Unicode math (÷, ×, √, ², π, →) — zero LaTeX (\\frac, $...$).`,
-        avoidSample ? `6. ANTI-REPEAT: NEVER repeat or paraphrase: [${avoidSample}].` : "",
+        avoidSample ? `6. ANTI-REPEAT & NO FLIPPED PAIRS: NEVER repeat, paraphrase, or ask a reverse-pair (e.g. both "SI unit of Force" and "Newton is unit of what") of: [${avoidSample}].` : `6. NO FLIPPED PAIRS: Every question must test a distinct fact/formula—never ask reverse-pairs.`,
         `7. CRISP EXPLANATION: Keep explanation sharp (1–2 lines): "Concept/Formula: ... • Exam Tip: ..."`,
         `Seed: ${seed}. Reply ONLY with a valid JSON array of ${count} objects:`,
         `[{"q":"...","options":["opt1","opt2","opt3","opt4"],"explanation":"Concept/Formula: ... • Exam Tip: ...","correct_answer":"exact right option text","answer":0,"level":"Basic|Intermediate|Advance"}]`
@@ -9294,7 +9362,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           headers: { "Content-Type": "application/json" },
           signal: ctrl.signal,
           body: JSON.stringify({
-            system: `You are a senior SSC CGL, UPSC Prelims & RRB NTPC paper setter. Generate genuine, high-standard competitive exam MCQs strictly on "${chapter}" (${sub.title}). Zero duplicates, zero wrong answers. Output ONLY a valid JSON array.`,
+            system: `You are a senior SSC CGL, UPSC Prelims & RRB NTPC paper setter. Generate genuine, high-standard competitive exam MCQs strictly on "${chapter}" (${sub.title}). Zero duplicates, zero flipped pairs, zero wrong answers. Output ONLY a valid JSON array.`,
             prompt: compactPrompt,
             temperature: 0.2,
             jsonMode: true,
@@ -9317,15 +9385,13 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
     }
 
     async function openChapterMCQQuiz(sub, chapter, opts = null) {
-      let modal = el("readerModal");
-      if (!modal) {
-        modal = document.createElement("div");
-        modal.id = "readerModal";
-        modal.className = "modal-backdrop";
-        modal.innerHTML = '<div class="modal-card" id="chapterQuizModalBody"></div>';
-        document.body.appendChild(modal);
-      }
-      modal.classList.remove("hidden");
+      const existing = el("readerModal");
+      if (existing) existing.remove();
+      const modal = document.createElement("div");
+      modal.id = "readerModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = '<div class="quiz-modal-box" id="chapterQuizModalBody"></div>';
+      document.body.appendChild(modal);
 
       const host = el("chapterQuizModalBody");
       if (!host) return;
@@ -9342,9 +9408,9 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         <h2 style="margin:12px 0 6px;">🧩 ${escapeHtml(chapter)}</h2>
         <div class="quiz-loader-wrap">
           <div class="quiz-spinner"></div>
-          <div id="quizLoadStatus" style="font-weight:800;font-size:15px;">Building 10 unseen "${escapeHtml(chapter)}" questions... (12%)</div>
-          <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizLoadBarFill" style="width:12%;"></div></div>
-          <div id="quizLoadSub" class="small">Running Gemini + Groq in parallel for ~5s speed...</div>
+          <div id="quizLoadStatus" style="font-weight:800;font-size:15px;">AI generating "${escapeHtml(chapter)}" quiz... (8%)</div>
+          <div class="quiz-load-bar-bg"><div class="quiz-load-bar-fill" id="quizLoadBarFill" style="width:8%;"></div></div>
+          <div id="quizLoadSub" class="small">Generating Basic → Intermediate → Advance questions for "${escapeHtml(chapter)}"...</div>
         </div>
       `;
 
@@ -9369,40 +9435,48 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         const bar = el("quizLoadBarFill");
         const st = el("quizLoadStatus");
         const sb = el("quizLoadSub");
-        if (bar) bar.style.width = `${Math.min(96, pct)}%`;
-        if (st && statusText) st.textContent = `${statusText} (${Math.min(96, Math.round(pct))}%)`;
+        const clamped = Math.min(98, Math.max(8, Math.round(pct)));
+        if (bar) bar.style.width = `${clamped}%`;
+        if (st && statusText) st.textContent = `${statusText} (${clamped}%)`;
         if (sb && subText) sb.textContent = subText;
       };
 
-      let visualPct = 14;
-      let elapsedSec = 0;
+      let visualPct = 8;
+      let targetPct = 88;
+      const startedAt = Date.now();
       loadTimer = setInterval(() => {
         if (cancelled) return clearInterval(loadTimer);
-        elapsedSec += 1;
-        if (visualPct < 92) {
-          visualPct += visualPct < 65 ? 10 : 2.5;
-        }
-        const subMsg = `Crafting 10 unique "${chapter}" exam questions (${elapsedSec}s)...`;
+        const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
+        // Smooth asymptotic easing toward targetPct so progress never freezes
+        visualPct = Math.min(targetPct, visualPct + Math.max(0.6, (targetPct - visualPct) * 0.14));
+        const subMsg = elapsedSec < 4
+          ? `Generating Basic → Intermediate → Advance questions for "${chapter}"...`
+          : `AI is crafting 10 unseen "${chapter}" exam questions (${elapsedSec}s)...`;
         updateLoader(visualPct, `AI generating "${chapter}" quiz...`, subMsg);
-      }, 600);
+      }, 350);
 
       const seenHashes = getSeenQuestionHashes(sub.id, chapter);
-      // Also cross-check Mock Builder seen signatures so questions never repeat across Quiz & Mock
+      // Cross-check Mock Builder seen signatures (normalized to both formats)
       try {
-        const mockSeen = JSON.parse(localStorage.getItem("examdesk_seen_mock_sigs_v1") || "[]");
+        const mockSeen = JSON.parse(localStorage.getItem("examdesk_seen_mock_qs_v1") || "[]");
         if (Array.isArray(mockSeen)) mockSeen.forEach(s => { if (s) seenHashes.add(s); });
       } catch {}
 
       const selectedDeck = [];
       const deckHashes = new Set();
+      const acceptedConcepts = [];
 
       const tryAddUniqueQuestion = (qObj, idx = 0) => {
         if (selectedDeck.length >= 10 || !qObj) return false;
         const norm = normalizeQuizQuestion(qObj, idx);
         if (!norm) return false;
-        const h = normalizeQuestionTextKey(norm.q);
-        if (!h || seenHashes.has(h) || deckHashes.has(h)) return false;
-        deckHashes.add(h);
+        const hSpace = normalizeQuestionTextKey(norm.q);
+        const hCompact = norm.q.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!hSpace || seenHashes.has(hSpace) || seenHashes.has(hCompact) || deckHashes.has(hSpace)) return false;
+        const correctText = norm.options[norm.answer] || "";
+        if (isFlippedOrDuplicateConcept(norm.q, correctText, acceptedConcepts)) return false;
+        deckHashes.add(hSpace);
+        acceptedConcepts.push(buildQuestionConcept(norm.q, correctText));
         selectedDeck.push(norm);
         return true;
       };
@@ -9426,30 +9500,31 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
 
       if (cancelled) return;
 
-      /* 2. Fast ~5s Parallel AI Generation: 2 concurrent 6-Q batches (Gemini + Groq simultaneously) */
+      /* 2. Target 7–10s: 2 parallel batches (Gemini + Groq simultaneously) with distinct focus angles */
       const avoidList = Array.from(seenHashes).slice(-25);
       if (selectedDeck.length < 10 && !cancelled) {
         const needed = 10 - selectedDeck.length;
-        const halfAsk = Math.min(7, Math.ceil(needed / 2) + 1);
+        const halfAsk = Math.min(7, Math.ceil(needed / 2) + 2);
         const seed1 = Math.floor(Math.random() * 10000000);
         const seed2 = seed1 + 4919;
         const angle1 = QUIZ_FOCUS_ANGLES[Math.floor(Math.random() * QUIZ_FOCUS_ANGLES.length)];
         const angle2 = QUIZ_FOCUS_ANGLES[(QUIZ_FOCUS_ANGLES.indexOf(angle1) + 1) % QUIZ_FOCUS_ANGLES.length];
 
         const [b1, b2] = await Promise.all([
-          fetchQuizBatchWithTimeout(sub, chapter, halfAsk, seed1, avoidList, angle1, 13000, abortCtrl.signal, "gemini"),
-          fetchQuizBatchWithTimeout(sub, chapter, halfAsk, seed2, avoidList, angle2, 13000, abortCtrl.signal, "groq")
+          fetchQuizBatchWithTimeout(sub, chapter, halfAsk, seed1, avoidList, angle1, 9500, abortCtrl.signal, "gemini"),
+          fetchQuizBatchWithTimeout(sub, chapter, halfAsk, seed2, avoidList, angle2, 9500, abortCtrl.signal, "groq")
         ]);
         if (!cancelled) {
           [...b1, ...b2].forEach((lq, idx) => tryAddUniqueQuestion(lq, idx));
+          targetPct = selectedDeck.length >= 10 ? 100 : 95;
         }
       }
 
-      /* 3. Silent instant fill if < 10 (no timeout error shown) */
-      for (let fill = 0; fill < 2 && selectedDeck.length < 10 && !cancelled; fill++) {
+      /* 3. Single fast parallel fill if < 10 (keeps total time within 7–10s) */
+      if (selectedDeck.length < 10 && !cancelled) {
         const stillNeeded = 10 - selectedDeck.length;
         const askMore = Math.min(8, stillNeeded + 2);
-        const seed = Math.floor(Math.random() * 10000000) + (fill + 1) * 313;
+        const seed = Math.floor(Math.random() * 10000000) + 773;
         const currentAvoid = [...avoidList, ...selectedDeck.map(x => x.q)];
         const extra = await fetchQuizBatchWithTimeout(
           sub,
@@ -9457,10 +9532,10 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           askMore,
           seed,
           currentAvoid,
-          QUIZ_FOCUS_ANGLES[(fill + 2) % QUIZ_FOCUS_ANGLES.length],
-          13000,
+          QUIZ_FOCUS_ANGLES[Math.floor(Math.random() * QUIZ_FOCUS_ANGLES.length)],
+          8000,
           abortCtrl.signal,
-          fill % 2 === 0 ? "auto" : "groq"
+          "auto"
         );
         if (!cancelled && extra.length) {
           extra.forEach((lq, idx) => tryAddUniqueQuestion(lq, idx));
@@ -9492,6 +9567,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         return;
       }
 
+      updateLoader(100, `AI generating "${chapter}" quiz...`, `Ready! Launching ${Math.min(10, selectedDeck.length)} unique questions...`);
       const balancedDeck = sortQuestionsByLevel(selectedDeck.slice(0, 10));
       markQuestionsAsSeen(sub.id, chapter, balancedDeck);
       renderModalQuizQuestions(sub, chapter, balancedDeck, closeModal);
@@ -11193,7 +11269,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       });
       renderMockChapterPicker();
 
-      function validateVerifiedMCQ(rawQ, sectionName, seenSet, idx = 0, caChapters = null) {
+      function validateVerifiedMCQ(rawQ, sectionName, seenSet, idx = 0, caChapters = null, acceptedConcepts = null) {
         const norm = normalizeQuizQuestion(rawQ, idx);
         if (!norm) return null;
         const qClean = cleanMathNotation(norm.q).trim();
@@ -11211,7 +11287,16 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
 
         const sig = qClean.toLowerCase().replace(/[^a-z0-9]/g, "");
         if (!sig || seenSet.has(sig)) return null;
+
+        const correctText = optsClean[norm.answer] || "";
+        if (acceptedConcepts && isFlippedOrDuplicateConcept(qClean, correctText, acceptedConcepts)) {
+          return null;
+        }
+
         seenSet.add(sig);
+        if (acceptedConcepts) {
+          acceptedConcepts.push(buildQuestionConcept(qClean, correctText));
+        }
 
         return {
           subject: sectionName,
@@ -11275,7 +11360,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         }
       }
 
-      async function fetchVerifiedBatch(sectionQuerySub, sectionLabel, batchCount, seenSet, signal, chapterFilterList = [], avoidQuestions = [], preferProvider = "auto") {
+      async function fetchVerifiedBatch(sectionQuerySub, sectionLabel, batchCount, seenSet, signal, chapterFilterList = [], avoidQuestions = [], preferProvider = "auto", angleHint = "", acceptedConcepts = null) {
         if (signal?.aborted || batchCount <= 0) return [];
         const seed = Math.floor(Math.random() * 10000000);
         const isCA = /current\s*affairs|^ca$/i.test(String(sectionQuerySub || "")) || /current\s*affairs|^ca$/i.test(String(sectionLabel || ""));
@@ -11319,16 +11404,16 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           }
         }
 
-        const chapClause = chapterFilterList.length
+        const chapClause = (chapterFilterList.length
           ? ` ONLY from these specific chapters: [${chapterFilterList.join(", ")}]`
-          : "";
+          : "") + (angleHint ? ` (Batch Focus: ${angleHint})` : "");
         const avoidClause = avoidQuestions.length
           ? `\n6. NEVER repeat or paraphrase these recent questions: [${avoidQuestions.slice(-24).join(" | ")}].`
           : "";
         const askCount = Math.min(8, batchCount + 2);
         const promptText = `Generate ${askCount} BRAND-NEW, UNIQUE, EXAM-GRADE SSC CGL / CHSL / RRB NTPC / Group D MCQs strictly for "${sectionQuerySub}"${chapClause}.${caDateRule}
 ACCURACY RULES (MANDATORY — ZERO ERRORS ALLOWED):
-1. Zero childish/school trivia. Mix SSC CHSL/NTPC, CGL Tier-1, and CGL Tier-2/statement-based difficulty with close options.
+1. Zero childish/school trivia. Mix SSC CHSL/NTPC, CGL Tier-1, and CGL Tier-2/statement-based difficulty. NEVER ask flipped/reverse pairs (e.g. never both "SI unit of Force" and "Newton is unit of what").
 2. Solve & verify every calculation, date, Constitutional Article, SI unit, and reasoning pattern BEFORE writing "correct_answer" and "answer" (0-3).
 3. Ensure "correct_answer" matches "options[answer]" verbatim. Never reference "Option A/B/C/D" in explanation.
 4. Use clean Unicode math (x², √, π, ÷, ×, →) — NEVER use $...$ or LaTeX backslashes like \\frac.
@@ -11367,7 +11452,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
 
         const out = [];
         for (let i = 0; i < parsed.length && out.length < batchCount; i++) {
-          const v = validateVerifiedMCQ(parsed[i], sectionLabel, seenSet, i, isCA ? chapterFilterList : null);
+          const v = validateVerifiedMCQ(parsed[i], sectionLabel, seenSet, i, isCA ? chapterFilterList : null, acceptedConcepts);
           if (v) out.push(v);
         }
         return out;
@@ -11467,6 +11552,19 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
           const persistedSigs = loadSeenMockSigs();
           const seenSet = new Set(persistedSigs);
           const avoidList = [];
+          const acceptedConcepts = [];
+          const MOCK_BATCH_ANGLES = [
+            "definitions, laws & core principles",
+            "dates, years, articles & constitutional provisions",
+            "numericals, formulas & calculations",
+            "people, founders, awards & appointments",
+            "geography, locations, rivers & monuments",
+            "chronology, sequences & multi-statement comparisons",
+            "applications, instruments, units & discoveries",
+            "economics, schemes, organizations & headquarters",
+            "history, dynasties, treaties & battles",
+            "miscellaneous high-yield SSC/RRB PYQ traps"
+          ];
           const sectionResults = planSections.map(() => []);
 
           // Small 5-Q chunks across 10 concurrent workers (Gemini + Groq alternating) for 5–20s total build time
@@ -11474,7 +11572,10 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
           let globalBatchIdx = 0;
           planSections.forEach((sec, sIdx) => {
             const localQs = gatherVerifiedLocalQuestions(sec.querySub, sec.name, sec.count, seenSet, sec.chapters);
-            localQs.forEach(x => avoidList.push(x.q.slice(0, 70)));
+            localQs.forEach(x => {
+              avoidList.push(x.q.slice(0, 70));
+              acceptedConcepts.push(buildQuestionConcept(x.q, x.options?.[x.answer] || ""));
+            });
             sectionResults[sIdx].push(...localQs);
             let remaining = sec.count - localQs.length;
             if (remaining <= 0) return;
@@ -11491,8 +11592,9 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
                 chunkChapters = [sec.chapters[ci % sec.chapters.length], sec.chapters[(ci + 1) % sec.chapters.length]].filter((v, idx, a) => a.indexOf(v) === idx);
               }
               const preferProvider = (globalBatchIdx % 2 === 0) ? "gemini" : "groq";
+              const angleHint = MOCK_BATCH_ANGLES[globalBatchIdx % MOCK_BATCH_ANGLES.length];
               globalBatchIdx++;
-              tasks.push({ sIdx, sec, chunkCount, chunkChapters, preferProvider });
+              tasks.push({ sIdx, sec, chunkCount, chunkChapters, preferProvider, angleHint });
             }
           });
 
@@ -11514,7 +11616,9 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
                 mockAbortCtrl.signal,
                 t.chunkChapters,
                 avoidList,
-                t.preferProvider
+                t.preferProvider,
+                t.angleHint,
+                acceptedConcepts
               );
               if (!mockCancelled) {
                 batch.forEach(x => avoidList.push(x.q.slice(0, 70)));
@@ -11551,7 +11655,9 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
                 mockAbortCtrl.signal,
                 u.sec.chapters,
                 avoidList,
-                (idx + pass) % 2 === 0 ? "groq" : "gemini"
+                (idx + pass) % 2 === 0 ? "groq" : "gemini",
+                MOCK_BATCH_ANGLES[(idx + pass + 5) % MOCK_BATCH_ANGLES.length],
+                acceptedConcepts
               );
               if (!mockCancelled) {
                 extra.forEach(x => avoidList.push(x.q.slice(0, 70)));
