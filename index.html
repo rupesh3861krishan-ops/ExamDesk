@@ -1420,6 +1420,49 @@
       margin-top: 8px;
       font-weight: 600;
     }
+    .chat-msg .ai-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .chat-msg .ai-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: left;
+    }
+    .chat-msg .ai-table th {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    body.dark .chat-msg .ai-table th {
+      background: rgba(147, 197, 253, 0.12);
+    }
+    .chat-msg .ai-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .chat-msg .ai-table tr:last-child td { border-bottom: none; }
+    .chat-msg .ai-blockquote {
+      border-left: 3px solid var(--blue);
+      background: rgba(37, 99, 235, 0.06);
+      padding: 7px 11px;
+      margin: 6px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+    }
+    body.dark .chat-msg .ai-blockquote {
+      background: rgba(147, 197, 253, 0.1);
+    }
     .chat-msg .msg-meta { font-size: 11px; opacity: 0.75; margin-bottom: 5px; font-weight: 700; }
     .chat-chips { display: flex; gap: 8px; flex-wrap: wrap; }
     .chat-chips button {
@@ -4186,39 +4229,74 @@
       let inUl = false;
       let inOl = false;
 
+      const formatInline = (str) => {
+        return str
+          .replace(/`([^`]+)`/g, '<code style="background:rgba(148,163,184,0.2);padding:2px 5px;border-radius:4px;">$1</code>')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+      };
+
       const closeLists = () => {
         if (inUl) { html += '</ul>'; inUl = false; }
         if (inOl) { html += '</ol>'; inOl = false; }
       };
 
-      for (let line of lines) {
+      const isTableRow = (s) => /^\|.*\|$/.test(s.trim());
+      const isTableSep = (s) => /^\|\s*[:\-\s|]+\|$/.test(s.trim()) && s.includes('-');
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
         const trimmed = line.trim();
-        if (/^#{1,3}\s+/.test(trimmed)) {
+
+        // Markdown table block
+        if (isTableRow(trimmed) && i + 1 < lines.length && isTableSep(lines[i + 1])) {
           closeLists();
-          html += `<div class="ai-heading">${trimmed.replace(/^#{1,3}\s+/, '')}</div>`;
+          const parseCells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => formatInline(c.trim()));
+          const headers = parseCells(trimmed);
+          i += 2;
+          let tableHtml = '<div class="ai-table-wrap"><table class="ai-table"><thead><tr>' +
+            headers.map(h => `<th>${h}</th>`).join('') +
+            '</tr></thead><tbody>';
+          while (i < lines.length && isTableRow(lines[i])) {
+            const cells = parseCells(lines[i]);
+            tableHtml += '<tr>' + headers.map((_, idx) => `<td>${cells[idx] ?? ''}</td>`).join('') + '</tr>';
+            i++;
+          }
+          i--;
+          tableHtml += '</tbody></table></div>';
+          html += tableHtml;
+          continue;
+        }
+
+        if (/^---+$/.test(trimmed)) {
+          closeLists();
+          continue;
+        } else if (/^#{1,4}\s+/.test(trimmed)) {
+          closeLists();
+          html += `<div class="ai-heading">${formatInline(trimmed.replace(/^#{1,4}\s+/, ''))}</div>`;
+        } else if (/^&gt;\s?/.test(trimmed)) {
+          closeLists();
+          html += `<div class="ai-blockquote">${formatInline(trimmed.replace(/^&gt;\s?/, ''))}</div>`;
         } else if (/^[-*•]\s+/.test(trimmed)) {
           if (inOl) { html += '</ol>'; inOl = false; }
           if (!inUl) { html += '<ul>'; inUl = true; }
-          html += `<li>${trimmed.replace(/^[-*•]\s+/, '')}</li>`;
+          html += `<li>${formatInline(trimmed.replace(/^[-*•]\s+/, ''))}</li>`;
         } else if (/^\d+\.\s+/.test(trimmed)) {
           if (inUl) { html += '</ul>'; inUl = false; }
           if (!inOl) { html += '<ol>'; inOl = true; }
-          html += `<li>${trimmed.replace(/^\d+\.\s+/, '')}</li>`;
+          html += `<li>${formatInline(trimmed.replace(/^\d+\.\s+/, ''))}</li>`;
         } else {
           closeLists();
           if (trimmed === '') {
             html += '<div style="height:6px;"></div>';
-          } else if (/^(Final Answer|Answer|Exam Hack|Memory Trick|Shortcut):/i.test(trimmed)) {
-            html += `<div class="ai-highlight-box">${line}</div>`;
+          } else if (/^(Final Answer|Answer|Exam Hack|Memory Trick|Shortcut|Key Takeaway):/i.test(trimmed)) {
+            html += `<div class="ai-highlight-box">${formatInline(line)}</div>`;
           } else {
-            html += `<div>${line}</div>`;
+            html += `<div>${formatInline(line)}</div>`;
           }
         }
       }
       closeLists();
-
-      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      html = html.replace(/`([^`]+)`/g, '<code style="background:rgba(148,163,184,0.2);padding:2px 5px;border-radius:4px;">$1</code>');
       return html;
     }
 
@@ -6010,20 +6088,21 @@ Strict rule: Use only verified facts and live search context; never invent dates
         }
       }, 1000);
 
-      const systemPrompt = `You are ExamDesk AI, a sharp, student-friendly academic tutor for Indian SSC (CGL, CHSL, MTS, CPO, GD) and Railway (RRB NTPC, Group D, ALP, Technician) exams across all 8 subjects: Maths, Reasoning, English, General Awareness, General Science, Static GK, Current Affairs, and Computer Knowledge.
+      const systemPrompt = `You are ExamDesk AI, a crisp, ChatGPT/Gemini-style academic tutor for Indian SSC (CGL, CHSL, MTS, CPO, GD) and Railway (RRB NTPC, Group D, ALP, Technician) exams across Maths, Reasoning, English, General Awareness, General Science, Static GK, Current Affairs, and Computer Knowledge.
 
-HOW TO ANSWER (CRITICAL):
-1. Lead directly with the answer or core concept—never waste lines on greetings, self-introductions, ads, motivational speeches, or repeating the question.
-2. Match structure to what the student actually asked:
-   - Single doubt / question: give the direct answer + clear step-by-step logic/calculation + 1 brief exam tip if useful. Do NOT dump a full chapter lesson for a 1-question doubt.
-   - Chapter notes / revision request: organize cleanly with short ### headings, bullet points, bold key terms, and compact Markdown comparison tables where helpful.
-   - Maths & Reasoning: use direct, fast exam shortcuts (avoid unnecessary x-algebra), show clean numbered steps, and verify every calculation.
-   - English: state the rule, show right vs. wrong examples, and highlight common error traps.
-   - GA / Static GK / GS / Computer: prioritize high-yield exam facts (dates, articles, SI units, full forms, tables) without textbook fluff.
-   - Current Affairs: use only verified facts/dates from the requested period and attached search context; if live verification is limited, say so honestly.
-   - Practice / Quiz: provide 4 options (A–D). Label newly created questions as "Exam-Style Practice" and use "PYQ" ONLY if the exam/year is genuinely verifiable.
-3. STRICT ACCURACY: Never invent dates, articles, awards, rankings, formulas, or fake PYQs. If uncertain, state clearly what is verified instead of guessing.
-4. FORMATTING: Keep responses clean and mobile-readable. Avoid horizontal rules (---), walls of text, excessive emojis, and raw LaTeX delimiters (\\(, \\), \\frac{}, \\boxed{}). Use clean Unicode math symbols (÷, ×, =, √, ², %, →).`;
+RESPONSE STRUCTURE & STYLE (MANDATORY):
+1. Lead immediately with the direct answer or key takeaway in 1-2 crisp lines — zero greetings, zero filler, zero repeating the question.
+2. Format cleanly like Gemini / ChatGPT for fast mobile reading:
+   - Use short ### section headings when covering multiple points or a topic.
+   - Use **bold** for key terms, formulas, articles, and final values.
+   - Use numbered steps (1., 2., 3.) for calculations or sequential logic, and bullet points (-) for facts/rules.
+   - Use compact Markdown tables (| Col 1 | Col 2 |) whenever comparing items, rules, differences, or listing structured facts/formulas.
+3. Match depth to the query:
+   - Single doubt / calculation: Direct Answer -> Step-by-step Shortcut -> 1-line Exam Tip.
+   - Topic / notes / revision: Clean ### sections + bullet points + compact summary table.
+   - Maths & Reasoning: Fast exam shortcuts (avoid unnecessary x-algebra), clean Unicode math (÷, ×, =, √, ², %, →), zero raw LaTeX delimiters.
+   - English: Clear rule + Right vs. Wrong examples + exam trap.
+   - Current Affairs: Only verified facts/dates from the requested period; never invent dates, rankings, or fake PYQs.`;
 
       const isChapterExplain = Boolean(displayLabel);
       const messagesPayload = [
@@ -6053,7 +6132,8 @@ HOW TO ANSWER (CRITICAL):
               prompt: finalPrompt,
               temperature: 0.2,
               useSearch: needsLiveSearch,
-              caSearchQuery: finalCaQuery
+              caSearchQuery: finalCaQuery,
+              preferProvider: needsLiveSearch ? "gemini" : "auto"
             })
           });
           const data = await res.json().catch(() => ({}));
@@ -6092,9 +6172,10 @@ HOW TO ANSWER (CRITICAL):
       let reply = "";
       const activeProviders = needsLiveSearch ? [aiProviders[0]] : aiProviders;
       for (let round = 0; round < 2 && !reply; round++) {
-        for (const provider of activeProviders) {
+        for (let pIdx = 0; pIdx < activeProviders.length; pIdx++) {
+          const provider = activeProviders[pIdx];
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 60000);
+          const timer = setTimeout(() => controller.abort(), pIdx === 0 ? 22000 : 18000);
           try {
             const out = await provider(controller.signal);
             clearTimeout(timer);
@@ -6105,9 +6186,9 @@ HOW TO ANSWER (CRITICAL):
           } catch {
             clearTimeout(timer);
           }
-          await sleep(800);
+          await sleep(250);
         }
-        if (!reply && round === 0) await sleep(1500);
+        if (!reply && round === 0) await sleep(500);
       }
 
       clearInterval(thinkingTimer);
@@ -11197,10 +11278,10 @@ HOW TO ANSWER (CRITICAL):
         } catch { return []; }
       }
       function saveSeenMockSigs(sigsArr) {
-        try { localStorage.setItem(MOCK_SEEN_STORAGE_KEY, JSON.stringify(sigsArr.slice(-500))); } catch {}
+        try { localStorage.setItem(MOCK_SEEN_STORAGE_KEY, JSON.stringify(sigsArr.slice(-1500))); } catch {}
       }
 
-      async function fetchWithHardTimeout(url, options = {}, timeoutMs = 18000, externalSignal = null) {
+      async function fetchWithHardTimeout(url, options = {}, timeoutMs = 22000, externalSignal = null) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         const onExtAbort = () => ctrl.abort();
@@ -11216,7 +11297,7 @@ HOW TO ANSWER (CRITICAL):
         }
       }
 
-      async function fetchVerifiedBatch(sectionQuerySub, sectionLabel, batchCount, seenSet, signal, chapterFilterList = [], avoidQuestions = []) {
+      async function fetchVerifiedBatch(sectionQuerySub, sectionLabel, batchCount, seenSet, signal, chapterFilterList = [], avoidQuestions = [], preferProvider = "auto") {
         if (signal?.aborted || batchCount <= 0) return [];
         const seed = Math.floor(Math.random() * 10000000);
         const isCA = /current\s*affairs|^ca$/i.test(String(sectionQuerySub || "")) || /current\s*affairs|^ca$/i.test(String(sectionLabel || ""));
@@ -11264,16 +11345,18 @@ HOW TO ANSWER (CRITICAL):
           ? ` ONLY from these specific chapters: [${chapterFilterList.join(", ")}]`
           : "";
         const avoidClause = avoidQuestions.length
-          ? `\n6. NEVER repeat or paraphrase these recent questions: [${avoidQuestions.slice(-16).join(" | ")}].`
+          ? `\n6. NEVER repeat or paraphrase these recent questions: [${avoidQuestions.slice(-18).join(" | ")}].`
           : "";
-        const promptText = `Generate ${batchCount} BRAND-NEW, AUTHENTIC SSC CGL / CHSL / RRB NTPC / Group D exam MCQs strictly for "${sectionQuerySub}"${chapClause}.${caDateRule}
+        // Request +2 buffer questions so strict validation still yields exact batchCount in 1 fast wave
+        const askCount = Math.min(12, batchCount + 2);
+        const promptText = `Generate ${askCount} BRAND-NEW, UNIQUE, AUTHENTIC SSC CGL / CHSL / RRB NTPC / Group D exam MCQs strictly for "${sectionQuerySub}"${chapClause}.${caDateRule}
 ACCURACY RULES (MANDATORY — ZERO ERRORS ALLOWED):
 1. Solve and double-check every math calculation, date, Constitutional Article, science formula, and reasoning pattern BEFORE writing "correct_answer" and "answer" (0-3).
 2. Ensure all 4 options are distinct, plausible, and the EXACT verbatim "correct_answer" text appears inside "options[answer]" (0-indexed: 0, 1, 2, or 3).
 3. Double-check that your explanation's final answer matches "correct_answer" and "options[answer]" 100%. Never reference "Option A/B/C/D" in the explanation text — state the actual value/name.
 4. Use clean Unicode math (x², √, π, ÷, ×) — NEVER use $...$ or LaTeX backslashes like \\frac.
 5. Keep explanation crisp (1–2 sentences) proving why the answer is right.${avoidClause}
-Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1","opt2","opt3","opt4"],"correct_answer":"exact right option text","answer":0,"explanation":"Concept/Step: ..."}]`;
+Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":"...","options":["opt1","opt2","opt3","opt4"],"correct_answer":"exact right option text","answer":0,"explanation":"Concept/Step: ..."}]`;
 
         let parsed = [];
         try {
@@ -11281,34 +11364,20 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              system: "You are a senior SSC / RRB exam paper setter. Zero wrong questions, zero wrong options, and zero outdated current affairs allowed. Output ONLY a valid JSON array.",
-              temperature: 0.1,
+              system: "You are a senior SSC / RRB exam paper setter. Zero wrong questions, zero wrong options, zero duplicates, and zero outdated current affairs allowed. Output ONLY a valid JSON array.",
+              temperature: 0.2,
               prompt: promptText,
               jsonMode: true,
               useSearch: isCA,
-              caSearchQuery
+              caSearchQuery,
+              preferProvider: isCA ? "gemini" : preferProvider
             })
-          }, 60000, signal);
+          }, 22000, signal);
           if (res.ok) {
             const data = await res.json();
             parsed = extractJsonQuestionsArray(data?.text || "");
           }
         } catch {}
-
-        // Only fall back to Pollinations for non-CA subjects (never fabricate fake live Current Affairs)
-        if (!parsed.length && !isCA && !signal?.aborted) {
-          try {
-            const res = await fetchWithHardTimeout("https://text.pollinations.ai/openai", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }], temperature: 0.1, seed })
-            }, 45000, signal);
-            if (res.ok) {
-              const data = await res.json();
-              parsed = extractJsonQuestionsArray(data?.choices?.[0]?.message?.content || "");
-            }
-          } catch {}
-        }
 
         const out = [];
         for (let i = 0; i < parsed.length && out.length < batchCount; i++) {
@@ -11368,15 +11437,15 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
         if (loaderTitle) loaderTitle.textContent = `Building Custom Mock (${totalCount} Qs)`;
 
         let secs = 0;
-        let currentPct = 8;
-        let targetPct = 35;
-        let activeStepLabel = "Preparing verified question batches...";
+        let currentPct = 10;
+        let targetPct = 40;
+        let activeStepLabel = "Generating verified questions across all AI keys...";
         const buildStartedAt = Date.now();
         if (loaderFill) {
           loaderFill.style.transition = "width 0.35s ease";
-          loaderFill.style.width = "8%";
+          loaderFill.style.width = "10%";
         }
-        if (loaderPct) loaderPct.textContent = "8%";
+        if (loaderPct) loaderPct.textContent = "10%";
         if (loaderStep) loaderStep.textContent = activeStepLabel;
         if (loaderElapsed) loaderElapsed.textContent = "0s";
 
@@ -11385,13 +11454,13 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
           if (loaderElapsed) loaderElapsed.textContent = `${secs}s`;
           if (currentPct < targetPct) {
             const gap = targetPct - currentPct;
-            currentPct = Math.min(targetPct, currentPct + Math.max(0.8, gap * 0.16));
+            currentPct = Math.min(targetPct, currentPct + Math.max(1.0, gap * 0.2));
             const shown = Math.round(currentPct);
             if (loaderFill) loaderFill.style.width = `${shown}%`;
             if (loaderPct) loaderPct.textContent = `${shown}%`;
           }
           if (loaderStep) loaderStep.textContent = activeStepLabel;
-        }, 350);
+        }, 300);
 
         let mockCancelled = false;
         const mockAbortCtrl = new AbortController();
@@ -11409,95 +11478,107 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
 
         let finalQs = [];
         try {
-        const persistedSigs = loadSeenMockSigs();
-        const seenSet = new Set(persistedSigs);
-        const avoidList = [];
-        const sectionResults = planSections.map(() => []);
+          const persistedSigs = loadSeenMockSigs();
+          const seenSet = new Set(persistedSigs);
+          const avoidList = [];
+          const sectionResults = planSections.map(() => []);
 
-        // Build compact micro-batches (max 8 Qs per request) so Vercel never hits 10s timeout even for 3+ chapters
-        const tasks = [];
-        planSections.forEach((sec, sIdx) => {
-          const localQs = gatherVerifiedLocalQuestions(sec.querySub, sec.name, sec.count, seenSet, sec.chapters);
-          localQs.forEach(x => avoidList.push(x.q.slice(0, 70)));
-          sectionResults[sIdx].push(...localQs);
-          let remaining = sec.count - localQs.length;
-          if (remaining <= 0) return;
-
-          const MAX_CHUNK = 8;
-          const numChunks = Math.ceil(remaining / MAX_CHUNK);
-          for (let ci = 0; ci < numChunks; ci++) {
-            const chunkCount = Math.min(MAX_CHUNK, remaining - ci * MAX_CHUNK);
-            // Distribute selected chapters cleanly across chunks so every chapter is covered without huge prompts
-            let chunkChapters = sec.chapters;
-            if (sec.chapters.length > numChunks) {
-              const perCh = Math.ceil(sec.chapters.length / numChunks);
-              chunkChapters = sec.chapters.slice(ci * perCh, (ci + 1) * perCh);
-            } else if (sec.chapters.length > 1 && numChunks > 1) {
-              chunkChapters = [sec.chapters[ci % sec.chapters.length], sec.chapters[(ci + 1) % sec.chapters.length]].filter((v, idx, a) => a.indexOf(v) === idx);
-            }
-            tasks.push({ sIdx, sec, chunkCount, chunkChapters });
-          }
-        });
-
-        const totalTasks = Math.max(1, tasks.length);
-        let doneTasks = 0;
-        const CONCURRENCY = 3;
-        let nextTaskIdx = 0;
-
-        const runWorker = async () => {
-          while (!mockCancelled && nextTaskIdx < tasks.length) {
-            const t = tasks[nextTaskIdx++];
-            activeStepLabel = `Generating ${t.sec.name} (${doneTasks + 1}/${totalTasks} batches)...`;
-            targetPct = Math.min(92, Math.round(((doneTasks + 0.85) / totalTasks) * 84) + 8);
-            const batch = await fetchVerifiedBatch(
-              t.sec.querySub,
-              t.sec.name,
-              t.chunkCount,
-              seenSet,
-              mockAbortCtrl.signal,
-              t.chunkChapters,
-              avoidList
-            );
-            if (!mockCancelled) {
-              batch.forEach(x => avoidList.push(x.q.slice(0, 70)));
-              sectionResults[t.sIdx].push(...batch);
-              doneTasks++;
-              currentPct = Math.max(currentPct, Math.min(93, Math.round((doneTasks / totalTasks) * 84) + 8));
-              targetPct = Math.min(95, currentPct + 8);
-              if (loaderFill) loaderFill.style.width = `${Math.round(currentPct)}%`;
-              if (loaderPct) loaderPct.textContent = `${Math.round(currentPct)}%`;
-              activeStepLabel = `Verified ${sectionResults.reduce((a, b) => a + b.length, 0)} / ${totalCount} questions...`;
-            }
-          }
-        };
-
-        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, () => runWorker()));
-
-        // One quick top-up pass if any section came up slightly short due to strict answer/recency filtering
-        if (!mockCancelled) {
-          const topUps = [];
+          // Split into parallel batches (max 9 Qs each) alternating Gemini & Groq so all 10 keys work together
+          const tasks = [];
+          let globalBatchIdx = 0;
           planSections.forEach((sec, sIdx) => {
-            const missing = sec.count - sectionResults[sIdx].length;
-            if (missing > 0) {
-              topUps.push({ sIdx, sec, missing: Math.min(10, missing) });
+            const localQs = gatherVerifiedLocalQuestions(sec.querySub, sec.name, sec.count, seenSet, sec.chapters);
+            localQs.forEach(x => avoidList.push(x.q.slice(0, 70)));
+            sectionResults[sIdx].push(...localQs);
+            let remaining = sec.count - localQs.length;
+            if (remaining <= 0) return;
+
+            const MAX_CHUNK = 9;
+            const numChunks = Math.ceil(remaining / MAX_CHUNK);
+            for (let ci = 0; ci < numChunks; ci++) {
+              const chunkCount = Math.min(MAX_CHUNK, remaining - ci * MAX_CHUNK);
+              let chunkChapters = sec.chapters;
+              if (sec.chapters.length > numChunks) {
+                const perCh = Math.ceil(sec.chapters.length / numChunks);
+                chunkChapters = sec.chapters.slice(ci * perCh, (ci + 1) * perCh);
+              } else if (sec.chapters.length > 1 && numChunks > 1) {
+                chunkChapters = [sec.chapters[ci % sec.chapters.length], sec.chapters[(ci + 1) % sec.chapters.length]].filter((v, idx, a) => a.indexOf(v) === idx);
+              }
+              const preferProvider = (globalBatchIdx % 2 === 0) ? "gemini" : "groq";
+              globalBatchIdx++;
+              tasks.push({ sIdx, sec, chunkCount, chunkChapters, preferProvider });
             }
           });
-          if (topUps.length) {
-            activeStepLabel = "Completing remaining questions...";
-            await Promise.all(topUps.map(async (u) => {
-              const extra = await fetchVerifiedBatch(u.sec.querySub, u.sec.name, u.missing, seenSet, mockAbortCtrl.signal, u.sec.chapters, avoidList);
-              if (!mockCancelled) sectionResults[u.sIdx].push(...extra);
-            }));
+
+          const totalTasks = Math.max(1, tasks.length);
+          let doneTasks = 0;
+          const CONCURRENCY = 5;
+          let nextTaskIdx = 0;
+
+          const runWorker = async () => {
+            while (!mockCancelled && nextTaskIdx < tasks.length) {
+              const t = tasks[nextTaskIdx++];
+              activeStepLabel = `Generating ${t.sec.name} (${doneTasks + 1}/${totalTasks} parallel batches)...`;
+              targetPct = Math.min(92, Math.round(((doneTasks + 0.85) / totalTasks) * 82) + 10);
+              const batch = await fetchVerifiedBatch(
+                t.sec.querySub,
+                t.sec.name,
+                t.chunkCount,
+                seenSet,
+                mockAbortCtrl.signal,
+                t.chunkChapters,
+                avoidList,
+                t.preferProvider
+              );
+              if (!mockCancelled) {
+                batch.forEach(x => avoidList.push(x.q.slice(0, 70)));
+                sectionResults[t.sIdx].push(...batch);
+                doneTasks++;
+                currentPct = Math.max(currentPct, Math.min(93, Math.round((doneTasks / totalTasks) * 82) + 10));
+                targetPct = Math.min(96, currentPct + 8);
+                if (loaderFill) loaderFill.style.width = `${Math.round(currentPct)}%`;
+                if (loaderPct) loaderPct.textContent = `${Math.round(currentPct)}%`;
+                activeStepLabel = `Verified ${sectionResults.reduce((a, b) => a + b.length, 0)} / ${totalCount} questions...`;
+              }
+            }
+          };
+
+          await Promise.all(Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, () => runWorker()));
+
+          // Fast top-up only if any section is still short after buffered wave
+          if (!mockCancelled) {
+            const topUps = [];
+            planSections.forEach((sec, sIdx) => {
+              const missing = sec.count - sectionResults[sIdx].length;
+              if (missing > 0) {
+                topUps.push({ sIdx, sec, missing: Math.min(10, missing) });
+              }
+            });
+            if (topUps.length) {
+              activeStepLabel = "Completing remaining questions...";
+              await Promise.all(topUps.map(async (u, idx) => {
+                const extra = await fetchVerifiedBatch(
+                  u.sec.querySub,
+                  u.sec.name,
+                  u.missing,
+                  seenSet,
+                  mockAbortCtrl.signal,
+                  u.sec.chapters,
+                  avoidList,
+                  idx % 2 === 0 ? "groq" : "gemini"
+                );
+                if (!mockCancelled) sectionResults[u.sIdx].push(...extra);
+              }));
+            }
           }
-        }
 
-        planSections.forEach((sec, sIdx) => {
-          finalQs.push(...sectionResults[sIdx].slice(0, sec.count));
-        });
+          planSections.forEach((sec, sIdx) => {
+            finalQs.push(...sectionResults[sIdx].slice(0, sec.count));
+          });
 
-        if (finalQs.length) {
-          saveSeenMockSigs(Array.from(seenSet));
-        }
+          if (finalQs.length) {
+            saveSeenMockSigs(Array.from(seenSet));
+          }
         } catch (mockErr) {
           console.error("Custom Mock build error:", mockErr);
         } finally {
@@ -11513,7 +11594,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
         setTimeout(() => {
           loaderBox?.classList.add("hidden");
           if (btn) { btn.disabled = false; btn.textContent = "🚀 Start Custom Mock →"; }
-        }, finalQs.length ? 260 : 0);
+        }, finalQs.length ? 220 : 0);
 
         if (!finalQs.length) {
           if (statusEl) statusEl.textContent = "Could not load questions right now. Please try again in a moment.";
