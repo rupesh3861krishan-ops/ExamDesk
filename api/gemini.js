@@ -1,15 +1,18 @@
 // ExamDesk Vercel Serverless Function — place at: api/gemini.js
-// Rotates across ALL Gemini keys (Primary + Native Google Search Grounding)
-// and ALL Groq keys (Automatic Fallback + Live Google News RSS for CA)
-//
-// Add in Vercel -> Settings -> Environment Variables (never hardcode keys in GitHub!):
-//   GEMINI_API_KEYS = key1,key2,key3,key4,key5   (or GEMINI_API_KEY / GEMINI_API_KEY_1..5)
-//   GROQ_API_KEYS   = gsk_1,gsk_2,gsk_3,gsk_4,gsk_5 (or GROQ_API_KEY / GROQ_API_KEY_1..5)
+// Primary: Google Gemini (gemini-3.5-flash-lite, gemini-3.8-flash + auto-discovery of live models)
+// Fallback: Groq (auto-discovers live available models from Groq /models API) + Live Google News RSS for CA
+// Env Vars in Vercel: GEMINI_API_KEYS (or GEMINI_API_KEY) & GROQ_API_KEYS (or GROQ_API_KEY)
 
 export const maxDuration = 60;
 
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+const DEFAULT_GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const DEFAULT_GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+
+let cachedGeminiModels = null;
+let cachedGeminiAt = 0;
+let cachedGroqModels = null;
+let cachedGroqAt = 0;
+const MODEL_CACHE_MS = 60 * 60 * 1000;
 
 function collectEnvKeys(baseNames, numberedPrefix) {
   const out = [];
@@ -33,6 +36,74 @@ function collectEnvKeys(baseNames, numberedPrefix) {
     addRaw(process.env[`${numberedPrefix}${i}`]);
   }
   return out;
+}
+
+async function discoverLiveGeminiModels(apiKey) {
+  if (cachedGeminiModels && Date.now() - cachedGeminiAt < MODEL_CACHE_MS) {
+    return cachedGeminiModels;
+  }
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) return DEFAULT_GEMINI_MODELS;
+    const data = await r.json().catch(() => ({}));
+    const list = (data?.models || [])
+      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+      .map(m => String(m.name || "").replace(/^models\//, ""))
+      .filter(n => n && !/(embedding|imagen|veo|tts|audio|robotics|computer-use)/i.test(n));
+
+    if (!list.length) return DEFAULT_GEMINI_MODELS;
+    list.sort((a, b) => {
+      const score = (s) => {
+        if (/flash/i.test(s) && !/thinking|preview-tts/i.test(s)) return 0;
+        if (/pro/i.test(s)) return 1;
+        return 2;
+      };
+      return score(a) - score(b);
+    });
+    cachedGeminiModels = Array.from(new Set([...DEFAULT_GEMINI_MODELS.filter(m => list.includes(m)), ...list])).slice(0, 5);
+    cachedGeminiAt = Date.now();
+    return cachedGeminiModels;
+  } catch {
+    return DEFAULT_GEMINI_MODELS;
+  }
+}
+
+async function discoverLiveGroqModels(groqKey) {
+  if (cachedGroqModels && Date.now() - cachedGroqAt < MODEL_CACHE_MS) {
+    return cachedGroqModels;
+  }
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { "Authorization": `Bearer ${groqKey}` },
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    if (!r.ok) return DEFAULT_GROQ_MODELS;
+    const data = await r.json().catch(() => ({}));
+    const list = (data?.data || [])
+      .map(m => String(m?.id || "").trim())
+      .filter(id => id && !/(whisper|guard|tts|playai|orpheus|embed|safeguard|prompt-guard)/i.test(id));
+
+    if (!list.length) return DEFAULT_GROQ_MODELS;
+    list.sort((a, b) => {
+      const score = (s) => {
+        if (/llama.*70b|llama-4|qwen.*32b|gpt-oss-120b/i.test(s)) return 0;
+        if (/llama|qwen|gpt-oss|deepseek|mixtral/i.test(s)) return 1;
+        return 2;
+      };
+      return score(a) - score(b);
+    });
+    cachedGroqModels = list.slice(0, 5);
+    cachedGroqAt = Date.now();
+    return cachedGroqModels;
+  } catch {
+    return DEFAULT_GROQ_MODELS;
+  }
 }
 
 async function fetchGoogleNewsRssSnippets(queryStr) {
@@ -103,7 +174,6 @@ export default async function handler(req, res) {
   );
 
   if (!geminiKeys.length && !groqKeys.length) {
-    console.error("[ExamDesk /api/gemini] No GEMINI or GROQ keys found in Vercel env.");
     return res.status(500).json({ error: "Missing API keys in Vercel environment variables." });
   }
 
@@ -150,7 +220,7 @@ export default async function handler(req, res) {
     const errors = [];
 
     // -------------------------------------------------------------------------
-    // 1. PRIMARY: ALL GEMINI KEYS (Random rotation + full failover across all keys)
+    // 1. PRIMARY: GOOGLE GEMINI (Live models + auto-discovery fallback)
     // -------------------------------------------------------------------------
     const callGemini = async (apiKey, model, enableSearch) => {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -158,9 +228,6 @@ export default async function handler(req, res) {
         temperature,
         maxOutputTokens: jsonMode ? 4096 : 2500
       };
-      if (model.startsWith("gemini-2.5")) {
-        generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      }
 
       const payload = {
         contents: [{ role: "user", parts: [{ text: userPromptText }] }],
@@ -200,10 +267,14 @@ export default async function handler(req, res) {
     };
 
     if (geminiKeys.length) {
+      let geminiModels = cachedGeminiModels || DEFAULT_GEMINI_MODELS;
+      let discoveredGemini = Boolean(cachedGeminiModels);
       const startKeyIdx = Math.floor(Math.random() * geminiKeys.length);
+
       for (let kOff = 0; kOff < geminiKeys.length; kOff++) {
         const apiKey = geminiKeys[(startKeyIdx + kOff) % geminiKeys.length];
-        for (const model of GEMINI_MODELS) {
+        for (let mIdx = 0; mIdx < geminiModels.length; mIdx++) {
+          const model = geminiModels[mIdx];
           const attempt = await callGemini(apiKey, model, useSearch);
           if (attempt.ok) {
             return res.status(200).json({
@@ -214,6 +285,7 @@ export default async function handler(req, res) {
             });
           }
           errors.push(`gemini[k${(startKeyIdx + kOff) % geminiKeys.length + 1}]/${model}: ${attempt.status} ${attempt.error}`);
+
           if (useSearch && (attempt.status === 400 || attempt.status === 403)) {
             const retryNoSearch = await callGemini(apiKey, model, false);
             if (retryNoSearch.ok) {
@@ -225,14 +297,21 @@ export default async function handler(req, res) {
               });
             }
           }
-          // Move immediately to the next Gemini key on auth/quota error
+
+          if (attempt.status === 404 && !discoveredGemini) {
+            discoveredGemini = true;
+            geminiModels = await discoverLiveGeminiModels(apiKey);
+            mIdx = -1; // Retry immediately with live discovered Gemini models
+            continue;
+          }
+
           if (attempt.status === 401 || attempt.status === 403 || attempt.status === 429) break;
         }
       }
     }
 
     // -------------------------------------------------------------------------
-    // 2. FALLBACK: ALL GROQ KEYS (Random rotation + full failover across all keys)
+    // 2. FALLBACK: GROQ (Live auto-discovered models + RSS for Current Affairs)
     // -------------------------------------------------------------------------
     if (groqKeys.length) {
       let groqPrompt = prompt;
@@ -243,10 +322,14 @@ export default async function handler(req, res) {
         }
       }
 
+      let groqModels = cachedGroqModels || DEFAULT_GROQ_MODELS;
+      let discoveredGroq = Boolean(cachedGroqModels);
       const startGroqIdx = Math.floor(Math.random() * groqKeys.length);
+
       for (let kOff = 0; kOff < groqKeys.length; kOff++) {
         const groqKey = groqKeys[(startGroqIdx + kOff) % groqKeys.length];
-        for (const model of GROQ_MODELS) {
+        for (let mIdx = 0; mIdx < groqModels.length; mIdx++) {
+          const model = groqModels[mIdx];
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 30000);
           try {
@@ -270,7 +353,14 @@ export default async function handler(req, res) {
             clearTimeout(timeout);
             const data = await apiRes.json().catch(() => ({}));
             if (!apiRes.ok) {
-              errors.push(`groq[k${(startGroqIdx + kOff) % groqKeys.length + 1}]/${model}: ${apiRes.status} ${data?.error?.message || "error"}`);
+              const errMsg = data?.error?.message || `HTTP ${apiRes.status}`;
+              errors.push(`groq[k${(startGroqIdx + kOff) % groqKeys.length + 1}]/${model}: ${apiRes.status} ${errMsg}`);
+              if (apiRes.status === 404 && !discoveredGroq) {
+                discoveredGroq = true;
+                groqModels = await discoverLiveGroqModels(groqKey);
+                mIdx = -1; // Retry immediately with live discovered Groq models
+                continue;
+              }
               if (apiRes.status === 401 || apiRes.status === 403 || apiRes.status === 429) break;
               continue;
             }
