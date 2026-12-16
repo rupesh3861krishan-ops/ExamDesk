@@ -6041,6 +6041,7 @@ HOW TO ANSWER (CRITICAL):
         return false;
       };
 
+      let lastGeminiErr = "";
       const aiProviders = [
         async (signal) => {
           const res = await fetch("/api/gemini", {
@@ -6055,8 +6056,11 @@ HOW TO ANSWER (CRITICAL):
               caSearchQuery: finalCaQuery
             })
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            lastGeminiErr = data?.error ? `HTTP ${res.status}: ${data.error}` : `HTTP ${res.status}`;
+            throw new Error(lastGeminiErr);
+          }
           return (data?.text || "").trim();
         },
         async (signal) => {
@@ -11240,7 +11244,7 @@ HOW TO ANSWER (CRITICAL):
           if (v) collected.push(v);
         }
 
-        if ((bankKey === "General Awareness" || bankKey === "General Science") && Array.isArray(PYQ_STARTERS)) {
+        if ((bankKey === "General Awareness" || bankKey === "General Science") && typeof PYQ_STARTERS !== "undefined" && Array.isArray(PYQ_STARTERS)) {
           for (let i = 0; i < PYQ_STARTERS.length && collected.length < needed; i++) {
             const p = PYQ_STARTERS[i];
             const v = validateVerifiedMCQ({ q: p.q, options: p.opts, answer: p.ans, explanation: p.exp }, sectionLabel, seenSet, i);
@@ -11468,6 +11472,8 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
           };
         }
 
+        let finalQs = [];
+        try {
         const persistedSigs = loadSeenMockSigs();
         const seenSet = new Set(persistedSigs);
         const avoidList = [];
@@ -11550,7 +11556,6 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
           }
         }
 
-        const finalQs = [];
         planSections.forEach((sec, sIdx) => {
           finalQs.push(...sectionResults[sIdx].slice(0, sec.count));
         });
@@ -11567,8 +11572,11 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
         } else if (finalQs.length) {
           saveSeenMockSigs(Array.from(seenSet));
         }
-
-        clearInterval(loadTimer);
+        } catch (mockErr) {
+          console.error("Custom Mock build error:", mockErr);
+        } finally {
+          clearInterval(loadTimer);
+        }
         if (mockCancelled) return;
 
         if (finalQs.length) {
@@ -11582,7 +11590,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
         }, finalQs.length ? 260 : 0);
 
         if (!finalQs.length) {
-          if (statusEl) statusEl.textContent = "Could not fetch verified live questions right now. Please check your /api/gemini deployment and try again.";
+          if (statusEl) statusEl.textContent = "Could not load questions right now. Please try again in a moment.";
           return;
         }
         if (statusEl) statusEl.textContent = "";
