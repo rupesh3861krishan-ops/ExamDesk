@@ -1,149 +1,129 @@
-async function fetchSingleRssQuery(queryText) {
-  if (!queryText) return [];
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3800);
-  try {
-    const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(queryText)}&hl=en-IN&gl=IN&ceid=IN:en`;
-    const r = await fetch(rssUrl, {
-      signal: controller.signal,
-      headers: { "User-Agent": "Mozilla/5.0" }
-    });
-    clearTimeout(timer);
-    if (!r.ok) return [];
-    const xml = await r.text();
-    const items = [];
-    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
-    let m;
-    while ((m = itemRegex.exec(xml)) !== null && items.length < 20) {
-      const block = m[1];
-      const titleM = block.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>|<title>([\s\S]*?)<\/title>/);
-      const dateM = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
-      const title = (titleM?.[1] || titleM?.[2] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
-      const pubDate = (dateM?.[1] || "").trim().slice(0, 16);
-      const low = title.toLowerCase();
-      if (title && !/(bankersadda|adda247|testbook|oliveboard|finology|gktoday|affairscloud|jagran\s*josh)/i.test(low)) {
-        items.push({ title, line: `- ${title}${pubDate ? ` (${pubDate})` : ""}` });
-      }
-    }
-    return items;
-  } catch {
-    clearTimeout(timer);
-    return [];
-  }
-}
+// ExamDesk Vercel Serverless Function — place at: api/gemini.js
+// Required Vercel Environment Variable: GEMINI_API_KEY
+// Uses CommonJS so it works on Vercel even without package.json ("type": "module")
 
-async function fetchVerifiedNewsContext(queryText) {
-  if (!queryText) return "";
-  const queries = String(queryText).split("|").map(q => q.trim()).filter(Boolean).slice(0, 3);
-  if (!queries.length) return "";
-  const results = await Promise.all(queries.map(fetchSingleRssQuery));
-  const seen = new Set();
-  const merged = [];
-  for (const list of results) {
-    for (const it of list) {
-      const key = it.title.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      merged.push(it.line);
-      if (merged.length >= 36) break;
-    }
-    if (merged.length >= 36) break;
-  }
-  return merged.join("\n");
-}
+const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-  if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
-
-  const rawKeys = process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || "";
-  const keys = rawKeys
-    .split(/[\n,;]+/)
-    .map(k => k.trim())
-    .filter(Boolean);
-
-  if (keys.length === 0) {
-    return res.status(503).json({ error: "No Gemini API keys configured" });
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
-  let bodyObj = req.body || {};
-  if (typeof bodyObj === "string") {
-    try { bodyObj = JSON.parse(bodyObj); } catch { bodyObj = {}; }
-  }
-  const { system, prompt, jsonMode = false, caSearchQuery = "" } = bodyObj;
-  if (!prompt) return res.status(400).json({ error: "Missing prompt" });
-
-  let finalPrompt = String(prompt);
-  if (caSearchQuery) {
-    const newsLines = await fetchVerifiedNewsContext(String(caSearchQuery));
-    if (newsLines) {
-      finalPrompt = `${finalPrompt}\n\nLIVE GOOGLE NEWS INDIA HEADLINES FOR REFERENCE (use these together with your verified knowledge of that month/period for SSC & Railway exams; cover all requested categories with real, authentic events and NEVER write "No verified major update in fetched headlines"):\n${newsLines}`;
-    }
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+  if (!apiKey) {
+    return res.status(500).json({ error: "Missing GEMINI_API_KEY in Vercel environment variables." });
   }
 
-  const startIdx = Math.floor(Math.random() * keys.length);
-  const rotatedKeys = keys.map((_, i) => keys[(startIdx + i) % keys.length]);
-  const models = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"];
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const prompt = String(body.prompt || "").trim();
+    const system = String(body.system || "").trim();
+    const temperature = typeof body.temperature === "number" ? body.temperature : 0.2;
+    const jsonMode = Boolean(body.jsonMode);
+    const caSearchQuery = String(body.caSearchQuery || "").trim();
+    const useSearch = Boolean(body.useSearch || caSearchQuery);
 
-  let lastStatus = 429;
-  let lastError = "All Gemini API keys busy";
-
-  for (const model of models) {
-    const genConfig = {
-      thinkingConfig: { thinkingLevel: "minimal" }
-    };
-    if (jsonMode) {
-      genConfig.responseMimeType = "application/json";
+    if (!prompt) {
+      return res.status(400).json({ error: "Prompt is required." });
     }
 
-    const payload = {
-      contents: [{ role: "user", parts: [{ text: finalPrompt }] }],
-      generationConfig: genConfig
-    };
-    if (system) {
-      payload.systemInstruction = { parts: [{ text: String(system) }] };
-    }
+    const todayIST = new Date().toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
 
-    for (const apiKey of rotatedKeys) {
+    const systemInstructionText = useSearch
+      ? [
+          system,
+          `Today's date in India (IST) is ${todayIST}.`,
+          "You have live Google Search enabled via the google_search tool. ALWAYS search the live web for real, verified, up-to-date Indian and global news before answering.",
+          "Never say you lack internet access when Google Search results are available. Focus strictly on high-yield SSC (CGL, CHSL, MTS, GD) & Railway (RRB NTPC, Group D) exam facts: exact names, dates, venues, figures, ministries, awards, treaties, sports winners, and Important Days.",
+          jsonMode ? "Return ONLY a valid raw JSON array with no markdown code fences or extra prose." : ""
+        ].filter(Boolean).join("\n")
+      : system;
+
+    const userPromptText = useSearch && caSearchQuery
+      ? `${prompt}\n\n[Search Focus Keywords: ${caSearchQuery.replace(/\|/g, " ; ")}]`
+      : prompt;
+
+    let lastErr = "Gemini request failed.";
+
+    for (const model of MODELS) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: userPromptText }] }],
+        generationConfig: {
+          temperature,
+          maxOutputTokens: jsonMode ? 4096 : 2500
+        }
+      };
+
+      if (systemInstructionText) {
+        payload.systemInstruction = {
+          parts: [{ text: systemInstructionText }]
+        };
+      }
+
+      if (useSearch) {
+        // Official Gemini native live Google Search grounding (real-time web search)
+        payload.tools = [{ google_search: {} }];
+      } else if (jsonMode) {
+        payload.generationConfig.responseMimeType = "application/json";
+      }
+
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
+      const timeout = setTimeout(() => controller.abort(), 50000);
+
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-        const r = await fetch(url, {
+        const apiRes = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
-        clearTimeout(timer);
+        clearTimeout(timeout);
 
-        const rawText = await r.text();
-        let data = {};
-        try { data = JSON.parse(rawText); } catch {}
-
-        if (r.ok) {
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          if (text.trim()) {
-            return res.status(200).json({ text, model });
-          }
+        const data = await apiRes.json().catch(() => ({}));
+        if (!apiRes.ok) {
+          lastErr = data?.error?.message || `HTTP ${apiRes.status}`;
+          continue;
         }
 
-        lastStatus = r.status || 500;
-        lastError = data?.error?.message || `HTTP ${lastStatus}`;
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const text = parts
+          .map(p => (typeof p?.text === "string" ? p.text : ""))
+          .join("")
+          .trim();
 
-        if (r.status === 404 || r.status === 400) break;
-        if (![429, 403, 500, 502, 503, 504].includes(r.status)) break;
+        if (text) {
+          return res.status(200).json({
+            text,
+            model,
+            grounded: useSearch
+          });
+        }
+        lastErr = "Empty response from Gemini.";
       } catch (err) {
-        clearTimeout(timer);
-        lastStatus = err?.name === "AbortError" ? 504 : 502;
-        lastError = err?.message || "Network error";
+        clearTimeout(timeout);
+        lastErr = err?.name === "AbortError" ? "Gemini request timed out." : String(err?.message || err);
       }
     }
-  }
 
-  return res.status(lastStatus).json({ error: lastError });
-};
+    return res.status(502).json({ error: lastErr });
+  } catch (err) {
+    return res.status(500).json({ error: String(err?.message || err) });
+  }
+}
+
+module.exports = handler;
+module.exports.config = { maxDuration: 60 };
