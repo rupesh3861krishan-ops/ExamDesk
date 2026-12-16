@@ -6094,7 +6094,7 @@ HOW TO ANSWER (CRITICAL):
       for (let round = 0; round < 2 && !reply; round++) {
         for (const provider of activeProviders) {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 45000);
+          const timer = setTimeout(() => controller.abort(), 60000);
           try {
             const out = await provider(controller.signal);
             clearTimeout(timer);
@@ -11030,58 +11030,6 @@ HOW TO ANSWER (CRITICAL):
       });
 
       /* Custom Mock Builder (Subjects + Custom Chapters + Verified Question Pipeline) */
-      const TCS_VERIFIED_BANK = {
-        "Quantitative Aptitude": [
-          { q: "If x + 1/x = 5, what is the value of x² + 1/x²?", options: ["23", "25", "27", "21"], answer: 0, explanation: "Concept: (x + 1/x)² = x² + 1/x² + 2. So x² + 1/x² = 5² − 2 = 23." },
-          { q: "A train 180 m long crosses a pole in 9 seconds. What is its speed in km/h?", options: ["72 km/h", "60 km/h", "80 km/h", "54 km/h"], answer: 0, explanation: "Concept: Speed = 180 / 9 = 20 m/s. Converting to km/h: 20 × (18/5) = 72 km/h." },
-          { q: "The ratio of two numbers is 3 : 4 and their HCF is 7. What is their LCM?", options: ["84", "42", "28", "63"], answer: 0, explanation: "Concept: Numbers are 3×7 = 21 and 4×7 = 28. LCM = 7 × 3 × 4 = 84." },
-          { q: "If an article is sold at ₹720 after a 20% discount, what is its marked price?", options: ["₹900", "₹864", "₹960", "₹850"], answer: 0, explanation: "Concept: SP = 80% of MP ⇒ MP = 720 / 0.80 = ₹900." },
-          { q: "At what rate of simple interest per annum will ₹4,000 amount to ₹5,200 in 3 years?", options: ["10%", "8%", "12%", "15%"], answer: 0, explanation: "Concept: SI = 5200 − 4000 = ₹1,200. Rate = (1200 × 100) / (4000 × 3) = 10%." },
-          { q: "A can complete a work in 12 days and B in 18 days. Working together, in how many days will they finish it?", options: ["7.2 days", "6.5 days", "8 days", "9 days"], answer: 0, explanation: "Concept: Combined 1-day work = 1/12 + 1/18 = 5/36. Total days = 36/5 = 7.2 days." }
-        ],
-        "Reasoning": [
-          { q: "Find the next number in the series: 3, 7, 15, 31, 63, ?", options: ["127", "125", "129", "121"], answer: 0, explanation: "Pattern: Each term is (previous × 2) + 1. So 63 × 2 + 1 = 127." },
-          { q: "If CAT is coded as 24 and DOG is coded as 26, how is BAT coded?", options: ["23", "21", "25", "22"], answer: 0, explanation: "Pattern: Sum of alphabetical positions (A=1..Z=26). B(2) + A(1) + T(20) = 23." },
-          { q: "Pointing to a photograph, Ravi said, 'He is the only son of my grandfather's only son.' How is the person in the photo related to Ravi?", options: ["Himself or Brother", "Father", "Uncle", "Cousin"], answer: 0, explanation: "Logic: Grandfather's only son is Ravi's father; his only son is Ravi himself." },
-          { q: "Which word does NOT belong to the group: Copper, Zinc, Brass, Aluminium?", options: ["Brass", "Copper", "Zinc", "Aluminium"], answer: 0, explanation: "Concept: Copper, Zinc, and Aluminium are pure metals (elements), whereas Brass is an alloy of Copper and Zinc." },
-          { q: "In a row of 40 students facing North, Priya is 14th from the left end. What is her rank from the right end?", options: ["27th", "26th", "28th", "25th"], answer: 0, explanation: "Formula: Right rank = Total − Left rank + 1 = 40 − 14 + 1 = 27th." }
-        ],
-        "General Awareness": [
-          { q: "Which Article of the Indian Constitution deals with the 'Abolition of Untouchability'?", options: ["Article 17", "Article 15", "Article 18", "Article 21"], answer: 0, explanation: "Polity: Article 17 abolishes untouchability and forbids its practice in any form." },
-          { q: "Who was the first woman President of the Indian National Congress?", options: ["Annie Besant", "Sarojini Naidu", "Nellie Sengupta", "Indira Gandhi"], answer: 0, explanation: "History: Annie Besant presided over the 1917 Calcutta session; Sarojini Naidu was the first Indian woman president (1925, Kanpur)." },
-          { q: "Which river is known as the 'Sorrow of Bihar'?", options: ["Kosi", "Damodar", "Gandak", "Son"], answer: 0, explanation: "Geography: The Kosi river frequently changes course and causes severe floods in Bihar." },
-          { q: "In which year was the Reserve Bank of India (RBI) nationalised?", options: ["1949", "1935", "1951", "1947"], answer: 0, explanation: "Economy: RBI was established on 1 April 1935 and nationalised on 1 January 1949." },
-          { q: "Which Five-Year Plan in India was based on the Mahalanobis Model?", options: ["Second Five-Year Plan", "First Five-Year Plan", "Third Five-Year Plan", "Fourth Five-Year Plan"], answer: 0, explanation: "Economy: The Second Five-Year Plan (1956–61) followed the P.C. Mahalanobis model focusing on heavy industry." }
-        ],
-        "English": [
-          { q: "Choose the correct synonym of 'ABUNDANT':", options: ["Plentiful", "Scarce", "Meagre", "Rare"], answer: 0, explanation: "Vocabulary: 'Abundant' means existing in large quantities, which matches 'Plentiful'." },
-          { q: "Choose the correct antonym of 'BENEVOLENT':", options: ["Malevolent", "Kind", "Generous", "Altruistic"], answer: 0, explanation: "Vocabulary: 'Benevolent' means well-meaning and kind; its opposite is 'Malevolent' (wishing evil)." },
-          { q: "Select the one-word substitution for 'A person who speaks many languages':", options: ["Polyglot", "Monolingual", "Philanthropist", "Bibliophile"], answer: 0, explanation: "Vocabulary: A Polyglot is someone who knows and uses several languages." },
-          { q: "Identify the correct passive voice of: 'She writes a letter.'", options: ["A letter is written by her.", "A letter was written by her.", "A letter is being written by her.", "A letter has been written by her."], answer: 0, explanation: "Grammar: Simple Present active (writes) converts to 'is/are + V3' (is written) in passive voice." },
-          { q: "What is the meaning of the idiom 'Once in a blue moon'?", options: ["Very rarely", "Every month", "Frequently", "During a full moon"], answer: 0, explanation: "Idiom: 'Once in a blue moon' means something that happens very rarely." }
-        ],
-        "General Science": [
-          { q: "What is the chemical formula of Baking Soda?", options: ["NaHCO₃", "Na₂CO₃", "CaCO₃", "NaOH"], answer: 0, explanation: "Chemistry: Baking soda is Sodium Bicarbonate (NaHCO₃); washing soda is Na₂CO₃·10H₂O." },
-          { q: "Which vitamin is essential for blood clotting?", options: ["Vitamin K", "Vitamin C", "Vitamin D", "Vitamin A"], answer: 0, explanation: "Biology: Vitamin K (Phylloquinone) is required for synthesizing clotting factors like prothrombin." },
-          { q: "What is the SI unit of Power of a Lens?", options: ["Dioptre", "Watt", "Joule", "Tesla"], answer: 0, explanation: "Physics: Power of a lens (P = 1/f in metres) is measured in Dioptres (D)." },
-          { q: "Which organelle is called the 'Powerhouse of the Cell'?", options: ["Mitochondria", "Ribosome", "Golgi apparatus", "Lysosome"], answer: 0, explanation: "Biology: Mitochondria generate ATP through cellular respiration." },
-          { q: "Which gas is primarily responsible for the greenhouse effect on Earth?", options: ["Carbon dioxide", "Nitrogen", "Argon", "Neon"], answer: 0, explanation: "Environment/Science: CO₂ (along with water vapour and methane) traps outgoing infrared radiation." }
-        ],
-        "Static GK": [
-          { q: "Where is the headquarters of UNESCO located?", options: ["Paris", "Geneva", "Vienna", "Rome"], answer: 0, explanation: "Static GK: UNESCO is headquartered in Paris, France." },
-          { q: "Kuchipudi is a classical dance form originating from which Indian state?", options: ["Andhra Pradesh", "Kerala", "Tamil Nadu", "Odisha"], answer: 0, explanation: "Culture: Kuchipudi originated in the village of Kuchipudi in Andhra Pradesh." },
-          { q: "Which is the largest freshwater lake in India?", options: ["Wular Lake", "Chilika Lake", "Sambhar Lake", "Pulicat Lake"], answer: 0, explanation: "Geography: Wular Lake in Jammu & Kashmir is India's largest freshwater lake; Chilika is the largest brackish-water lagoon." }
-        ],
-        "Current Affairs": [
-          { q: "Which city hosted the 2024 Summer Olympic Games?", options: ["Paris", "Tokyo", "Los Angeles", "London"], answer: 0, explanation: "Sports: Paris, France hosted the 2024 Summer Olympics (26 July – 11 August 2024)." },
-          { q: "ISRO's Aditya-L1 mission is dedicated to studying which celestial body?", options: ["The Sun", "Mars", "Venus", "The Moon"], answer: 0, explanation: "Space: Aditya-L1 is India's first solar observatory placed at the Sun–Earth Lagrange point L1." }
-        ],
-        "Computer": [
-          { q: "What does 'HTTP' stand for in web technology?", options: ["HyperText Transfer Protocol", "HyperText Transmission Process", "High Transfer Text Protocol", "Hyperlink Text Transport Protocol"], answer: 0, explanation: "Computer: HTTP stands for HyperText Transfer Protocol." },
-          { q: "Which shortcut key is used to 'Undo' the last action in most Windows applications?", options: ["Ctrl + Z", "Ctrl + Y", "Ctrl + X", "Ctrl + C"], answer: 0, explanation: "Computer: Ctrl + Z performs Undo, while Ctrl + Y performs Redo." }
-        ]
-      };
-
       function mapSubjectToSectionKey(subStr) {
         const s = String(subStr || "").toLowerCase();
         if (s.includes("math") || s.includes("quant")) return "Quantitative Aptitude";
@@ -11218,14 +11166,15 @@ HOW TO ANSWER (CRITICAL):
 
       function gatherVerifiedLocalQuestions(sectionQuerySub, sectionLabel, needed, seenSet, chapterFilterList = []) {
         const collected = [];
-        if (chapterFilterList && chapterFilterList.length) return collected; // Chapter-specific mocks fetch targeted chapter questions
+        if (chapterFilterList && chapterFilterList.length) return collected;
         const bankKey = mapSubjectToSectionKey(sectionQuerySub || sectionLabel);
 
+        // Only pull custom MCQs explicitly uploaded by Admin in Supabase (no hardcoded local question bank)
         if (Array.isArray(items)) {
           for (const item of items) {
             if (collected.length >= needed) break;
             if (!["mcq", "mock_test"].includes(item?.type)) continue;
-            if (mapSubjectToSectionKey(item.subject) !== bankKey && bankKey !== "General Awareness") continue;
+            if (mapSubjectToSectionKey(item.subject) !== bankKey) continue;
             try {
               const arr = JSON.parse(item.body || "[]");
               if (Array.isArray(arr)) {
@@ -11235,20 +11184,6 @@ HOW TO ANSWER (CRITICAL):
                 }
               }
             } catch {}
-          }
-        }
-
-        const bankPool = shuffleArray([...(TCS_VERIFIED_BANK[bankKey] || [])]);
-        for (let i = 0; i < bankPool.length && collected.length < needed; i++) {
-          const v = validateVerifiedMCQ(bankPool[i], sectionLabel, seenSet, i);
-          if (v) collected.push(v);
-        }
-
-        if ((bankKey === "General Awareness" || bankKey === "General Science") && typeof PYQ_STARTERS !== "undefined" && Array.isArray(PYQ_STARTERS)) {
-          for (let i = 0; i < PYQ_STARTERS.length && collected.length < needed; i++) {
-            const p = PYQ_STARTERS[i];
-            const v = validateVerifiedMCQ({ q: p.q, options: p.opts, answer: p.ans, explanation: p.exp }, sectionLabel, seenSet, i);
-            if (v) collected.push(v);
           }
         }
         return collected;
@@ -11353,7 +11288,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
               useSearch: isCA,
               caSearchQuery
             })
-          }, isCA ? 24000 : 18000, signal);
+          }, 60000, signal);
           if (res.ok) {
             const data = await res.json();
             parsed = extractJsonQuestionsArray(data?.text || "");
@@ -11367,7 +11302,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }], temperature: 0.1, seed })
-            }, 15000, signal);
+            }, 45000, signal);
             if (res.ok) {
               const data = await res.json();
               parsed = extractJsonQuestionsArray(data?.choices?.[0]?.message?.content || "");
@@ -11548,8 +11483,8 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
             }
           });
           if (topUps.length) {
-            activeStepLabel = "Topping up remaining verified questions...";
-            await Promise.all(topUps.slice(0, 3).map(async (u) => {
+            activeStepLabel = "Completing remaining questions...";
+            await Promise.all(topUps.map(async (u) => {
               const extra = await fetchVerifiedBatch(u.sec.querySub, u.sec.name, u.missing, seenSet, mockAbortCtrl.signal, u.sec.chapters, avoidList);
               if (!mockCancelled) sectionResults[u.sIdx].push(...extra);
             }));
@@ -11560,16 +11495,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
           finalQs.push(...sectionResults[sIdx].slice(0, sec.count));
         });
 
-        // Offline fallback: if API unreachable for non-CA subjects, allow local bank reset
-        if (!finalQs.length && !mockCancelled) {
-          const freshSeen = new Set();
-          for (const sec of planSections) {
-            if (!/current\s*affairs|^ca$/i.test(sec.name)) {
-              const fb = gatherVerifiedLocalQuestions(sec.querySub, sec.name, sec.count, freshSeen, []);
-              finalQs.push(...fb);
-            }
-          }
-        } else if (finalQs.length) {
+        if (finalQs.length) {
           saveSeenMockSigs(Array.from(seenSet));
         }
         } catch (mockErr) {
