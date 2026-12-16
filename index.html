@@ -2946,48 +2946,169 @@
       background: #22c55e;
       border: 2px solid #fff;
     }
+    .tcs-menu-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.22);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .tcs-menu-btn:active { transform: scale(0.95); }
+    .tcs-menu-btn span {
+      display: block;
+      width: 17px;
+      height: 2px;
+      border-radius: 2px;
+      background: #f8fafc;
+    }
+    .tcs-drawer-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 25;
+    }
+    .tcs-drawer-backdrop.is-open { display: block; }
+    .tcs-drawer-actions {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tcs-drawer-submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border: 0;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+    .tcs-drawer-exit-btn {
+      width: 100%;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .tcs-footer {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--line);
       background: var(--card);
       flex-shrink: 0;
-      flex-wrap: wrap;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
     }
-    .tcs-footer-left { display: flex; gap: 7px; flex-wrap: wrap; }
-    .tcs-btn-review {
-      background: #7c3aed;
-      color: #fff;
-      border: 0;
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
+    .tcs-footer-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    .tcs-footer button {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tcs-footer button:active:not(:disabled) { transform: scale(0.98); }
+    .tcs-footer button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tcs-btn-prev {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+    }
+    .tcs-btn-save {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: 0;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .tcs-btn-submit-final {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border: 0;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+    }
+    .tcs-btn-review {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: #fff;
+      border: 0;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
     }
     .tcs-btn-clear {
       background: transparent;
       color: var(--ink);
+      border: 1.5px solid var(--line);
+    }
+    .tcs-confirm-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+      animation: fadeSlide 0.18s ease;
+    }
+    .tcs-confirm-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      color: var(--ink);
       border: 1px solid var(--line);
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
     }
-    .tcs-btn-save {
-      background: #2563eb;
-      color: #fff;
-      border: 0;
-      padding: 8px 16px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
+    .tcs-confirm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0 16px;
     }
+    .tcs-confirm-stat {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tcs-confirm-stat b { font-size: 18px; }
+    .tcs-confirm-stat span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
     .tcs-review-wrap {
       flex: 1;
       min-height: 0;
@@ -6894,22 +7015,59 @@ HOW TO ANSWER (CRITICAL):
             </label>
           `).join("");
 
-          host.innerHTML = `
-            <div class="tcs-topbar">
-              <div>
-                <div class="tcs-topbar-title">${escapeHtml(title)}</div>
-                <div class="tcs-topbar-sub">${escapeHtml(badge)}${/\bQs\b/i.test(String(badge || "")) ? "" : ` • ${qs.length} Qs`}</div>
+          const isLastQ = currentIdx === qs.length - 1;
+          const openInAppSubmitConfirm = () => {
+            const existingConfirm = host.querySelector(".tcs-confirm-overlay");
+            if (existingConfirm) existingConfirm.remove();
+            const c = getCounts();
+            const overlay = document.createElement("div");
+            overlay.className = "tcs-confirm-overlay";
+            overlay.innerHTML = `
+              <div class="tcs-confirm-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <strong style="font-size:16px;">Submit ${escapeHtml(title)}?</strong>
+                  <button type="button" class="ghost" id="btnTcsConfirmX" style="padding:4px 8px;font-size:12px;">✕</button>
+                </div>
+                <div class="small" style="margin-top:4px;">Review your attempt summary before submitting:</div>
+                <div class="tcs-confirm-grid">
+                  <div class="tcs-confirm-stat"><b style="color:#16a34a;">${c.ans + c.ansRev}</b><span>Answered${c.ansRev ? ` (${c.ansRev} marked)` : ""}</span></div>
+                  <div class="tcs-confirm-stat"><b style="color:#dc2626;">${c.notAns}</b><span>Not Answered</span></div>
+                  <div class="tcs-confirm-stat"><b style="color:#7c3aed;">${c.rev}</b><span>Marked (Unans.)</span></div>
+                  <div class="tcs-confirm-stat"><b style="color:var(--muted);">${c.notVis}</b><span>Not Visited</span></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button type="button" class="tcs-btn-clear" id="btnTcsConfirmCancel" style="padding:10px;border-radius:11px;font-weight:700;">Review More</button>
+                  <button type="button" class="tcs-btn-submit-final" id="btnTcsConfirmSubmit" style="padding:10px;border-radius:11px;font-weight:800;">Submit Now ✓</button>
+                </div>
               </div>
-              <div class="tcs-topbar-actions">
+            `;
+            host.style.position = "relative";
+            host.appendChild(overlay);
+            overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+            overlay.querySelector("#btnTcsConfirmX")?.addEventListener("click", () => overlay.remove());
+            overlay.querySelector("#btnTcsConfirmCancel")?.addEventListener("click", () => overlay.remove());
+            overlay.querySelector("#btnTcsConfirmSubmit")?.addEventListener("click", () => {
+              overlay.remove();
+              submitTcsExam();
+            });
+          };
+
+          host.innerHTML = `
+            <div class="tcs-topbar" style="flex-wrap:nowrap;">
+              <div style="min-width:0;">
+                <div class="tcs-topbar-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</div>
+                <div class="tcs-topbar-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(badge)}${/\bQs\b/i.test(String(badge || "")) ? "" : ` • ${qs.length} Qs`}</div>
+              </div>
+              <div class="tcs-topbar-actions" style="flex-wrap:nowrap;flex-shrink:0;">
                 ${secondsLeft > 0 ? `<span class="tcs-timer${secondsLeft <= 300 ? " is-urgent" : ""}" id="quizTimer">⏱ ${fmtClock(secondsLeft)}</span>` : ""}
-                <button type="button" class="tcs-palette-toggle" id="btnTcsPaletteToggle">📊 Palette (${counts.ans + counts.ansRev}/${qs.length})</button>
-                <button type="button" class="tcs-submit-top" id="btnTcsSubmitTop">Submit Exam</button>
-                <button type="button" class="ghost" id="btnCloseCustomQuiz" style="color:#cbd5e1;border-color:rgba(255,255,255,0.2);padding:5px 9px;font-size:12px;">Save &amp; Exit ✕</button>
+                <button type="button" class="tcs-menu-btn" id="btnTcsMenuToggle" aria-label="Open Palette & Submit Menu" title="Palette & Submit">
+                  <span></span><span></span><span></span>
+                </button>
               </div>
             </div>
             <div class="tcs-section-tabs" id="tcsSectionTabs">${secTabsHtml}</div>
             <div class="tcs-body">
-              <div class="tcs-stage">
+              <div class="tcs-stage" id="tcsSwipeStage">
                 <div class="tcs-q-meta">
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <strong style="font-size:15px;">Question No. ${currentIdx + 1} of ${qs.length}</strong>
@@ -6917,16 +7075,17 @@ HOW TO ANSWER (CRITICAL):
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span class="tcs-marks-pill">+${posMark} / ${negMark ? `-${negMark}` : "0"}</span>
-                    <button type="button" class="quiz-flag-btn${isFlagged ? " is-flagged" : ""}" id="btnTcsFlag">${isFlagged ? "🚩 Flagged" : "🚩 Flag"}</button>
                   </div>
                 </div>
                 <div class="tcs-q-text">${escapeHtml(cleanMathNotation(q.q))}</div>
                 <div class="tcs-opts-list">${optsHtml}</div>
+                <div class="small" style="text-align:center;opacity:0.55;font-size:11px;margin-top:4px;">Swipe left or right to switch questions</div>
               </div>
+              <div class="tcs-drawer-backdrop" id="tcsDrawerBackdrop"></div>
               <aside class="tcs-palette-pane" id="tcsPalettePane">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong style="font-size:13px;">Question Palette</strong>
-                  <button type="button" class="ghost" id="btnTcsPaletteClose" style="padding:3px 7px;font-size:11px;display:none;">✕</button>
+                  <strong style="font-size:13.5px;">📊 Question Palette (${counts.ans + counts.ansRev}/${qs.length})</strong>
+                  <button type="button" class="ghost" id="btnTcsPaletteClose" style="padding:3px 8px;font-size:12px;">✕</button>
                 </div>
                 <div class="tcs-legend">
                   <div class="tcs-leg-item"><span class="tcs-leg-dot tcs-st-ans">${counts.ans}</span> Answered</div>
@@ -6937,32 +7096,39 @@ HOW TO ANSWER (CRITICAL):
                 </div>
                 <div class="small" style="font-weight:700;padding-top:4px;border-top:1px solid var(--line);">${escapeHtml(curSecObj.name)}</div>
                 <div class="tcs-pal-grid">${palGridHtml}</div>
+                <div class="tcs-drawer-actions">
+                  <button type="button" class="tcs-drawer-submit-btn" id="btnTcsSubmitDrawer">✅ Submit Exam</button>
+                  <button type="button" class="tcs-drawer-exit-btn" id="btnCloseCustomQuiz">💾 Save &amp; Exit</button>
+                </div>
               </aside>
             </div>
             <div class="tcs-footer">
-              <div class="tcs-footer-left">
-                <button type="button" class="tcs-btn-review" id="btnTcsMarkNext">Mark for Review &amp; Next</button>
-                <button type="button" class="tcs-btn-clear" id="btnTcsClear">Clear Response</button>
+              <div class="tcs-footer-row">
+                <button type="button" class="tcs-btn-prev" id="btnTcsPrev"${currentIdx === 0 ? " disabled" : ""}>← Prev</button>
+                <button type="button" class="${isLastQ ? "tcs-btn-submit-final" : "tcs-btn-save"}" id="btnTcsSaveNext">${isLastQ ? "Submit Exam ✓" : "Save & Next →"}</button>
               </div>
-              <div class="tcs-footer-right" style="display:flex;gap:8px;">
-                <button type="button" class="tcs-btn-clear" id="btnTcsPrev"${currentIdx === 0 ? " disabled" : ""}>← Prev</button>
-                <button type="button" class="tcs-btn-save" id="btnTcsSaveNext">${currentIdx === qs.length - 1 ? "Save" : "Save & Next →"}</button>
+              <div class="tcs-footer-row">
+                <button type="button" class="tcs-btn-review" id="btnTcsMarkNext">🔖 Mark for Review &amp; Next</button>
+                <button type="button" class="tcs-btn-clear" id="btnTcsClear">✕ Clear Response</button>
               </div>
             </div>
           `;
 
           const palPane = el("tcsPalettePane");
+          const palBackdrop = el("tcsDrawerBackdrop");
           const palClose = el("btnTcsPaletteClose");
-          if (window.innerWidth <= 820 && palClose) palClose.style.display = "inline-flex";
-          el("btnTcsPaletteToggle")?.addEventListener("click", () => palPane?.classList.toggle("is-open"));
-          palClose?.addEventListener("click", () => palPane?.classList.remove("is-open"));
-          el("btnCloseCustomQuiz")?.addEventListener("click", () => closeModal(false));
-
-          el("btnTcsFlag")?.addEventListener("click", () => {
-            flaggedMap[currentIdx] = !flaggedMap[currentIdx];
-            persistTcsProgress();
-            renderTcsRunner();
+          const setDrawerOpen = (open) => {
+            palPane?.classList.toggle("is-open", open);
+            palBackdrop?.classList.toggle("is-open", open);
+          };
+          if (window.innerWidth > 820 && palClose) palClose.style.display = "none";
+          el("btnTcsMenuToggle")?.addEventListener("click", () => {
+            const nextOpen = !palPane?.classList.contains("is-open");
+            setDrawerOpen(nextOpen);
           });
+          palClose?.addEventListener("click", () => setDrawerOpen(false));
+          palBackdrop?.addEventListener("click", () => setDrawerOpen(false));
+          el("btnCloseCustomQuiz")?.addEventListener("click", () => closeModal(false));
 
           host.querySelectorAll('input[name="tcs_opt"]').forEach(inp => {
             inp.addEventListener("change", () => {
@@ -6985,6 +7151,28 @@ HOW TO ANSWER (CRITICAL):
             renderTcsRunner();
           };
 
+          // Swipe left / right on question stage to navigate Next / Prev
+          const swipeStage = el("tcsSwipeStage");
+          if (swipeStage) {
+            let touchStartX = 0, touchStartY = 0, touchActive = false;
+            swipeStage.addEventListener("touchstart", (e) => {
+              if (!e.touches || e.touches.length !== 1) return;
+              touchStartX = e.touches[0].clientX;
+              touchStartY = e.touches[0].clientY;
+              touchActive = true;
+            }, { passive: true });
+            swipeStage.addEventListener("touchend", (e) => {
+              if (!touchActive || !e.changedTouches || !e.changedTouches.length) return;
+              touchActive = false;
+              const dx = e.changedTouches[0].clientX - touchStartX;
+              const dy = e.changedTouches[0].clientY - touchStartY;
+              if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+                if (dx < 0 && currentIdx < qs.length - 1) jumpTo(currentIdx + 1);
+                else if (dx > 0 && currentIdx > 0) jumpTo(currentIdx - 1);
+              }
+            }, { passive: true });
+          }
+
           host.querySelectorAll("button[data-tcs-sec]").forEach(btn => {
             btn.addEventListener("click", () => {
               const sec = secMap.get(btn.dataset.tcsSec);
@@ -7005,23 +7193,19 @@ HOW TO ANSWER (CRITICAL):
           el("btnTcsSaveNext")?.addEventListener("click", () => {
             statuses[currentIdx] = answers[currentIdx] !== undefined ? "ans" : "not-ans";
             if (currentIdx < qs.length - 1) jumpTo(currentIdx + 1);
-            else { persistTcsProgress(); renderTcsRunner(); }
+            else {
+              persistTcsProgress();
+              openInAppSubmitConfirm();
+            }
           });
           el("btnTcsMarkNext")?.addEventListener("click", () => {
             statuses[currentIdx] = answers[currentIdx] !== undefined ? "ans-rev" : "rev";
             if (currentIdx < qs.length - 1) jumpTo(currentIdx + 1);
             else { persistTcsProgress(); renderTcsRunner(); }
           });
-          el("btnTcsSubmitTop")?.addEventListener("click", () => {
-            const c = getCounts();
-            const ok = confirm(
-              `Submit ${title}?\n\n` +
-              `• Answered: ${c.ans + c.ansRev} (includes ${c.ansRev} Answered & Marked)\n` +
-              `• Not Answered: ${c.notAns}\n` +
-              `• Marked for Review (Unanswered): ${c.rev}\n` +
-              `• Not Visited: ${c.notVis}`
-            );
-            if (ok) submitTcsExam();
+          el("btnTcsSubmitDrawer")?.addEventListener("click", () => {
+            setDrawerOpen(false);
+            openInAppSubmitConfirm();
           });
         };
 
@@ -8677,6 +8861,46 @@ HOW TO ANSWER (CRITICAL):
       return (options || []).some(o => /\b(both|all of the above|none of the above|neither|a and b|b and c|a & b|b & c|only 1|only 2|1 and 2)\b/i.test(String(o || "")));
     }
 
+    function isValidCurrentAffairsRecency(qText, expText, opts, targetChapters = []) {
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const prevYear = curYear - 1;
+      const monthsList = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+      const chaps = Array.isArray(targetChapters) ? targetChapters : [targetChapters].filter(Boolean);
+      const selectedMonthYears = new Set();
+      for (const ch of chaps) {
+        const mIdx = monthsList.indexOf(String(ch || "").trim().toLowerCase());
+        if (mIdx !== -1) {
+          const y = mIdx <= now.getMonth() ? curYear : prevYear;
+          selectedMonthYears.add(y);
+        }
+      }
+      const qLower = String(qText || "").toLowerCase();
+      const yearsInQ = (qLower.match(/\b(20\d{2})\b/g) || []).map(Number);
+      if (yearsInQ.length) {
+        if (selectedMonthYears.size) {
+          // Monthly CA: reject if question only mentions older years (e.g. 2020-2024) and none of the target month years
+          const hasTargetYear = yearsInQ.some(y => selectedMonthYears.has(y));
+          const hasOldYear = yearsInQ.some(y => y < Math.min(...selectedMonthYears));
+          if (hasOldYear && !hasTargetYear) return false;
+        } else {
+          // Last 12 months CA: reject if question anchors to any year older than prevYear without mentioning curYear or prevYear
+          const hasRecentYear = yearsInQ.some(y => y >= prevYear && y <= curYear);
+          const hasStaleYear = yearsInQ.some(y => y < prevYear);
+          if (hasStaleYear && !hasRecentYear) return false;
+        }
+      }
+      // Also reject stale 2020-2024 anchors in explanation if no recent year is mentioned anywhere
+      const combined = (qLower + " " + String(expText || "").toLowerCase() + " " + (opts || []).join(" ").toLowerCase());
+      const allYears = (combined.match(/\b(20\d{2})\b/g) || []).map(Number);
+      if (allYears.length) {
+        const minAllowed = selectedMonthYears.size ? Math.min(...selectedMonthYears) : prevYear;
+        const maxYearFound = Math.max(...allYears);
+        if (maxYearFound < minAllowed) return false;
+      }
+      return true;
+    }
+
     function normalizeQuizQuestion(rawQ, fallbackIdx = 0) {
       if (!rawQ || !Array.isArray(rawQ.options) || rawQ.options.length < 4) return null;
       const qText = String(rawQ.q || "").trim();
@@ -8685,25 +8909,47 @@ HOW TO ANSWER (CRITICAL):
       if (cleanOpts.some(o => !o)) return null;
       if (new Set(cleanOpts.map(o => o.toLowerCase())).size < 4) return null;
 
-      let correctIdx = parseAnswerIndex(rawQ.answer, cleanOpts);
-      if (rawQ.correct_answer) {
-        const caStr = String(rawQ.correct_answer).trim();
-        const textMatch = parseAnswerIndex(caStr, cleanOpts);
+      const idxFromAnswer = parseAnswerIndex(rawQ.answer, cleanOpts);
+      let correctIdx = idxFromAnswer;
+      const rawCorrectStr = String(rawQ.correct_answer || rawQ.correctText || "").trim();
+      if (rawCorrectStr) {
+        const caClean = stripOptionPrefix(rawCorrectStr);
+        const textMatch = parseAnswerIndex(caClean, cleanOpts);
         if (textMatch >= 0) {
+          // If both answer index and correct_answer text are given and contradict each other, trust exact text match only if explanation doesn't contradict it; otherwise reject
+          if (idxFromAnswer >= 0 && idxFromAnswer !== textMatch) {
+            const expL = String(rawQ.explanation || rawQ.solution || "").toLowerCase();
+            if (!expL.includes(cleanOpts[textMatch].toLowerCase())) return null;
+          }
           correctIdx = textMatch;
-        } else if (caStr.length > 2) {
-          // Reject malformed question if full correct_answer text matches none of the 4 options
+        } else {
+          // Reject malformed question when correct_answer does not appear in any of the 4 options!
           return null;
         }
       }
       if (correctIdx < 0 || correctIdx >= 4) return null;
 
+      const expText = String(rawQ.explanation || rawQ.solution || "").trim();
+      const expLower = expText.toLowerCase();
+      // Reject self-contradicting AI explanations ("none of the options match", "typo in options", etc.)
+      if (/none of the (given )?options|not in the options|error in the question|typo in (the )?options/i.test(expLower)) {
+        return null;
+      }
+      // Check if explanation explicitly declares a different option letter (e.g., "Option B is correct")
+      const expLetterMatch = expText.match(/(?:correct\s+(?:answer|option)\s*(?:is|:)\s*|option\s*)\(?([A-D])\)?\b/i);
+      if (expLetterMatch) {
+        const expLetterIdx = expLetterMatch[1].toUpperCase().charCodeAt(0) - 65;
+        if (expLetterIdx >= 0 && expLetterIdx < 4 && expLetterIdx !== correctIdx) {
+          return null;
+        }
+      }
+
+      const mentionsOptionLetter = /\boption\s*\(?[A-D]\)?/i.test(expText);
       const indexed = cleanOpts.map((text, idx) => ({ text, isCorrect: idx === correctIdx }));
-      const finalOpts = hasPositionalOption(cleanOpts) ? indexed : shuffleArray(indexed);
+      const finalOpts = (hasPositionalOption(cleanOpts) || mentionsOptionLetter) ? indexed : shuffleArray(indexed);
       const newAnswer = finalOpts.findIndex(o => o.isCorrect);
       if (newAnswer < 0) return null;
 
-      const expText = String(rawQ.explanation || rawQ.solution || "").trim();
       return {
         q: qText,
         options: finalOpts.map(o => o.text),
@@ -9004,7 +9250,8 @@ HOW TO ANSWER (CRITICAL):
           const parsed = extractJsonQuestionsArray(raw)
             .filter(qItem => isQuestionRelevantToChapter(qItem, chapter, sub.title))
             .map((qItem, idx) => normalizeQuizQuestion(qItem, idx))
-            .filter(Boolean);
+            .filter(Boolean)
+            .filter(qItem => sub?.id !== "ca" || isValidCurrentAffairsRecency(qItem.q, qItem.explanation, qItem.options, [chapter]));
           if (parsed.length > 0) {
             return parsed;
           }
@@ -10928,17 +11175,21 @@ HOW TO ANSWER (CRITICAL):
       });
       renderMockChapterPicker();
 
-      function validateVerifiedMCQ(rawQ, sectionName, seenSet, idx = 0) {
+      function validateVerifiedMCQ(rawQ, sectionName, seenSet, idx = 0, caChapters = null) {
         const norm = normalizeQuizQuestion(rawQ, idx);
         if (!norm) return null;
         const qClean = cleanMathNotation(norm.q).trim();
         const optsClean = norm.options.map(o => cleanMathNotation(o).trim());
         const expClean = cleanMathNotation(norm.explanation || "").trim();
 
-        const badRegex = /(\frac|\sqrt|\times|\div|TBD|undefined|NaN|\[insert|option\s+[a-d])/i;
+        const badRegex = /(\\frac|\\sqrt|\\times|\\div|\bTBD\b|\bundefined\b|\bNaN\b|\[insert|\boption\s+[a-d]\b)/i;
         if (badRegex.test(qClean) || optsClean.some(o => !o || badRegex.test(o))) return null;
         if (new Set(optsClean.map(o => o.toLowerCase())).size < 4) return null;
         if (expClean.length < 12) return null;
+
+        if (/current\s*affairs|^ca$/i.test(String(sectionName || ""))) {
+          if (!isValidCurrentAffairsRecency(qClean, expClean, optsClean, caChapters || [])) return null;
+        }
 
         const sig = qClean.toLowerCase().replace(/[^a-z0-9]/g, "");
         if (!sig || seenSet.has(sig)) return null;
@@ -11005,18 +11256,60 @@ HOW TO ANSWER (CRITICAL):
 
       async function fetchVerifiedBatch(sectionQuerySub, sectionLabel, batchCount, seenSet, signal, chapterFilterList = [], avoidQuestions = []) {
         const seed = Math.floor(Math.random() * 10000000);
+        const isCA = /current\s*affairs|^ca$/i.test(String(sectionQuerySub || "")) || /current\s*affairs|^ca$/i.test(String(sectionLabel || ""));
+        const now = new Date();
+        const fmtDate = d => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+        const past12 = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+        const monthsList = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+        let caSearchQuery = "";
+        let caDateRule = "";
+        if (isCA) {
+          if (chapterFilterList.length) {
+            const queries = [];
+            const monthLabels = [];
+            const topicLabels = [];
+            for (const ch of chapterFilterList) {
+              const mIdx = monthsList.findIndex(m => m.toLowerCase() === String(ch || "").trim().toLowerCase());
+              if (mIdx !== -1) {
+                const yr = mIdx <= now.getMonth() ? now.getFullYear() : (now.getFullYear() - 1);
+                monthLabels.push(`${monthsList[mIdx]} ${yr}`);
+              } else {
+                topicLabels.push(ch);
+              }
+              queries.push(buildCaSearchQuery(ch));
+            }
+            caSearchQuery = queries.slice(0, 3).join("|");
+            const rules = [];
+            if (monthLabels.length) {
+              rules.push(`STRICT MONTHLY CURRENT AFFAIRS LOCK: Cover ONLY real, verified events from [${monthLabels.join(", ")}] using the attached live news context. NEVER ask about 2020, 2021, 2022, 2023, or 2024.`);
+            }
+            if (topicLabels.length) {
+              rules.push(`STRICT LAST-12-MONTHS CURRENT AFFAIRS LOCK: For [${topicLabels.join(", ")}], cover ONLY real, verified events from the last 12 months (${fmtDate(past12)} to ${fmtDate(now)}). STRICTLY FORBID any outdated news from 2020–2024.`);
+            }
+            caDateRule = "\n" + rules.join("\n");
+          } else {
+            const afterISO = `${past12.getFullYear()}-${String(past12.getMonth() + 1).padStart(2, "0")}-${String(past12.getDate()).padStart(2, "0")}`;
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            const beforeISO = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+            caSearchQuery = `India (scheme OR summit OR appointment OR award OR defence OR ISRO) after:${afterISO} before:${beforeISO}|India (RBI OR economy OR sports OR index OR cabinet OR bill) after:${afterISO} before:${beforeISO}`;
+            caDateRule = `\nSTRICT LAST-12-MONTHS CURRENT AFFAIRS LOCK: Today is ${fmtDate(now)}. Every single question MUST cover real, verified events ONLY from the last 12 months (${fmtDate(past12)} to ${fmtDate(now)}) based on the attached live news context. STRICTLY FORBID any 2020, 2021, 2022, 2023, or 2024 news.`;
+          }
+        }
+
         const chapClause = chapterFilterList.length
           ? ` ONLY from these specific chapters: [${chapterFilterList.join(", ")}]`
           : "";
         const avoidClause = avoidQuestions.length
-          ? `\n5. NEVER repeat or paraphrase these recent questions: [${avoidQuestions.slice(-20).join(" | ")}].`
+          ? `\n6. NEVER repeat or paraphrase these recent questions: [${avoidQuestions.slice(-20).join(" | ")}].`
           : "";
-        const promptText = `Generate ${batchCount} BRAND-NEW, AUTHENTIC SSC CGL / CHSL / RRB NTPC / Group D exam MCQs strictly for "${sectionQuerySub}"${chapClause}.
-ACCURACY RULES (MANDATORY):
+        const promptText = `Generate ${batchCount} BRAND-NEW, AUTHENTIC SSC CGL / CHSL / RRB NTPC / Group D exam MCQs strictly for "${sectionQuerySub}"${chapClause}.${caDateRule}
+ACCURACY RULES (MANDATORY — ZERO ERRORS ALLOWED):
 1. Solve and double-check every math calculation, date, Constitutional Article, science formula, and reasoning pattern BEFORE writing "correct_answer" and "answer" (0-3).
-2. Ensure all 4 options are distinct, plausible, and the exact "correct_answer" text appears verbatim in "options[answer]".
-3. Use clean Unicode math (x², √, π, ÷, ×) — NEVER use $...$ or LaTeX backslashes like \frac.
-4. Include a clear step-by-step explanation proving why the answer is right.${avoidClause}
+2. Ensure all 4 options are distinct, plausible, and the EXACT verbatim "correct_answer" text appears inside "options[answer]" (0-indexed: 0, 1, 2, or 3).
+3. Double-check that your explanation's final answer matches "correct_answer" and "options[answer]" 100%. Never reference "Option A/B/C/D" in the explanation text — state the actual value/name.
+4. Use clean Unicode math (x², √, π, ÷, ×) — NEVER use $...$ or LaTeX backslashes like \\frac.
+5. Include a clear step-by-step explanation proving why the answer is right.${avoidClause}
 Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1","opt2","opt3","opt4"],"correct_answer":"exact right option text","answer":0,"explanation":"Concept/Step: ..."}]`;
 
         let parsed = [];
@@ -11026,10 +11319,11 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
             signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              system: "You are a senior SSC / RRB exam paper setter. Zero wrong questions or wrong answers allowed. Output ONLY a valid JSON array.",
+              system: "You are a senior SSC / RRB exam paper setter. Zero wrong questions, zero wrong options, and zero outdated current affairs allowed. Output ONLY a valid JSON array.",
               temperature: 0.1,
               prompt: promptText,
-              jsonMode: true
+              jsonMode: true,
+              caSearchQuery
             })
           });
           if (res.ok) {
@@ -11044,7 +11338,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
               method: "POST",
               signal,
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }], seed })
+              body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }], temperature: 0.1, seed })
             });
             if (res.ok) {
               const data = await res.json();
@@ -11055,7 +11349,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array: [{"q":"...","options":["opt1"
 
         const out = [];
         for (let i = 0; i < parsed.length && out.length < batchCount; i++) {
-          const v = validateVerifiedMCQ(parsed[i], sectionLabel, seenSet, i);
+          const v = validateVerifiedMCQ(parsed[i], sectionLabel, seenSet, i, isCA ? chapterFilterList : null);
           if (v) out.push(v);
         }
         return out;
