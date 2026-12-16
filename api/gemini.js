@@ -1,7 +1,8 @@
 // ExamDesk Vercel Serverless Function — place at: api/gemini.js
-// Primary: Google Gemini (gemini-3.5-flash-lite, gemini-3.8-flash + auto-discovery of live models)
-// Fallback: Groq (auto-discovers live available models from Groq /models API) + Live Google News RSS for CA
-// Env Vars in Vercel: GEMINI_API_KEYS (or GEMINI_API_KEY) & GROQ_API_KEYS (or GROQ_API_KEY)
+// All 10 keys (5 Gemini + 5 Groq) work continuously together!
+// - Non-search requests (Mocks, Chat, Quizzes): load-balances across BOTH Gemini and Groq keys continuously (or honors preferProvider: "gemini" | "groq")
+// - Live Search / Current Affairs requests: routes to Gemini first (Native Google Search Grounding), with Groq + Google News RSS fallback
+// - Automatic live model discovery for both Gemini and Groq so retired models never break ExamDesk
 
 export const maxDuration = 60;
 
@@ -12,6 +13,7 @@ let cachedGeminiModels = null;
 let cachedGeminiAt = 0;
 let cachedGroqModels = null;
 let cachedGroqAt = 0;
+let rrCounter = 0;
 const MODEL_CACHE_MS = 60 * 60 * 1000;
 
 function collectEnvKeys(baseNames, numberedPrefix) {
@@ -57,9 +59,10 @@ async function discoverLiveGeminiModels(apiKey) {
     if (!list.length) return DEFAULT_GEMINI_MODELS;
     list.sort((a, b) => {
       const score = (s) => {
-        if (/flash/i.test(s) && !/thinking|preview-tts/i.test(s)) return 0;
-        if (/pro/i.test(s)) return 1;
-        return 2;
+        if (/flash-lite/i.test(s)) return 0;
+        if (/flash/i.test(s) && !/thinking|preview-tts/i.test(s)) return 1;
+        if (/pro/i.test(s)) return 2;
+        return 3;
       };
       return score(a) - score(b);
     });
@@ -117,14 +120,14 @@ async function fetchGoogleNewsRssSnippets(queryStr) {
     const headlines = [];
     const seen = new Set();
 
-    for (const q of queries) {
+    await Promise.all(queries.map(async (q) => {
       const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-IN&gl=IN&ceid=IN:en`;
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 5000);
+      const t = setTimeout(() => ctrl.abort(), 4500);
       try {
         const r = await fetch(rssUrl, { signal: ctrl.signal });
         clearTimeout(t);
-        if (!r.ok) continue;
+        if (!r.ok) return;
         const xml = await r.text();
         const itemRegex = /<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi;
         let m;
@@ -145,7 +148,7 @@ async function fetchGoogleNewsRssSnippets(queryStr) {
       } catch {
         clearTimeout(t);
       }
-    }
+    }));
     return headlines.join("\n");
   } catch {
     return "";
@@ -191,6 +194,7 @@ export default async function handler(req, res) {
     const jsonMode = Boolean(body.jsonMode);
     const caSearchQuery = String(body.caSearchQuery || "").trim();
     const useSearch = Boolean(body.useSearch || caSearchQuery);
+    const preferProvider = String(body.preferProvider || "auto").toLowerCase();
 
     if (!prompt) {
       return res.status(400).json({ error: "Prompt is required." });
@@ -218,10 +222,8 @@ export default async function handler(req, res) {
       : prompt;
 
     const errors = [];
+    const reqIdx = rrCounter++;
 
-    // -------------------------------------------------------------------------
-    // 1. PRIMARY: GOOGLE GEMINI (Live models + auto-discovery fallback)
-    // -------------------------------------------------------------------------
     const callGemini = async (apiKey, model, enableSearch) => {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const generationConfig = {
@@ -243,7 +245,7 @@ export default async function handler(req, res) {
       }
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 30000);
+      const timeout = setTimeout(() => controller.abort(), 18000);
       try {
         const apiRes = await fetch(url, {
           method: "POST",
@@ -266,10 +268,11 @@ export default async function handler(req, res) {
       }
     };
 
-    if (geminiKeys.length) {
+    const runGeminiPool = async () => {
+      if (!geminiKeys.length) return null;
       let geminiModels = cachedGeminiModels || DEFAULT_GEMINI_MODELS;
       let discoveredGemini = Boolean(cachedGeminiModels);
-      const startKeyIdx = Math.floor(Math.random() * geminiKeys.length);
+      const startKeyIdx = (reqIdx + Math.floor(Math.random() * geminiKeys.length)) % geminiKeys.length;
 
       for (let kOff = 0; kOff < geminiKeys.length; kOff++) {
         const apiKey = geminiKeys[(startKeyIdx + kOff) % geminiKeys.length];
@@ -277,43 +280,42 @@ export default async function handler(req, res) {
           const model = geminiModels[mIdx];
           const attempt = await callGemini(apiKey, model, useSearch);
           if (attempt.ok) {
-            return res.status(200).json({
+            return {
               text: attempt.text,
               model: attempt.model,
               provider: "gemini",
               grounded: attempt.grounded
-            });
+            };
           }
           errors.push(`gemini[k${(startKeyIdx + kOff) % geminiKeys.length + 1}]/${model}: ${attempt.status} ${attempt.error}`);
 
           if (useSearch && (attempt.status === 400 || attempt.status === 403)) {
             const retryNoSearch = await callGemini(apiKey, model, false);
             if (retryNoSearch.ok) {
-              return res.status(200).json({
+              return {
                 text: retryNoSearch.text,
                 model: retryNoSearch.model,
                 provider: "gemini",
                 grounded: false
-              });
+              };
             }
           }
 
           if (attempt.status === 404 && !discoveredGemini) {
             discoveredGemini = true;
             geminiModels = await discoverLiveGeminiModels(apiKey);
-            mIdx = -1; // Retry immediately with live discovered Gemini models
+            mIdx = -1;
             continue;
           }
 
           if (attempt.status === 401 || attempt.status === 403 || attempt.status === 429) break;
         }
       }
-    }
+      return null;
+    };
 
-    // -------------------------------------------------------------------------
-    // 2. FALLBACK: GROQ (Live auto-discovered models + RSS for Current Affairs)
-    // -------------------------------------------------------------------------
-    if (groqKeys.length) {
+    const runGroqPool = async () => {
+      if (!groqKeys.length) return null;
       let groqPrompt = prompt;
       if (useSearch) {
         const rssHeadlines = await fetchGoogleNewsRssSnippets(caSearchQuery || prompt);
@@ -324,14 +326,14 @@ export default async function handler(req, res) {
 
       let groqModels = cachedGroqModels || DEFAULT_GROQ_MODELS;
       let discoveredGroq = Boolean(cachedGroqModels);
-      const startGroqIdx = Math.floor(Math.random() * groqKeys.length);
+      const startGroqIdx = (reqIdx + Math.floor(Math.random() * groqKeys.length)) % groqKeys.length;
 
       for (let kOff = 0; kOff < groqKeys.length; kOff++) {
         const groqKey = groqKeys[(startGroqIdx + kOff) % groqKeys.length];
         for (let mIdx = 0; mIdx < groqModels.length; mIdx++) {
           const model = groqModels[mIdx];
           const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 30000);
+          const timeout = setTimeout(() => controller.abort(), 18000);
           try {
             const apiRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
               method: "POST",
@@ -358,7 +360,7 @@ export default async function handler(req, res) {
               if (apiRes.status === 404 && !discoveredGroq) {
                 discoveredGroq = true;
                 groqModels = await discoverLiveGroqModels(groqKey);
-                mIdx = -1; // Retry immediately with live discovered Groq models
+                mIdx = -1;
                 continue;
               }
               if (apiRes.status === 401 || apiRes.status === 403 || apiRes.status === 429) break;
@@ -366,12 +368,12 @@ export default async function handler(req, res) {
             }
             const text = String(data?.choices?.[0]?.message?.content || "").trim();
             if (text) {
-              return res.status(200).json({
+              return {
                 text,
                 model,
                 provider: "groq",
                 grounded: Boolean(useSearch)
-              });
+              };
             }
           } catch (err) {
             clearTimeout(timeout);
@@ -379,6 +381,26 @@ export default async function handler(req, res) {
           }
         }
       }
+      return null;
+    };
+
+    // Route across all 10 keys continuously:
+    // - Live Search / Current Affairs: Gemini first (Google Search Grounding), then Groq + RSS
+    // - Explicit preferProvider === "groq" or 50% of auto non-search requests: Groq first, then Gemini
+    // - Otherwise: Gemini first, then Groq
+    const pickGroqFirst = !useSearch && groqKeys.length > 0 && (
+      preferProvider === "groq" ||
+      (preferProvider === "auto" && (reqIdx % 2 === 1))
+    );
+
+    const firstResult = pickGroqFirst ? await runGroqPool() : await runGeminiPool();
+    if (firstResult) {
+      return res.status(200).json(firstResult);
+    }
+
+    const secondResult = pickGroqFirst ? await runGeminiPool() : await runGroqPool();
+    if (secondResult) {
+      return res.status(200).json(secondResult);
     }
 
     console.error(`[ExamDesk /api/gemini] All providers failed (geminiKeys=${geminiKeys.length}, groqKeys=${groqKeys.length}):`, errors.join(" | "));
