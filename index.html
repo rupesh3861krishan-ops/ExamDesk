@@ -4439,12 +4439,21 @@
           try { mistakes = typeof loadMistakeVault === "function" ? loadMistakeVault().slice(-150) : []; } catch {}
           try { mockHistory = typeof loadMockHistory === "function" ? loadMockHistory().slice(0, 15) : []; } catch {}
           try { sprintBest = Number(localStorage.getItem("examdesk_sprint_best_v1") || "0"); } catch {}
+          let homeCards = {};
+          try {
+            const uKey = typeof getActiveUserKey === "function" ? getActiveUserKey() : "guest";
+            ["pyq", "flashcard", "hack", "trap"].forEach(cid => {
+              const raw = JSON.parse(localStorage.getItem(`examdesk_home_seen_${uKey}_${cid}_v1`) || localStorage.getItem(`examdesk_home_seen_${cid}_v1`) || "[]");
+              if (Array.isArray(raw) && raw.length) homeCards[cid] = raw.slice(-250);
+            });
+          } catch {}
           const compact = {
             ...base,
             history: Array.isArray(base.history) ? base.history.slice(0, 30) : [],
             mistakes,
             mockHistory,
-            sprintBest
+            sprintBest,
+            homeCards
           };
           await db.from('profiles').update({ study_stats: compact }).eq('id', session.user.id);
         } catch {}
@@ -8009,6 +8018,41 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       return map;
     }
 
+    function syncLocalVideoCachesFromSupabase(contentRows) {
+      if (!Array.isArray(contentRows)) return;
+      const vidMap = {};
+      const hidMap = {};
+      for (const it of contentRows) {
+        if (!it || it.type !== "video" || it.published === false) continue;
+        const bodyStr = String(it.body || "");
+        const chMatch = bodyStr.match(/\[Chapter:\s*([^\]]+)\]/i);
+        const chName = (chMatch ? chMatch[1] : it.title || "").trim();
+        if (!it.subject || !chName) continue;
+        const key = `${it.subject}::${chName}`;
+        const jsonMatch = bodyStr.match(/\[VIDEOS_JSON:([\s\S]*?)\]/i);
+        if (jsonMatch) {
+          try {
+            const parsedList = normalizeCustomVideoList(JSON.parse(jsonMatch[1]));
+            if (parsedList.length) vidMap[key] = parsedList;
+          } catch {}
+        } else {
+          const parsedList = normalizeCustomVideoList(it.file_path || "");
+          if (parsedList.length) vidMap[key] = parsedList;
+        }
+        const hidMatch = bodyStr.match(/\[HIDDEN_PRESETS_JSON:([\s\S]*?)\]/i);
+        if (hidMatch) {
+          try {
+            const arr = JSON.parse(hidMatch[1]);
+            if (Array.isArray(arr) && arr.length) {
+              hidMap[key] = Array.from(new Set(arr.map(x => String(x || "").trim()).filter(Boolean)));
+            }
+          } catch {}
+        }
+      }
+      try { localStorage.setItem(CHAPTER_VIDEO_STORAGE_KEY, JSON.stringify(vidMap)); } catch {}
+      try { localStorage.setItem(CHAPTER_HIDDEN_VIDEO_STORAGE_KEY, JSON.stringify(hidMap)); } catch {}
+    }
+
     async function saveCustomChapterVideosList(subId, chapter, videoEntries, hiddenPresetIdsOverride = null) {
       const cleanList = normalizeCustomVideoList(videoEntries);
       const localMap = (() => {
@@ -8034,6 +8078,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         try {
           const pool = [...(allAdminItems || []), ...(items || [])];
           const existing = pool.find(x => x && x.id && !String(x.id).startsWith("static-") && x.type === "video" && x.subject === subId && (x.title === chapter || String(x.body || "").includes(`[Chapter: ${chapter}]`)));
+          let writeErr = null;
           if (cleanList.length || hiddenList.length) {
             const bodyParts = [`[Chapter: ${chapter}]`, `[VIDEOS_JSON:${JSON.stringify(cleanList)}]`];
             if (hiddenList.length) bodyParts.push(`[HIDDEN_PRESETS_JSON:${JSON.stringify(hiddenList)}]`);
@@ -8048,20 +8093,35 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
               published: true
             };
             if (existing?.id) {
-              await db.from("content").update(payload).eq("id", existing.id);
+              const r = await db.from("content").update(payload).eq("id", existing.id);
+              writeErr = r?.error || null;
             } else {
-              await db.from("content").insert(payload);
+              const r = await db.from("content").insert(payload);
+              writeErr = r?.error || null;
             }
           } else if (existing?.id) {
-            await db.from("content").delete().eq("id", existing.id);
+            const r = await db.from("content").delete().eq("id", existing.id);
+            writeErr = r?.error || null;
           }
-          const { data } = await db.from("content").select("*").order("created_at", { ascending: false });
-          if (data) {
+          if (writeErr) {
+            console.error("Supabase video sync error:", writeErr);
+            if (el("adminVideoNotice")) msg("adminVideoNotice", `Saved locally, but cloud sync failed: ${writeErr.message || "Permission denied"}.`, false);
+            return { ok: false, cloudSynced: false, error: writeErr.message || String(writeErr) };
+          }
+          const { data, error: fetchErr } = await db.from("content").select("*").order("created_at", { ascending: false });
+          if (!fetchErr && data) {
             allAdminItems = data;
+            syncLocalVideoCachesFromSupabase(data);
             items = mergeAllStudyItems(data.filter(x => x.published !== false));
           }
-        } catch {}
+          return { ok: true, cloudSynced: true };
+        } catch (err) {
+          console.error("Supabase video sync exception:", err);
+          if (el("adminVideoNotice")) msg("adminVideoNotice", `Saved locally, but cloud sync failed: ${err?.message || err}.`, false);
+          return { ok: false, cloudSynced: false, error: err?.message || String(err) };
+        }
       }
+      return { ok: true, cloudSynced: false };
     }
 
     async function addCustomChapterVideos(subId, chapter, rawUrlsText, customLabel = "", customTeacher = "") {
@@ -8097,7 +8157,10 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           added++;
         }
       });
-      await saveCustomChapterVideosList(subId, chapter, currentList);
+      const syncRes = await saveCustomChapterVideosList(subId, chapter, currentList);
+      if (syncRes && syncRes.cloudSynced === false && el("adminVideoNotice") && profile?.role === "admin") {
+        msg("adminVideoNotice", syncRes.error ? `Cloud sync failed: ${syncRes.error}` : "Saved locally only — admin cloud sync unavailable.", false);
+      }
       return added;
     }
 
@@ -9329,6 +9392,12 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       return `Match UPSC Prelims, SSC CGL & RRB NTPC standard on "${chapter}". Include specific articles, chronology, sites, dynasties, treaties, or UPSC-style 2-statement ("Consider the following statements: 1... 2... Which is/are correct?") questions with close, tricky options. NEVER ask basic school trivia.`;
     }
 
+    function sortQuestionsByLevel(qs) {
+      if (!Array.isArray(qs)) return [];
+      const rank = { Basic: 0, Intermediate: 1, Advance: 2 };
+      return qs.slice().sort((a, b) => (rank[a?.level] ?? 1) - (rank[b?.level] ?? 1));
+    }
+
     async function fetchQuizBatchWithTimeout(sub, chapter, count, seed, avoidList = [], angleHint = "", timeoutMs = 10000, externalSignal = null, preferProvider = "auto") {
       const avoidSample = avoidList.slice(-25).map(t => t.slice(0, 70)).join(" | ");
       const subjGuide = getSubjectExamGuidance(sub, chapter);
@@ -9567,10 +9636,21 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         return;
       }
 
-      updateLoader(100, `AI generating "${chapter}" quiz...`, `Ready! Launching ${Math.min(10, selectedDeck.length)} unique questions...`);
-      const balancedDeck = sortQuestionsByLevel(selectedDeck.slice(0, 10));
-      markQuestionsAsSeen(sub.id, chapter, balancedDeck);
-      renderModalQuizQuestions(sub, chapter, balancedDeck, closeModal);
+      const safeSortByLevel = (arr) => {
+        const rank = { Basic: 0, Intermediate: 1, Advance: 2 };
+        return arr.slice().sort((a, b) => (rank[a?.level] ?? 1) - (rank[b?.level] ?? 1));
+      };
+      try {
+        updateLoader(100, `AI generating "${chapter}" quiz...`, `Ready! Launching ${Math.min(10, selectedDeck.length)} unique questions...`);
+        const balancedDeck = typeof sortQuestionsByLevel === "function"
+          ? sortQuestionsByLevel(selectedDeck.slice(0, 10))
+          : safeSortByLevel(selectedDeck.slice(0, 10));
+        markQuestionsAsSeen(sub.id, chapter, balancedDeck);
+        renderModalQuizQuestions(sub, chapter, balancedDeck, closeModal);
+      } catch (launchErr) {
+        console.error("Quiz launch error:", launchErr);
+        renderModalQuizQuestions(sub, chapter, selectedDeck.slice(0, 10), closeModal);
+      }
     }
 
     function renderModalQuizQuestions(sub, chapter, qs, closeModal, resumeState = null) {
@@ -10293,9 +10373,13 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       };
 
       function createZeroRepeatQueue({ id, starters, getSig, prefetchThreshold, buildPrompt, validateItem, enable7DayMix = false }) {
-        const SEEN_KEY = `examdesk_home_seen_${id}_v1`;
-        const SEEN7D_KEY = `examdesk_home_seen7d_${id}_v1`;
-        const BUF_KEY = `examdesk_home_buf_${id}_v1`;
+        const getUserTag = () => (typeof getActiveUserKey === "function" ? getActiveUserKey() : "guest");
+        const SEEN_KEY_Fn = () => `examdesk_home_seen_${getUserTag()}_${id}_v1`;
+        const SEEN7D_KEY_Fn = () => `examdesk_home_seen7d_${getUserTag()}_${id}_v1`;
+        const BUF_KEY_Fn = () => `examdesk_home_buf_${getUserTag()}_${id}_v1`;
+        const SEEN_KEY = SEEN_KEY_Fn();
+        const SEEN7D_KEY = SEEN7D_KEY_Fn();
+        const BUF_KEY = BUF_KEY_Fn();
         const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
         const loadSet = () => {
@@ -10305,7 +10389,12 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           } catch { return new Set(); }
         };
         const saveSet = (setObj) => {
-          try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(setObj).slice(-600))); } catch {}
+          try {
+            const arr = Array.from(setObj).slice(-600);
+            localStorage.setItem(SEEN_KEY_Fn(), JSON.stringify(arr));
+            localStorage.setItem(`examdesk_home_seen_${id}_v1`, JSON.stringify(arr));
+            if (typeof syncStatsToSupabase === "function") syncStatsToSupabase();
+          } catch {}
         };
         const loadHistory7d = () => {
           try {
@@ -10444,7 +10533,17 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             // Graceful fallback if AI is offline/rate-limited
             const revFallback = pickRecent6dItem();
             if (revFallback) return revFallback;
-            return starters.length ? starters[Math.floor(Math.random() * starters.length)] : null;
+            const unseenSt = starters.filter(st => {
+              const s = normalizeQuestionTextKey(getSig(st));
+              return s && !seen.has(s);
+            });
+            if (unseenSt.length) {
+              const chosen = unseenSt[0];
+              const cs = normalizeQuestionTextKey(getSig(chosen));
+              if (cs) { seen.add(cs); saveSet(seen); }
+              return chosen;
+            }
+            return revFallback || (starters.length ? starters[Math.floor(Math.random() * starters.length)] : null);
           }
           const item = buffer.shift();
           const sig = normalizeQuestionTextKey(getSig(item));
@@ -10762,7 +10861,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
 
       const fcQueue = createZeroRepeatQueue({
         id: "flashcard",
-        enable7DayMix: true,
+        enable7DayMix: false,
         starters: FLASHCARD_STARTERS,
         getSig: x => x?.q,
         prefetchThreshold: 3,
@@ -10863,7 +10962,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
 
       const trapQueue = createZeroRepeatQueue({
         id: "trap",
-        enable7DayMix: true,
+        enable7DayMix: false,
         starters: TRAP_STARTERS,
         getSig: x => `${x?.lHead || ""} vs ${x?.rHead || ""}`,
         prefetchThreshold: 3,
@@ -10928,7 +11027,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
 
       const hackQueue = createZeroRepeatQueue({
         id: "hack",
-        enable7DayMix: true,
+        enable7DayMix: false,
         starters: HACK_STARTERS,
         getSig: x => x?.title,
         prefetchThreshold: 3,
@@ -11213,6 +11312,10 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         const clearBtn = el("btnClearMockChapters");
         if (!host) return;
         const checkedSubs = Array.from(document.querySelectorAll("#mockSubjectChips input:checked")).map(i => i.value);
+        const checkedSet = new Set(checkedSubs);
+        for (const [ch, sub] of Array.from(selectedMockChapters.entries())) {
+          if (!checkedSet.has(sub)) selectedMockChapters.delete(ch);
+        }
         const query = String(el("mockChapterSearch")?.value || "").trim().toLowerCase();
 
         // Remove selected chapters whose subject was unchecked
@@ -11318,7 +11421,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           for (const item of items) {
             if (collected.length >= needed) break;
             if (!["mcq", "mock_test"].includes(item?.type)) continue;
-            if (mapSubjectToSectionKey(item.subject) !== bankKey) continue;
+            if (!item.subject || mapSubjectToSectionKey(item.subject) !== bankKey) continue;
             try {
               const arr = JSON.parse(item.body || "[]");
               if (Array.isArray(arr)) {
@@ -11553,18 +11656,79 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
           const seenSet = new Set(persistedSigs);
           const avoidList = [];
           const acceptedConcepts = [];
-          const MOCK_BATCH_ANGLES = [
-            "definitions, laws & core principles",
-            "dates, years, articles & constitutional provisions",
-            "numericals, formulas & calculations",
-            "people, founders, awards & appointments",
-            "geography, locations, rivers & monuments",
-            "chronology, sequences & multi-statement comparisons",
-            "applications, instruments, units & discoveries",
-            "economics, schemes, organizations & headquarters",
-            "history, dynasties, treaties & battles",
-            "miscellaneous high-yield SSC/RRB PYQ traps"
-          ];
+          const getSubjectBatchAngles = (subLabel) => {
+            const s = String(subLabel || "").toLowerCase();
+            if (s.includes("science") || s.includes("physics") || s.includes("chem") || s.includes("bio")) {
+              return [
+                "Physics: SI units, dimensions, laws of motion & work/energy",
+                "Physics: optics, light, sound, electricity & magnetism",
+                "Chemistry: periodic table, atomic structure, acids, bases & salts",
+                "Chemistry: chemical formulas, metals, non-metals & alloys",
+                "Biology: cell organelles, human body systems & diseases/vitamins"
+              ];
+            }
+            if (s.includes("math") || s.includes("quant")) {
+              return [
+                "percentage, profit-loss & discount word problems",
+                "ratio, proportion, mixture & partnership",
+                "time, work, pipes & time-speed-distance",
+                "algebra, number system, LCM/HCF & simplification",
+                "geometry, mensuration & trigonometry identities"
+              ];
+            }
+            if (s.includes("reason") || s.includes("intelligence")) {
+              return [
+                "number & letter series, missing number puzzles",
+                "coding-decoding & analogy",
+                "syllogism, Venn diagrams & logical statements",
+                "blood relations, direction sense & ranking",
+                "seating arrangement, calendar, clock & mirror/dice"
+              ];
+            }
+            if (s.includes("english")) {
+              return [
+                "error spotting & subject-verb agreement",
+                "synonyms, antonyms & confusing words",
+                "idioms, phrases & one-word substitution",
+                "active/passive voice & direct/indirect narration",
+                "sentence improvement & fill in the blanks (prepositions/tenses)"
+              ];
+            }
+            if (s.includes("static")) {
+              return [
+                "classical/folk dances, festivals & music gharanas",
+                "awards, honours, famous books & authors",
+                "national parks, wildlife sanctuaries & tiger reserves",
+                "international organizations, headquarters & summits",
+                "sports cups, trophies, terms & stadiums"
+              ];
+            }
+            if (s.includes("current")) {
+              return [
+                "government schemes, policies & cabinet approvals",
+                "appointments, awards & summits",
+                "sports winners, defence exercises & ISRO/S&T",
+                "economy, RBI policy, reports & indices",
+                "important days, themes & international agreements"
+              ];
+            }
+            if (s.includes("computer")) {
+              return [
+                "hardware, CPU, memory hierarchy & I/O devices",
+                "operating systems, Windows shortcuts & MS Office",
+                "networking, OSI/TCP-IP layers & internet protocols",
+                "DBMS, SQL basics & data representation",
+                "cyber security, malware, browsers & abbreviations"
+              ];
+            }
+            return [
+              "Indian History: Ancient, Medieval & Modern freedom struggle",
+              "Indian Polity: Constitution, Articles, Amendments & Parliament",
+              "Geography: Indian rivers, passes, soils, climate & world geography",
+              "Economy: RBI, banking, five-year plans, budgets & taxation",
+              "Chronology & multi-statement General Awareness comparisons"
+            ];
+          };
           const sectionResults = planSections.map(() => []);
 
           // Small 5-Q chunks across 10 concurrent workers (Gemini + Groq alternating) for 5–20s total build time
@@ -11592,7 +11756,8 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
                 chunkChapters = [sec.chapters[ci % sec.chapters.length], sec.chapters[(ci + 1) % sec.chapters.length]].filter((v, idx, a) => a.indexOf(v) === idx);
               }
               const preferProvider = (globalBatchIdx % 2 === 0) ? "gemini" : "groq";
-              const angleHint = MOCK_BATCH_ANGLES[globalBatchIdx % MOCK_BATCH_ANGLES.length];
+              const subAngles = getSubjectBatchAngles(sec.name);
+              const angleHint = subAngles[ci % subAngles.length];
               globalBatchIdx++;
               tasks.push({ sIdx, sec, chunkCount, chunkChapters, preferProvider, angleHint });
             }
@@ -11656,7 +11821,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
                 u.sec.chapters,
                 avoidList,
                 (idx + pass) % 2 === 0 ? "groq" : "gemini",
-                MOCK_BATCH_ANGLES[(idx + pass + 5) % MOCK_BATCH_ANGLES.length],
+                getSubjectBatchAngles(u.sec.name)[(idx + pass) % getSubjectBatchAngles(u.sec.name).length],
                 acceptedConcepts
               );
               if (!mockCancelled) {
@@ -11882,6 +12047,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
       const { data, error } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
       await loadDriveSyncedItems();
       if (!error && data) {
+        syncLocalVideoCachesFromSupabase(data);
         items = mergeAllStudyItems(data);
       } else if (!items.length) {
         items = mergeAllStudyItems([]);
