@@ -4467,20 +4467,50 @@
       renderProgressBanner();
     }
 
-    function recordTestResult(title, score, total, subId = "", chapter = "") {
+    function recordTestResult(title, score, total, subId = "", chapter = "", savedQs = null) {
       const stats = getStats();
       stats.testsCompleted += 1;
       stats.totalCorrect += score;
       stats.totalAttempted += total;
-      stats.history.unshift({
+      const entry = {
+        id: "tst_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
         title,
         subId,
         chapter,
         score,
         total,
         date: new Date().toLocaleDateString()
-      });
+      };
+      if (Array.isArray(savedQs) && savedQs.length) {
+        entry.qs = savedQs.slice(0, 25).map(q => ({
+          q: String(q?.q || ""),
+          options: Array.isArray(q?.options) ? q.options.slice(0, 4).map(String) : [],
+          answer: Number(q?.answer ?? 0),
+          level: String(q?.level || "Intermediate"),
+          explanation: String(q?.explanation || "")
+        }));
+      }
+      stats.history.unshift(entry);
       stats.history = stats.history.slice(0, 50);
+      saveStats(stats);
+    }
+
+    function deleteAttemptedChapterHistory(subId, chapterName) {
+      const stats = getStats();
+      const targetChap = String(chapterName || "").toLowerCase().trim();
+      const targetSub = String(subId || "");
+      stats.history = (stats.history || []).filter(h => {
+        const resolved = resolveHistoryItemMeta(h);
+        const hSub = resolved.sub ? resolved.sub.id : "other";
+        const hChap = String(resolved.chapter || "").toLowerCase().trim();
+        return !(hSub === targetSub && hChap === targetChap);
+      });
+      // Recompute summary totals cleanly from remaining history
+      let tc = 0, ta = 0;
+      stats.history.forEach(h => { tc += Number(h.score || 0); ta += Number(h.total || 0); });
+      stats.testsCompleted = stats.history.length;
+      stats.totalCorrect = tc;
+      stats.totalAttempted = ta;
       saveStats(stats);
     }
 
@@ -6421,7 +6451,8 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           orderedGroups.push({ id: "other", ...groupedBySubject.get("other") });
         }
 
-        // Deduplicate attempts per chapter within each subject
+        // Deduplicate attempts per chapter within each subject (preserving exact saved quiz questions)
+        window._reattemptQsCache = {};
         orderedGroups.forEach(grp => {
           const chapMap = new Map();
           for (const item of grp.entries) {
@@ -6433,29 +6464,44 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
                 bestScore: item.score,
                 total: item.total,
                 lastDate: item.date,
-                attempts: 1
+                attempts: 1,
+                qs: Array.isArray(item.qs) && item.qs.length ? item.qs : null
               });
             } else {
               const rec = chapMap.get(key);
               rec.attempts += 1;
               if (item.score > rec.bestScore) rec.bestScore = item.score;
+              if (!rec.qs && Array.isArray(item.qs) && item.qs.length) rec.qs = item.qs;
             }
           }
           grp.chapters = Array.from(chapMap.values());
+          grp.chapters.forEach(ch => {
+            if (ch.qs && ch.qs.length) {
+              window._reattemptQsCache[`${grp.id}::${ch.chapter.toLowerCase().trim()}`] = ch.qs;
+            }
+          });
         });
 
         if (!window._activeProgressSubId || !orderedGroups.some(g => g.id === window._activeProgressSubId)) {
           window._activeProgressSubId = orderedGroups[0].id;
         }
         const activeGroup = orderedGroups.find(g => g.id === window._activeProgressSubId) || orderedGroups[0];
+        const grpAttempts = activeGroup.chapters.reduce((a, c) => a + c.attempts, 0);
+        const grpScoreSum = activeGroup.chapters.reduce((a, c) => a + c.latestScore, 0);
+        const grpTotalSum = activeGroup.chapters.reduce((a, c) => a + c.total, 0);
+        const grpAccPct = grpTotalSum > 0 ? Math.round((grpScoreSum / grpTotalSum) * 100) : 0;
 
         const tabsHtml = `
-          <div class="subject-switcher-bar" style="margin-top:18px;margin-bottom:6px;">
+          <div style="display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch;">
             ${orderedGroups.map(grp => {
-              const label = grp.sub ? `${grp.sub.icon} ${grp.sub.title.split(" (")[0]}` : "📚 Other";
+              const shortName = grp.sub ? grp.sub.title.split(" (")[0] : "Other";
+              const icon = grp.sub ? grp.sub.icon : "📚";
+              const isAct = grp.id === activeGroup.id;
               return `
-                <button type="button" class="subj-tab-btn ${grp.id === activeGroup.id ? "active" : ""}" data-prog-sub-tab="${escapeHtml(grp.id)}">
-                  ${escapeHtml(label)} (${grp.chapters.length})
+                <button type="button" data-prog-sub-tab="${escapeHtml(grp.id)}" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;transition:all 0.18s ease;border:1px solid ${isAct ? "var(--blue)" : "var(--line)"};background:${isAct ? "linear-gradient(135deg,#2563eb,#4f46e5)" : "var(--card)"};color:${isAct ? "#fff" : "var(--ink)"};box-shadow:${isAct ? "0 4px 12px rgba(37,99,235,0.28)" : "none"};">
+                  <span>${escapeHtml(icon)}</span>
+                  <span>${escapeHtml(shortName)}</span>
+                  <span style="padding:1px 7px;border-radius:999px;font-size:11px;background:${isAct ? "rgba(255,255,255,0.22)" : "rgba(37,99,235,0.1)"};color:${isAct ? "#fff" : "var(--blue)"};">${grp.chapters.length}</span>
                 </button>
               `;
             }).join("")}
@@ -6465,17 +6511,19 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         const cardsGridHtml = activeGroup.chapters.map(ch => {
           const pct = ch.total > 0 ? Math.round((ch.latestScore / ch.total) * 100) : 0;
           const canReattempt = Boolean(activeGroup.sub && ch.chapter);
+          const hasSavedQs = Boolean(ch.qs && ch.qs.length);
           return `
-            <div class="card" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div class="card" style="position:relative;padding:15px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:1px solid var(--line);">
               <div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-                  <span class="tag">${ch.attempts} Attempt${ch.attempts === 1 ? "" : "s"}</span>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;padding-right:30px;">
+                  <span class="tag">${ch.attempts} Attempt${ch.attempts === 1 ? "" : "s"}${hasSavedQs ? " • Saved Qs" : ""}</span>
                   <span class="small">${escapeHtml(ch.lastDate)}</span>
                 </div>
+                <button type="button" data-del-reattempt-sub="${escapeHtml(activeGroup.id)}" data-del-reattempt-chap="${escapeHtml(ch.chapter)}" title="Delete this quiz record" style="position:absolute;top:10px;right:10px;width:26px;height:26px;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;">✕</button>
                 <h3 style="margin:4px 0;font-size:15.5px;">${escapeHtml(ch.chapter)}</h3>
                 <div class="small">Latest: <b>${ch.latestScore}/${ch.total}</b> (${pct}%) • Best: <b>${ch.bestScore}/${ch.total}</b></div>
               </div>
-              ${canReattempt ? `<button type="button" class="secondary" style="width:100%;padding:9px 12px;font-size:13px;" data-reattempt-sub="${escapeHtml(activeGroup.sub.id)}" data-reattempt-chap="${escapeHtml(ch.chapter)}">🔄 Reattempt</button>` : ""}
+              ${canReattempt ? `<button type="button" class="secondary" style="width:100%;padding:9px 12px;font-size:13px;" data-reattempt-sub="${escapeHtml(activeGroup.sub.id)}" data-reattempt-chap="${escapeHtml(ch.chapter)}">🔄 ${hasSavedQs ? "Reattempt Same Quiz" : "Reattempt"}</button>` : ""}
             </div>
           `;
         }).join("");
@@ -6483,20 +6531,25 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         const activeTitle = activeGroup.sub ? `${activeGroup.sub.icon} ${activeGroup.sub.title}` : "📚 Other Quizzes";
         attemptedSectionsHtml = `
           <div class="card" style="margin-top:4px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
               <div>
                 <span class="tag">CHAPTER QUIZZES</span>
                 <h3 style="margin:6px 0 2px;">🔄 Reattempt Test</h3>
               </div>
+              <span class="hub-pill">${activeGroup.chapters.length} Chapters • ${grpAttempts} Attempts</span>
             </div>
-            <div class="small">Select a subject tab to view your attempted chapters and reattempt.</div>
             ${tabsHtml}
-            <div class="syllabus-section-card" style="margin-top:10px;">
-              <div class="syllabus-section-head">
-                <h3>${escapeHtml(activeTitle)}</h3>
-                <span class="tag">${activeGroup.chapters.length} Chapter${activeGroup.chapters.length === 1 ? "" : "s"}</span>
+            <div class="syllabus-section-card" style="margin-top:6px;overflow:hidden;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 16px;background:linear-gradient(135deg,rgba(37,99,235,0.10),rgba(79,70,229,0.06));border-bottom:1px solid var(--line);">
+                <div>
+                  <div style="font-weight:800;font-size:16px;color:var(--ink);">${escapeHtml(activeTitle)}</div>
+                  <div class="small" style="margin-top:2px;">${activeGroup.chapters.length} attempted chapter${activeGroup.chapters.length === 1 ? "" : "s"} • ${grpAttempts} total attempt${grpAttempts === 1 ? "" : "s"}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;background:${grpAccPct >= 70 ? "rgba(16,185,129,0.15)" : grpAccPct >= 40 ? "rgba(245,158,11,0.15)" : "rgba(239,68,68,0.15)"};color:${grpAccPct >= 70 ? "#059669" : grpAccPct >= 40 ? "#b45309" : "#dc2626"};">${grpAccPct}% Accuracy</span>
+                </div>
               </div>
-              <div class="chapter-list">${cardsGridHtml}</div>
+              <div class="chapter-list" style="padding:12px;">${cardsGridHtml}</div>
             </div>
           </div>
         `;
@@ -6528,8 +6581,20 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         });
         vaultReattemptHost.querySelectorAll("button[data-reattempt-sub]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const targetSub = EXAM_SUBJECTS.find(s => s.id === btn.dataset.reattemptSub);
-            if (targetSub) openChapterMCQQuiz(targetSub, btn.dataset.reattemptChap);
+            const sId = btn.dataset.reattemptSub;
+            const chName = btn.dataset.reattemptChap;
+            const targetSub = EXAM_SUBJECTS.find(s => s.id === sId);
+            if (!targetSub) return;
+            const cacheKey = `${sId}::${String(chName || "").toLowerCase().trim()}`;
+            const savedQs = window._reattemptQsCache?.[cacheKey] || null;
+            openChapterMCQQuiz(targetSub, chName, savedQs ? { exactQs: savedQs } : null);
+          });
+        });
+        vaultReattemptHost.querySelectorAll("button[data-del-reattempt-sub]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const sId = btn.dataset.delReattemptSub;
+            const chName = btn.dataset.delReattemptChap;
+            deleteAttemptedChapterHistory(sId, chName);
           });
         });
       }
@@ -8018,8 +8083,26 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       return map;
     }
 
-    function syncLocalVideoCachesFromSupabase(contentRows) {
+    const CHAPTER_DIRTY_VIDEOS_KEY = "examdesk_dirty_chapter_videos_v1";
+    function getDirtyVideoKeys() {
+      try { return new Set(JSON.parse(localStorage.getItem(CHAPTER_DIRTY_VIDEOS_KEY) || "[]")); } catch { return new Set(); }
+    }
+    function setDirtyVideoKey(key, isDirty) {
+      try {
+        const s = getDirtyVideoKeys();
+        if (isDirty) s.add(key); else s.delete(key);
+        localStorage.setItem(CHAPTER_DIRTY_VIDEOS_KEY, JSON.stringify(Array.from(s)));
+      } catch {}
+    }
+
+    function syncLocalVideoCachesFromSupabase(contentRows, forceReplaceAll = false) {
       if (!Array.isArray(contentRows)) return;
+      const dirty = forceReplaceAll ? new Set() : getDirtyVideoKeys();
+      let localVid = {};
+      let localHid = {};
+      try { localVid = JSON.parse(localStorage.getItem(CHAPTER_VIDEO_STORAGE_KEY) || "{}") || {}; } catch {}
+      try { localHid = JSON.parse(localStorage.getItem(CHAPTER_HIDDEN_VIDEO_STORAGE_KEY) || "{}") || {}; } catch {}
+
       const vidMap = {};
       const hidMap = {};
       for (const it of contentRows) {
@@ -8049,6 +8132,13 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           } catch {}
         }
       }
+      // Preserve any local edits that have not yet synced to Supabase (e.g. while RLS/network failed)
+      dirty.forEach(k => {
+        if (Object.prototype.hasOwnProperty.call(localVid, k)) vidMap[k] = localVid[k];
+        else delete vidMap[k];
+        if (Object.prototype.hasOwnProperty.call(localHid, k)) hidMap[k] = localHid[k];
+        else delete hidMap[k];
+      });
       try { localStorage.setItem(CHAPTER_VIDEO_STORAGE_KEY, JSON.stringify(vidMap)); } catch {}
       try { localStorage.setItem(CHAPTER_HIDDEN_VIDEO_STORAGE_KEY, JSON.stringify(hidMap)); } catch {}
     }
@@ -8074,10 +8164,19 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       else delete localHiddenMap[key];
       try { localStorage.setItem(CHAPTER_HIDDEN_VIDEO_STORAGE_KEY, JSON.stringify(localHiddenMap)); } catch {}
 
-      if (db && profile?.role === "admin") {
+      setDirtyVideoKey(key, true);
+      if (db && String(profile?.role || "").toLowerCase() === "admin") {
         try {
-          const pool = [...(allAdminItems || []), ...(items || [])];
-          const existing = pool.find(x => x && x.id && !String(x.id).startsWith("static-") && x.type === "video" && x.subject === subId && (x.title === chapter || String(x.body || "").includes(`[Chapter: ${chapter}]`)));
+          // Always query Supabase directly for an existing video row to avoid stale in-memory mismatches
+          let existing = null;
+          const { data: existingRows } = await db.from("content").select("id,title,body").eq("type", "video").eq("subject", subId);
+          if (Array.isArray(existingRows)) {
+            const targetNorm = chapter.toLowerCase().trim();
+            existing = existingRows.find(x =>
+              String(x.title || "").toLowerCase().trim() === targetNorm ||
+              String(x.body || "").toLowerCase().includes(`[chapter: ${targetNorm}]`)
+            ) || null;
+          }
           let writeErr = null;
           if (cleanList.length || hiddenList.length) {
             const bodyParts = [`[Chapter: ${chapter}]`, `[VIDEOS_JSON:${JSON.stringify(cleanList)}]`];
@@ -8108,6 +8207,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             if (el("adminVideoNotice")) msg("adminVideoNotice", `Saved locally, but cloud sync failed: ${writeErr.message || "Permission denied"}.`, false);
             return { ok: false, cloudSynced: false, error: writeErr.message || String(writeErr) };
           }
+          setDirtyVideoKey(key, false);
           const { data, error: fetchErr } = await db.from("content").select("*").order("created_at", { ascending: false });
           if (!fetchErr && data) {
             allAdminItems = data;
@@ -9494,7 +9594,13 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       el("closeQuizModalBtn").addEventListener("click", () => closeModal(false));
       modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
 
+      if (opts?.exactQs && Array.isArray(opts.exactQs) && opts.exactQs.length) {
+        clearInterval(loadTimer);
+        renderModalQuizQuestions(sub, chapter, opts.exactQs, closeModal);
+        return;
+      }
       if (opts?.resumeState && Array.isArray(opts.resumeState.qs) && opts.resumeState.qs.length) {
+        clearInterval(loadTimer);
         renderModalQuizQuestions(sub, chapter, opts.resumeState.qs, closeModal, opts.resumeState);
         return;
       }
@@ -9805,7 +9911,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           el("mex" + i).innerHTML = formatStructuredExplanationHtml(q, ok, chosenVal);
         });
 
-        recordTestResult(`${chapter} (${sub.title.split(' (')[0]})`, score, qs.length, sub.id, chapter);
+        recordTestResult(`${chapter} (${sub.title.split(' (')[0]})`, score, qs.length, sub.id, chapter, qs);
         const pct = Math.round((score / qs.length) * 100);
         const wrongTotal = qs.length - score;
         el("modalScoreBox").innerHTML = `
@@ -11508,7 +11614,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         }
 
         const chapClause = (chapterFilterList.length
-          ? ` ONLY from these specific chapters: [${chapterFilterList.join(", ")}]`
+          ? ` — STRICT CHAPTER LOCK: EVERY SINGLE question MUST come ONLY from [${chapterFilterList.join(", ")}]. NEVER ask from any other chapter of ${sectionQuerySub}!`
           : "") + (angleHint ? ` (Batch Focus: ${angleHint})` : "");
         const avoidClause = avoidQuestions.length
           ? `\n6. NEVER repeat or paraphrase these recent questions: [${avoidQuestions.slice(-24).join(" | ")}].`
@@ -11757,7 +11863,16 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
               }
               const preferProvider = (globalBatchIdx % 2 === 0) ? "gemini" : "groq";
               const subAngles = getSubjectBatchAngles(sec.name);
-              const angleHint = subAngles[ci % subAngles.length];
+              const CHAPTER_ANGLES = [
+                "core concepts, definitions & rules",
+                "formulas, numericals & applications",
+                "high-yield SSC/RRB PYQ facts & exceptions",
+                "tricky 2-statement / comparison questions",
+                "important terms, examples & exam traps"
+              ];
+              const angleHint = (chunkChapters && chunkChapters.length)
+                ? `ONLY from [${chunkChapters.join(", ")}] — focus on ${CHAPTER_ANGLES[ci % CHAPTER_ANGLES.length]}`
+                : subAngles[ci % subAngles.length];
               globalBatchIdx++;
               tasks.push({ sIdx, sec, chunkCount, chunkChapters, preferProvider, angleHint });
             }
@@ -11821,7 +11936,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
                 u.sec.chapters,
                 avoidList,
                 (idx + pass) % 2 === 0 ? "groq" : "gemini",
-                getSubjectBatchAngles(u.sec.name)[(idx + pass) % getSubjectBatchAngles(u.sec.name).length],
+                (u.sec.chapters && u.sec.chapters.length) ? `ONLY from [${u.sec.chapters.join(", ")}] — focus on unique exam-grade PYQ traps` : getSubjectBatchAngles(u.sec.name)[(idx + pass) % getSubjectBatchAngles(u.sec.name).length],
                 acceptedConcepts
               );
               if (!mockCancelled) {
@@ -12404,8 +12519,10 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
         const ch = chapSel.value;
         const key = `${sId}::${ch}`;
         const customList = loadCustomChapterVideos()[key] || [];
+        const hiddenSet = new Set(loadHiddenPresetVideos()[key] || []);
         const presetRaw = CHAPTER_YOUTUBE_VIDEOS[key];
-        const presetList = !presetRaw ? [] : (typeof presetRaw === "string" ? [{ label: "Lecture", id: presetRaw, teacher: "" }] : (Array.isArray(presetRaw) ? presetRaw : []));
+        const allPresets = !presetRaw ? [] : (typeof presetRaw === "string" ? [{ label: "Lecture", id: presetRaw, teacher: "" }] : (Array.isArray(presetRaw) ? presetRaw : []));
+        const presetList = allPresets.filter(v => !hiddenSet.has(v.id));
 
         if (!customList.length && !presetList.length) {
           host.innerHTML = '<div class="notice">No videos linked to this chapter yet. Paste a YouTube link above to add one or multiple videos.</div>';
@@ -12419,7 +12536,10 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
                 <b>${escapeHtml(v.label || "Built-in Video")}</b>
                 <div class="small">${v.teacher ? escapeHtml(v.teacher) + " • " : ""}Built-in ID: <code>${escapeHtml(v.id)}</code></div>
               </div>
-              <span class="tag">Built-in</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="tag">Built-in</span>
+                <button type="button" class="ghost" data-hide-preset-id="${escapeHtml(v.id)}">Remove</button>
+              </div>
             </div>
           `;
         });
@@ -12435,6 +12555,16 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
           `;
         });
         host.innerHTML = htmlOut;
+        host.querySelectorAll("button[data-hide-preset-id]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const pId = btn.dataset.hidePresetId;
+            const curHidden = loadHiddenPresetVideos()[key] || [];
+            await saveCustomChapterVideosList(sId, ch, customList, Array.from(new Set([...curHidden, pId])));
+            fillChapters();
+            renderSelectedChapterVideos();
+            renderLinkedList();
+          });
+        });
         host.querySelectorAll("button[data-del-single-idx]").forEach(btn => {
           btn.addEventListener("click", async () => {
             const idx = Number(btn.dataset.delSingleIdx);
