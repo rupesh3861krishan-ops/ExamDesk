@@ -8195,7 +8195,9 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
               const r = await db.from("content").update(payload).eq("id", existing.id);
               writeErr = r?.error || null;
             } else {
-              const r = await db.from("content").insert(payload);
+              const insertPayload = { ...payload };
+              if (session?.user?.id) insertPayload.created_by = session.user.id;
+              const r = await db.from("content").insert(insertPayload);
               writeErr = r?.error || null;
             }
           } else if (existing?.id) {
@@ -12164,6 +12166,22 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
       if (!error && data) {
         syncLocalVideoCachesFromSupabase(data);
         items = mergeAllStudyItems(data);
+        if (String(profile?.role || "").toLowerCase() === "admin" && session?.user?.id) {
+          const pending = getDirtyVideoKeys();
+          if (pending.size > 0) {
+            let localVid = {};
+            let localHid = {};
+            try { localVid = JSON.parse(localStorage.getItem(CHAPTER_VIDEO_STORAGE_KEY) || "{}") || {}; } catch {}
+            try { localHid = JSON.parse(localStorage.getItem(CHAPTER_HIDDEN_VIDEO_STORAGE_KEY) || "{}") || {}; } catch {}
+            for (const k of pending) {
+              const parts = String(k).split("::");
+              const sId = parts[0];
+              const ch = parts.slice(1).join("::");
+              if (!sId || !ch) { setDirtyVideoKey(k, false); continue; }
+              await saveCustomChapterVideosList(sId, ch, localVid[k] || [], localHid[k] || []);
+            }
+          }
+        }
       } else if (!items.length) {
         items = mergeAllStudyItems([]);
       }
