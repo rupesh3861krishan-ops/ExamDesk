@@ -8016,6 +8016,42 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
 
     const CHAPTER_HIDDEN_VIDEO_STORAGE_KEY = "examdesk_hidden_chapter_videos_v1";
 
+    // Balanced JSON array extractor for [TAG_NAME:[...]] tags so inner ']' never truncates JSON.parse()
+    function extractTaggedJsonArray(bodyStr, tagName) {
+      const s = String(bodyStr || "");
+      const prefix = `[${tagName}:`;
+      const startTag = s.toUpperCase().indexOf(prefix.toUpperCase());
+      if (startTag === -1) return null;
+      const arrStart = s.indexOf("[", startTag + prefix.length);
+      if (arrStart === -1) return null;
+      let depth = 0;
+      let inStr = false;
+      let esc = false;
+      for (let i = arrStart; i < s.length; i++) {
+        const ch = s[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === "\\") esc = true;
+          else if (ch === "\"") inStr = false;
+        } else {
+          if (ch === "\"") inStr = true;
+          else if (ch === "[") depth++;
+          else if (ch === "]") {
+            depth--;
+            if (depth === 0) {
+              try {
+                const parsed = JSON.parse(s.slice(arrStart, i + 1));
+                return Array.isArray(parsed) ? parsed : null;
+              } catch {
+                return null;
+              }
+            }
+          }
+        }
+      }
+      return null;
+    }
+
     function loadHiddenPresetVideos() {
       const map = {};
       try {
@@ -8026,6 +8062,8 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           }
         }
       } catch {}
+      const dirty = getDirtyVideoKeys();
+      const seenKeys = new Set();
       if (Array.isArray(items)) {
         for (const it of items) {
           if (it && it.type === "video" && it.published !== false) {
@@ -8033,15 +8071,14 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             const chMatch = bodyStr.match(/\[Chapter:\s*([^\]]+)\]/i);
             const chName = (chMatch ? chMatch[1] : it.title || "").trim();
             if (!it.subject || !chName) continue;
-            const hidMatch = bodyStr.match(/\[HIDDEN_PRESETS_JSON:([\s\S]*?)\]/i);
-            if (hidMatch) {
-              try {
-                const arr = JSON.parse(hidMatch[1]);
-                const k = `${it.subject}::${chName}`;
-                if (Array.isArray(arr) && arr.length && !getDirtyVideoKeys().has(k)) {
-                  map[k] = Array.from(new Set(arr.map(x => String(x || "").trim()).filter(Boolean)));
-                }
-              } catch {}
+            const k = `${it.subject}::${chName}`;
+            if (seenKeys.has(k) || dirty.has(k)) continue;
+            seenKeys.add(k);
+            const arr = extractTaggedJsonArray(bodyStr, "HIDDEN_PRESETS_JSON");
+            if (Array.isArray(arr)) {
+              const cleaned = Array.from(new Set(arr.map(x => String(x || "").trim()).filter(Boolean)));
+              if (cleaned.length) map[k] = cleaned;
+              else delete map[k];
             }
           }
         }
@@ -8060,6 +8097,8 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           }
         }
       } catch {}
+      const dirty = getDirtyVideoKeys();
+      const seenKeys = new Set();
       if (Array.isArray(items)) {
         for (const it of items) {
           if (it && it.type === "video" && it.published !== false) {
@@ -8067,17 +8106,17 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             const chMatch = bodyStr.match(/\[Chapter:\s*([^\]]+)\]/i);
             const chName = (chMatch ? chMatch[1] : it.title || "").trim();
             if (!it.subject || !chName) continue;
-            let parsedList = [];
-            const jsonMatch = bodyStr.match(/\[VIDEOS_JSON:([\s\S]*?)\]/i);
-            if (jsonMatch) {
-              try { parsedList = normalizeCustomVideoList(JSON.parse(jsonMatch[1])); } catch {}
-            }
-            if (!parsedList.length && !bodyStr.includes("[VIDEOS_JSON:")) {
-              parsedList = normalizeCustomVideoList(it.file_path || "");
-            }
             const k = `${it.subject}::${chName}`;
-            if (parsedList.length && !getDirtyVideoKeys().has(k)) {
-              map[k] = parsedList;
+            if (seenKeys.has(k) || dirty.has(k)) continue;
+            seenKeys.add(k);
+            const rawArr = extractTaggedJsonArray(bodyStr, "VIDEOS_JSON");
+            if (rawArr !== null) {
+              const parsedList = normalizeCustomVideoList(rawArr);
+              if (parsedList.length) map[k] = parsedList;
+              else delete map[k];
+            } else if (!/\[VIDEOS_JSON:/i.test(bodyStr)) {
+              const parsedList = normalizeCustomVideoList(it.file_path || "");
+              if (parsedList.length) map[k] = parsedList;
             }
           }
         }
@@ -8107,6 +8146,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
 
       const vidMap = {};
       const hidMap = {};
+      const seenKeys = new Set();
       for (const it of contentRows) {
         if (!it || it.type !== "video" || it.published === false) continue;
         const bodyStr = String(it.body || "");
@@ -8114,24 +8154,21 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         const chName = (chMatch ? chMatch[1] : it.title || "").trim();
         if (!it.subject || !chName) continue;
         const key = `${it.subject}::${chName}`;
-        const jsonMatch = bodyStr.match(/\[VIDEOS_JSON:([\s\S]*?)\]/i);
-        if (jsonMatch) {
-          try {
-            const parsedList = normalizeCustomVideoList(JSON.parse(jsonMatch[1]));
-            if (parsedList.length) vidMap[key] = parsedList;
-          } catch {}
-        } else {
+        // contentRows is ordered created_at DESC so first matching row is newest
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        const rawVidArr = extractTaggedJsonArray(bodyStr, "VIDEOS_JSON");
+        if (rawVidArr !== null) {
+          const parsedList = normalizeCustomVideoList(rawVidArr);
+          if (parsedList.length) vidMap[key] = parsedList;
+        } else if (!/\[VIDEOS_JSON:/i.test(bodyStr)) {
           const parsedList = normalizeCustomVideoList(it.file_path || "");
           if (parsedList.length) vidMap[key] = parsedList;
         }
-        const hidMatch = bodyStr.match(/\[HIDDEN_PRESETS_JSON:([\s\S]*?)\]/i);
-        if (hidMatch) {
-          try {
-            const arr = JSON.parse(hidMatch[1]);
-            if (Array.isArray(arr) && arr.length) {
-              hidMap[key] = Array.from(new Set(arr.map(x => String(x || "").trim()).filter(Boolean)));
-            }
-          } catch {}
+        const rawHidArr = extractTaggedJsonArray(bodyStr, "HIDDEN_PRESETS_JSON");
+        if (rawHidArr !== null) {
+          const cleaned = Array.from(new Set(rawHidArr.map(x => String(x || "").trim()).filter(Boolean)));
+          if (cleaned.length) hidMap[key] = cleaned;
         }
       }
       // Preserve any local edits that have not yet synced to Supabase (e.g. while RLS/network failed)
@@ -8169,15 +8206,18 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       setDirtyVideoKey(key, true);
       if (db && String(profile?.role || "").toLowerCase() === "admin") {
         try {
-          // Always query Supabase directly for an existing video row to avoid stale in-memory mismatches
+          // Always query Supabase directly (newest first) for existing video rows to avoid stale/duplicate mismatches
           let existing = null;
-          const { data: existingRows } = await db.from("content").select("id,title,body").eq("type", "video").eq("subject", subId);
+          let extraDuplicateIds = [];
+          const { data: existingRows } = await db.from("content").select("id,title,body,created_at").eq("type", "video").eq("subject", subId).order("created_at", { ascending: false });
           if (Array.isArray(existingRows)) {
             const targetNorm = chapter.toLowerCase().trim();
-            existing = existingRows.find(x =>
+            const matchedRows = existingRows.filter(x =>
               String(x.title || "").toLowerCase().trim() === targetNorm ||
               String(x.body || "").toLowerCase().includes(`[chapter: ${targetNorm}]`)
-            ) || null;
+            );
+            existing = matchedRows[0] || null;
+            extraDuplicateIds = matchedRows.slice(1).map(x => x.id).filter(Boolean);
           }
           let writeErr = null;
           if (cleanList.length || hiddenList.length) {
@@ -8210,6 +8250,10 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             console.error("Supabase video sync error:", writeErr);
             if (el("adminVideoNotice")) msg("adminVideoNotice", `Saved locally, but cloud sync failed: ${writeErr.message || "Permission denied"}.`, false);
             return { ok: false, cloudSynced: false, error: writeErr.message || String(writeErr) };
+          }
+          // Clean up any older duplicate video rows for this same chapter
+          for (const dupId of extraDuplicateIds) {
+            try { await db.from("content").delete().eq("id", dupId); } catch {}
           }
           setDirtyVideoKey(key, false);
           const { data, error: fetchErr } = await db.from("content").select("*").order("created_at", { ascending: false });
@@ -8262,10 +8306,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         }
       });
       const syncRes = await saveCustomChapterVideosList(subId, chapter, currentList);
-      if (syncRes && syncRes.cloudSynced === false && el("adminVideoNotice") && profile?.role === "admin") {
-        msg("adminVideoNotice", syncRes.error ? `Cloud sync failed: ${syncRes.error}` : "Saved locally only — admin cloud sync unavailable.", false);
-      }
-      return added;
+      return { added, cloudSynced: !!syncRes?.cloudSynced, error: syncRes?.error || "" };
     }
 
     const CHAPTER_YOUTUBE_VIDEOS = {
@@ -8579,7 +8620,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       return getChapterVideoEntries(sub, chapter)[0]?.id || "";
     }
 
-    function openYoutubeVideoModal(sub, chapter, keepAdminOpen = false, statusMsg = "", statusOk = true) {
+    function openYoutubeVideoModal(sub, chapter, keepAdminOpen = false, statusMsg = "", statusOk = true, focusVidId = "") {
       if (!session) {
         go("account");
         msg("authNotice", "Please sign in to watch chapter video classes.");
@@ -8588,7 +8629,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       const existing = el("readerModal");
       if (existing) existing.remove();
       const entries = getChapterVideoEntries(sub, chapter);
-      let activeIdx = 0;
+      let activeIdx = focusVidId ? Math.max(0, entries.findIndex(e => e.id === focusVidId)) : 0;
       const activeEntry = entries[activeIdx] || null;
       const videoId = activeEntry?.id || "";
       const isAdmin = profile?.role === "admin";
@@ -8741,7 +8782,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           }
           releaseModalHistory(modal, true);
           if (res && res.cloudSynced) {
-            openYoutubeVideoModal(sub, chapter, true, "Added & synced to all devices.", true);
+            openYoutubeVideoModal(sub, chapter, true, "Added & synced to all devices.", true, parsedId);
           } else {
             openYoutubeVideoModal(sub, chapter, true, res?.error ? `Cloud sync failed: ${res.error}` : "Saved locally only — cloud sync failed.", false);
           }
@@ -12154,6 +12195,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
         renderProgressBanner();
         const { data: pubData } = await db.from('content').select('*').eq('published', true).order('created_at', { ascending: false });
         await loadDriveSyncedItems();
+        if (pubData) syncLocalVideoCachesFromSupabase(pubData);
         items = mergeAllStudyItems(pubData || []);
       } else {
         profile = null;
@@ -12676,11 +12718,15 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
           const rawUrls = el("vidUrlInput")?.value || "";
           const labelVal = (el("vidLabelInput")?.value || "").trim();
           const teacherVal = (el("vidTeacherInput")?.value || "").trim();
-          const added = await addCustomChapterVideos(subSel.value, chapSel.value, rawUrls, labelVal, teacherVal);
-          if (!added) return msg("adminVideoNotice", "Please paste at least one valid new YouTube link or 11-character Video ID.");
+          const res = await addCustomChapterVideos(subSel.value, chapSel.value, rawUrls, labelVal, teacherVal);
+          if (!res || !res.added) return msg("adminVideoNotice", "Please paste at least one valid new YouTube link or 11-character Video ID.");
           if (el("vidUrlInput")) el("vidUrlInput").value = "";
           if (el("vidLabelInput")) el("vidLabelInput").value = "";
-          msg("adminVideoNotice", `Added ${added} video link${added === 1 ? "" : "s"} to "${chapSel.value}"!`, true);
+          if (res.cloudSynced) {
+            msg("adminVideoNotice", `Added ${res.added} video link${res.added === 1 ? "" : "s"} to "${chapSel.value}" & synced to all devices!`, true);
+          } else {
+            msg("adminVideoNotice", res.error ? `Saved locally, but cloud sync failed: ${res.error}` : `Saved ${res.added} link(s) locally only — cloud sync failed.`, false);
+          }
           fillChapters();
           renderSelectedChapterVideos();
           renderLinkedList();
@@ -13158,10 +13204,12 @@ ${ADMIN_SUPABASE_SQL}`);
         db.auth.onAuthStateChange(() => { refreshUser(); });
         refreshUser();
         db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
+          if (data) syncLocalVideoCachesFromSupabase(data);
           items = mergeAllStudyItems(data || []);
         });
         loadDriveSyncedItems().then(() => {
           db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
+            if (data) syncLocalVideoCachesFromSupabase(data);
             items = mergeAllStudyItems(data || []);
           });
         });
