@@ -8037,8 +8037,9 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             if (hidMatch) {
               try {
                 const arr = JSON.parse(hidMatch[1]);
-                if (Array.isArray(arr) && arr.length) {
-                  map[`${it.subject}::${chName}`] = Array.from(new Set(arr.map(x => String(x || "").trim()).filter(Boolean)));
+                const k = `${it.subject}::${chName}`;
+                if (Array.isArray(arr) && arr.length && !getDirtyVideoKeys().has(k)) {
+                  map[k] = Array.from(new Set(arr.map(x => String(x || "").trim()).filter(Boolean)));
                 }
               } catch {}
             }
@@ -8074,8 +8075,9 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             if (!parsedList.length && !bodyStr.includes("[VIDEOS_JSON:")) {
               parsedList = normalizeCustomVideoList(it.file_path || "");
             }
-            if (parsedList.length) {
-              map[`${it.subject}::${chName}`] = parsedList;
+            const k = `${it.subject}::${chName}`;
+            if (parsedList.length && !getDirtyVideoKeys().has(k)) {
+              map[k] = parsedList;
             }
           }
         }
@@ -8192,13 +8194,13 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
               published: true
             };
             if (existing?.id) {
-              const r = await db.from("content").update(payload).eq("id", existing.id);
-              writeErr = r?.error || null;
+              const r = await db.from("content").update(payload).eq("id", existing.id).select("id");
+              writeErr = r?.error || (!r?.data?.length ? { message: "Update blocked by policy or row not found." } : null);
             } else {
               const insertPayload = { ...payload };
               if (session?.user?.id) insertPayload.created_by = session.user.id;
-              const r = await db.from("content").insert(insertPayload);
-              writeErr = r?.error || null;
+              const r = await db.from("content").insert(insertPayload).select("id");
+              writeErr = r?.error || (!r?.data?.length ? { message: "Insert blocked by policy." } : null);
             }
           } else if (existing?.id) {
             const r = await db.from("content").delete().eq("id", existing.id);
@@ -8577,7 +8579,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       return getChapterVideoEntries(sub, chapter)[0]?.id || "";
     }
 
-    function openYoutubeVideoModal(sub, chapter) {
+    function openYoutubeVideoModal(sub, chapter, keepAdminOpen = false, statusMsg = "", statusOk = true) {
       if (!session) {
         go("account");
         msg("authNotice", "Please sign in to watch chapter video classes.");
@@ -8621,7 +8623,8 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           ${isAdmin ? `
             <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
               <button type="button" class="ghost" id="btnToggleAdminVidEdit" style="font-size:12.5px;padding:6px 10px;">🎬 Manage Chapter Videos (Admin)</button>
-              <div id="adminVidEditRow" class="hidden" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+              <div id="adminVidEditRow" class="${keepAdminOpen ? "" : "hidden"}" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                <div id="modalVidStatus" style="${statusMsg ? "" : "display:none;"}padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;background:${statusOk ? "rgba(16,185,129,0.14)" : "rgba(239,68,68,0.14)"};color:${statusOk ? "#059669" : "#dc2626"};">${escapeHtml(statusMsg || "")}</div>
                 ${entries.length ? `
                   <div style="display:flex;flex-direction:column;gap:6px;">
                     ${entries.map((e, i) => `
@@ -8676,44 +8679,72 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         el("btnToggleAdminVidEdit")?.addEventListener("click", () => {
           el("adminVidEditRow")?.classList.toggle("hidden");
         });
+        const setModalVidStatus = (text, ok = true) => {
+          const st = el("modalVidStatus");
+          if (!st) return;
+          st.style.display = text ? "block" : "none";
+          st.style.background = ok ? "rgba(16,185,129,0.14)" : "rgba(239,68,68,0.14)";
+          st.style.color = ok ? "#059669" : "#dc2626";
+          st.textContent = text;
+        };
         modal.querySelectorAll("button[data-del-modal-vid]").forEach(btn => {
           btn.addEventListener("click", async () => {
             const vidId = btn.dataset.delModalVid;
             const isPreset = btn.dataset.delIsPreset === "1";
             const key = `${sub.id}::${chapter}`;
+            btn.disabled = true;
+            btn.textContent = "...";
+            setModalVidStatus("Saving deletion to cloud...", true);
             const curCustom = loadCustomChapterVideos()[key] || [];
             const curHidden = loadHiddenPresetVideos()[key] || [];
+            let res;
             if (isPreset) {
-              await saveCustomChapterVideosList(sub.id, chapter, curCustom, [...curHidden, vidId]);
+              res = await saveCustomChapterVideosList(sub.id, chapter, curCustom, Array.from(new Set([...curHidden, vidId])));
             } else {
-              await saveCustomChapterVideosList(sub.id, chapter, curCustom.filter(v => v.id !== vidId), curHidden);
+              res = await saveCustomChapterVideosList(sub.id, chapter, curCustom.filter(v => v.id !== vidId), curHidden);
             }
             releaseModalHistory(modal, true);
-            openYoutubeVideoModal(sub, chapter);
+            if (res && res.cloudSynced) {
+              openYoutubeVideoModal(sub, chapter, true, "Deleted & synced to all devices.", true);
+            } else {
+              openYoutubeVideoModal(sub, chapter, true, res?.error ? `Cloud sync failed: ${res.error}` : "Deleted locally only — cloud sync failed.", false);
+            }
           });
         });
-        el("btnSaveAdminVid")?.addEventListener("click", async () => {
+        el("btnSaveAdminVid")?.addEventListener("click", async (ev) => {
+          const saveBtn = ev.currentTarget;
           const rawUrl = el("adminVidUrlInput")?.value || "";
           const labelVal = (el("adminVidLabelInput")?.value || "").trim();
           const parsedId = extractYouTubeVideoId(rawUrl);
-          if (parsedId) {
-            const key = `${sub.id}::${chapter}`;
-            const curHidden = loadHiddenPresetVideos()[key] || [];
-            if (curHidden.includes(parsedId)) {
-              const curCustom = loadCustomChapterVideos()[key] || [];
-              await saveCustomChapterVideosList(sub.id, chapter, curCustom, curHidden.filter(id => id !== parsedId));
-              releaseModalHistory(modal, true);
-              openYoutubeVideoModal(sub, chapter);
-              return;
-            }
-          }
-          const added = await addCustomChapterVideos(sub.id, chapter, rawUrl, labelVal, "Admin Linked");
-          if (!added) {
-            alert("Please enter a valid new YouTube link or 11-character Video ID.");
+          if (!parsedId) {
+            setModalVidStatus("Please paste a valid YouTube link or 11-character Video ID.", false);
             return;
           }
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Saving...";
+          setModalVidStatus("Saving video link to cloud...", true);
+          const key = `${sub.id}::${chapter}`;
+          const curHidden = loadHiddenPresetVideos()[key] || [];
+          const curCustom = (loadCustomChapterVideos()[key] || []).slice();
+          let res;
+          if (curHidden.includes(parsedId)) {
+            res = await saveCustomChapterVideosList(sub.id, chapter, curCustom, curHidden.filter(id => id !== parsedId));
+          } else {
+            if (!curCustom.some(v => v.id === parsedId)) {
+              curCustom.push({
+                label: labelVal || `Part ${curCustom.length + 1}`,
+                id: parsedId,
+                teacher: "Admin Linked"
+              });
+            }
+            res = await saveCustomChapterVideosList(sub.id, chapter, curCustom, curHidden);
+          }
           releaseModalHistory(modal, true);
-          openYoutubeVideoModal(sub, chapter);
+          if (res && res.cloudSynced) {
+            openYoutubeVideoModal(sub, chapter, true, "Added & synced to all devices.", true);
+          } else {
+            openYoutubeVideoModal(sub, chapter, true, res?.error ? `Cloud sync failed: ${res.error}` : "Saved locally only — cloud sync failed.", false);
+          }
         });
       }
     }
