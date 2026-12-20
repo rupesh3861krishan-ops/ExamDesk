@@ -5329,10 +5329,21 @@
               <button type="button" class="ghost" id="btnPdfZoomIn" title="Zoom In">➕</button>
               <button type="button" class="ghost" id="btnPdfZoomFit" title="Fit Width">Fit</button>
               <span class="small" id="pdfPageCounter" style="padding:0 6px;font-weight:700;">—</span>
+              <button type="button" class="ghost" id="btnPdfSearchToggle" title="Search in PDF">🔍</button>
+              <button type="button" class="ghost" id="btnPdfBookmark" title="Bookmark this page">🔖</button>
               <button type="button" class="secondary" id="btnPdfFullscreen" title="Fullscreen">⛶ Full</button>
               <button type="button" class="ghost" id="closePdfModalBtn">Close ✕</button>
             </div>
           </div>
+          <div id="pdfSearchBar" class="hidden" style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line);flex-wrap:wrap;">
+            <input type="text" id="pdfSearchInput" placeholder="Search text in this PDF..." style="flex:1;min-width:140px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;">
+            <button type="button" class="secondary" id="btnPdfSearchRun" style="padding:6px 10px;font-size:12px;">Find</button>
+            <button type="button" class="ghost" id="btnPdfSearchPrev" style="padding:6px 8px;font-size:12px;" title="Previous match">▲</button>
+            <button type="button" class="ghost" id="btnPdfSearchNext" style="padding:6px 8px;font-size:12px;" title="Next match">▼</button>
+            <span class="small" id="pdfSearchStatus" style="font-weight:700;min-width:52px;text-align:center;"></span>
+            <button type="button" class="ghost" id="btnPdfSearchClose" style="padding:4px 8px;font-size:12px;">✕</button>
+          </div>
+          <div id="pdfBookmarksBar" class="hidden" style="display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;"></div>
           <div class="pdf-hd-stage">
             <div class="pdf-fs-floating-pill" id="pdfFsFloatingPill">
               <button type="button" id="btnPdfShowBar" title="Show Toolbar">☰ Controls</button>
@@ -5746,17 +5757,159 @@
       viewport?.addEventListener("touchend", endPinch, { passive: true });
       viewport?.addEventListener("touchcancel", endPinch, { passive: true });
 
+      const pdfBookmarksKey = "examdesk_pdf_bookmarks_v1_" + (driveId || encodeURIComponent(String(title || rawUrl || "pdf")).slice(0, 80));
+      let pdfBookmarks = [];
+      try {
+        const rawBm = JSON.parse(localStorage.getItem(pdfBookmarksKey) || "[]");
+        if (Array.isArray(rawBm)) pdfBookmarks = rawBm.filter(n => Number.isInteger(n) && n >= 1).sort((a, b) => a - b);
+      } catch {}
+      let curVisiblePage = Math.max(1, savedPage);
+
+      const getPageNodes = () => {
+        if (!pagesEl) return [];
+        const slots = Array.from(pagesEl.children).filter(n => n && n.getBoundingClientRect);
+        return slots.length ? slots : Array.from(pagesEl.querySelectorAll("canvas"));
+      };
+
+      const computeVisiblePage = () => {
+        if (!viewport || !pdfDoc) return 1;
+        const nodes = getPageNodes();
+        if (!nodes.length) return 1;
+        const vpRect = viewport.getBoundingClientRect();
+        const midY = vpRect.top + vpRect.height * 0.4;
+        let cur = 1;
+        nodes.forEach((node, idx) => {
+          const r = node.getBoundingClientRect();
+          const pAttr = parseInt(node.dataset?.page || node.dataset?.pageNum || "", 10);
+          const pNum = !Number.isNaN(pAttr) && pAttr >= 1 ? pAttr : (idx + 1);
+          if (r.top <= midY) cur = pNum;
+        });
+        return Math.min(pdfDoc.numPages, Math.max(1, cur));
+      };
+
+      const jumpToPdfPage = (pageNum) => {
+        if (!pdfDoc || !pagesEl || !viewport) return;
+        const target = Math.min(pdfDoc.numPages, Math.max(1, Math.round(Number(pageNum) || 1)));
+        const nodes = getPageNodes();
+        const node = nodes.find((n, idx) => {
+          const pAttr = parseInt(n.dataset?.page || n.dataset?.pageNum || "", 10);
+          return (!Number.isNaN(pAttr) && pAttr === target) || (idx + 1 === target);
+        }) || nodes[target - 1];
+        if (node) {
+          const vpRect = viewport.getBoundingClientRect();
+          const nRect = node.getBoundingClientRect();
+          viewport.scrollTop += (nRect.top - vpRect.top) - 8;
+        }
+        curVisiblePage = target;
+        if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `${target} / ${pdfDoc.numPages}`;
+        try { localStorage.setItem(pdfResumeKey, String(target)); } catch {}
+        updateBookmarkUi();
+      };
+
+      const updateBookmarkUi = () => {
+        const btn = el("btnPdfBookmark");
+        const isBm = pdfBookmarks.includes(curVisiblePage);
+        if (btn) {
+          btn.style.background = isBm ? "rgba(37,99,235,0.16)" : "";
+          btn.style.color = isBm ? "var(--blue)" : "";
+          btn.textContent = isBm ? "🔖★" : "🔖";
+          btn.title = isBm ? `Remove bookmark (Page ${curVisiblePage})` : `Bookmark Page ${curVisiblePage}`;
+        }
+        const bar = el("pdfBookmarksBar");
+        if (!bar) return;
+        if (!pdfBookmarks.length) {
+          bar.classList.add("hidden");
+          bar.innerHTML = "";
+          return;
+        }
+        bar.classList.remove("hidden");
+        bar.innerHTML = `<span class="small" style="font-weight:800;margin-right:4px;">Bookmarks:</span>` +
+          pdfBookmarks.map(p => `<button type="button" class="sc-pill ${p === curVisiblePage ? "active" : ""}" data-pdf-bm-jump="${p}" style="padding:3px 9px;font-size:11.5px;">p.${p}</button>`).join("");
+        bar.querySelectorAll("[data-pdf-bm-jump]").forEach(b => b.addEventListener("click", () => {
+          jumpToPdfPage(Number(b.dataset.pdfBmJump));
+        }));
+      };
+
+      el("btnPdfBookmark")?.addEventListener("click", () => {
+        if (!pdfDoc) return;
+        const idx = pdfBookmarks.indexOf(curVisiblePage);
+        if (idx >= 0) pdfBookmarks.splice(idx, 1);
+        else pdfBookmarks.push(curVisiblePage);
+        pdfBookmarks.sort((a, b) => a - b);
+        try { localStorage.setItem(pdfBookmarksKey, JSON.stringify(pdfBookmarks)); } catch {}
+        updateBookmarkUi();
+      });
+      updateBookmarkUi();
+
+      // In-PDF text search across all pages
+      let pdfSearchTextCache = {};
+      let pdfSearchMatches = [];
+      let pdfSearchIdx = -1;
+      const runPdfSearch = async () => {
+        if (!pdfDoc) return;
+        const q = (el("pdfSearchInput")?.value || "").trim().toLowerCase();
+        const statusEl = el("pdfSearchStatus");
+        if (!q) {
+          pdfSearchMatches = [];
+          pdfSearchIdx = -1;
+          if (statusEl) statusEl.textContent = "";
+          return;
+        }
+        if (statusEl) statusEl.textContent = "Searching…";
+        const matches = [];
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          if (closed) return;
+          if (pdfSearchTextCache[p] === undefined) {
+            try {
+              const pg = await pdfDoc.getPage(p);
+              const tc = await pg.getTextContent();
+              pdfSearchTextCache[p] = (tc.items || []).map(it => it.str || "").join(" ").toLowerCase();
+            } catch {
+              pdfSearchTextCache[p] = "";
+            }
+          }
+          if (pdfSearchTextCache[p].includes(q)) matches.push(p);
+        }
+        pdfSearchMatches = matches;
+        if (!matches.length) {
+          pdfSearchIdx = -1;
+          if (statusEl) statusEl.textContent = "0 found";
+          return;
+        }
+        pdfSearchIdx = 0;
+        if (statusEl) statusEl.textContent = `1 / ${matches.length}`;
+        jumpToPdfPage(matches[0]);
+      };
+
+      const stepPdfSearch = (dir) => {
+        if (!pdfSearchMatches.length) return;
+        pdfSearchIdx = (pdfSearchIdx + dir + pdfSearchMatches.length) % pdfSearchMatches.length;
+        if (el("pdfSearchStatus")) el("pdfSearchStatus").textContent = `${pdfSearchIdx + 1} / ${pdfSearchMatches.length}`;
+        jumpToPdfPage(pdfSearchMatches[pdfSearchIdx]);
+      };
+
+      el("btnPdfSearchToggle")?.addEventListener("click", () => {
+        const bar = el("pdfSearchBar");
+        if (!bar) return;
+        bar.classList.toggle("hidden");
+        if (!bar.classList.contains("hidden")) el("pdfSearchInput")?.focus();
+      });
+      el("btnPdfSearchClose")?.addEventListener("click", () => el("pdfSearchBar")?.classList.add("hidden"));
+      el("btnPdfSearchRun")?.addEventListener("click", runPdfSearch);
+      el("pdfSearchInput")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); pdfSearchMatches.length ? stepPdfSearch(1) : runPdfSearch(); }
+      });
+      el("pdfSearchInput")?.addEventListener("input", () => { pdfSearchMatches = []; pdfSearchIdx = -1; if (el("pdfSearchStatus")) el("pdfSearchStatus").textContent = ""; });
+      el("btnPdfSearchPrev")?.addEventListener("click", () => stepPdfSearch(-1));
+      el("btnPdfSearchNext")?.addEventListener("click", () => stepPdfSearch(1));
+
       viewport?.addEventListener("scroll", () => {
         if (!pdfDoc || !pagesEl) return;
-        const canvases = Array.from(pagesEl.querySelectorAll("canvas"));
-        if (!canvases.length) return;
-        const mid = viewport.scrollTop + viewport.clientHeight * 0.4;
-        let cur = 1;
-        canvases.forEach((c, idx) => {
-          if (c.offsetTop <= mid) cur = idx + 1;
-        });
+        const cur = computeVisiblePage();
+        curVisiblePage = cur;
         if (el("pdfPageCounter")) el("pdfPageCounter").textContent = `${cur} / ${pdfDoc.numPages}`;
         updateDriveScrollerUI(cur);
+        updateBookmarkUi();
         if (hasRestoredInitialPage) {
           try { localStorage.setItem(pdfResumeKey, String(cur)); } catch {}
         }
