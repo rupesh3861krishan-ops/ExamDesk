@@ -694,7 +694,7 @@
     .fab-ask-ai {
       position: fixed;
       right: 14px;
-      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(126px + env(safe-area-inset-bottom, 0px));
       z-index: 95;
       display: inline-flex;
       align-items: center;
@@ -712,7 +712,7 @@
       transition: transform 0.18s ease, box-shadow 0.18s ease, bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     body.nav-is-hidden .fab-ask-ai {
-      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(66px + env(safe-area-inset-bottom, 0px));
     }
     .fab-ask-ai:hover {
       transform: translateY(-2px);
@@ -720,8 +720,8 @@
     }
     .fab-ask-ai:active { transform: scale(0.96); }
     @media (min-width: 761px) {
-      .fab-ask-ai { right: 24px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
-      body.nav-is-hidden .fab-ask-ai { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+      .fab-ask-ai { right: 24px; bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
+      body.nav-is-hidden .fab-ask-ai { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
     }
 
     /* Student Dashboard Theme Switch Card */
@@ -3548,6 +3548,512 @@
       color: var(--blue);
     }
 
+  
+    /* ===== EXAMDESK READING SCALE & HIGH CONTRAST ===== */
+    :root { --ed-font-scale: 1; }
+    html[data-font-scale="sm"] { --ed-font-scale: 0.9; font-size: 14.4px; }
+    html[data-font-scale="md"] { --ed-font-scale: 1; font-size: 16px; }
+    html[data-font-scale="lg"] { --ed-font-scale: 1.12; font-size: 17.92px; }
+    html[data-font-scale="xl"] { --ed-font-scale: 1.24; font-size: 19.84px; }
+    body {
+      font-size: calc(15px * var(--ed-font-scale));
+    }
+    html[data-font-scale="sm"] .card p,
+    html[data-font-scale="lg"] .card p,
+    html[data-font-scale="xl"] .card p,
+    html[data-font-scale="sm"] .small,
+    html[data-font-scale="lg"] .small,
+    html[data-font-scale="xl"] .small,
+    html[data-font-scale="sm"] .muted,
+    html[data-font-scale="lg"] .muted,
+    html[data-font-scale="xl"] .muted {
+      font-size: calc(0.92em);
+    }
+
+    /* High Contrast Mode — works cleanly in both Light and Dark */
+    body.high-contrast {
+      --ink: #000000;
+      --muted: #1e293b;
+      --line: #000000;
+      --bg: #ffffff;
+      --card: #ffffff;
+      --blue: #0033cc;
+      --blue-hover: #002299;
+      --green: #006622;
+      --amber: #8a4b00;
+      --red: #b00020;
+      --shadow: 0 0 0 2px #000000;
+    }
+    body.dark.high-contrast {
+      --ink: #ffffff;
+      --muted: #e2e8f0;
+      --line: #ffffff;
+      --bg: #000000;
+      --card: #0a0a0a;
+      --blue: #66b2ff;
+      --blue-hover: #99ccff;
+      --green: #4ade80;
+      --amber: #fcd34d;
+      --red: #ff6b6b;
+      --shadow: 0 0 0 2px #ffffff;
+    }
+    body.high-contrast .card,
+    body.high-contrast .hub-card,
+    body.high-contrast .modal-box,
+    body.high-contrast .quiz-modal-box,
+    body.high-contrast button.ghost,
+    body.high-contrast input,
+    body.high-contrast select,
+    body.high-contrast textarea {
+      border-width: 2px !important;
+      border-color: var(--line) !important;
+    }
+    body.high-contrast button:focus-visible,
+    body.high-contrast input:focus-visible,
+    body.high-contrast select:focus-visible,
+    body.high-contrast textarea:focus-visible {
+      outline: 3px solid var(--blue) !important;
+      outline-offset: 2px !important;
+    }
+
+    /* ===== FLOATING SMART COACH BUTTON (BELOW AI BUTTON) ===== */
+    .fab-smart-coach {
+      position: fixed;
+      right: 14px;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      z-index: 96;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0f766e, #0284c7, #4f46e5);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.1px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 8px 22px rgba(15, 118, 110, 0.36), 0 4px 12px rgba(2, 132, 199, 0.25);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.nav-is-hidden .fab-smart-coach {
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+    .fab-smart-coach:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(15, 118, 110, 0.45);
+    }
+    .fab-smart-coach:active { transform: scale(0.95); }
+    .fab-coach-badge {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--card);
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+      animation: edCoachPulse 2.2s infinite;
+    }
+    @keyframes edCoachPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    @media (min-width: 761px) {
+      .fab-smart-coach { right: 24px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+      body.nav-is-hidden .fab-smart-coach { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+    }
+
+    /* ===== SWIPE EDGE HINT PILL ===== */
+    .ed-swipe-hint-pill {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      z-index: 1200;
+      pointer-events: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      white-space: nowrap;
+    }
+    .ed-swipe-hint-pill.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ===== DASHBOARD NEW CARDS ===== */
+    .dash-tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ed-scale-group {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .ed-scale-btn {
+      border: 0 !important;
+      border-right: 1px solid var(--line) !important;
+      border-radius: 0 !important;
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 13px;
+      font-weight: 750;
+      cursor: pointer;
+      min-width: 44px;
+    }
+    .ed-scale-btn:last-child { border-right: 0 !important; }
+    .ed-scale-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+    .dash-row-setting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .dash-row-setting:last-child { border-bottom: 0; padding-bottom: 0; }
+    .ed-share-link-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 10px;
+    }
+    .ed-backup-preview {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--blue);
+      background: rgba(37, 99, 235, 0.08);
+      font-size: 13px;
+    }
+
+    /* ===== NATIVE IN-APP SMART COACH PAGE (ZERO POPUPS) ===== */
+    .sc-page-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 12px 104px;
+    }
+    .sc-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 56%, #0284c7 100%);
+      color: #fff;
+      padding: 16px 16px 14px;
+      border-radius: 20px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      margin-bottom: 12px;
+    }
+    .sc-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sc-hero-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sc-hero-chips::-webkit-scrollbar { display: none; }
+    .sc-hero-chip {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .sc-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+    }
+    .sc-tabs::-webkit-scrollbar { display: none; }
+    .sc-tab {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 750;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .sc-tab.active {
+      background: linear-gradient(135deg, #0f766e, #2563eb);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+    .sc-tab-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .sc-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .sc-pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin: 6px 0 12px;
+      scrollbar-width: none;
+    }
+    .sc-pill-row.wrap { flex-wrap: wrap; }
+    .sc-pill-row::-webkit-scrollbar { display: none; }
+    .sc-pill {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sc-pill.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .sc-time-custom {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      margin: 4px 0 12px;
+    }
+    .sc-time-custom input[type="range"] {
+      flex: 1;
+      accent-color: #2563eb;
+      cursor: pointer;
+      height: 6px;
+      border: 0 !important;
+      padding: 0 !important;
+      background: transparent;
+    }
+    .sc-step-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0 !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--line) !important;
+      background: var(--card) !important;
+      color: var(--ink) !important;
+      font-size: 16px !important;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sc-stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 2px 0 12px;
+    }
+    .sc-stat-box {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      text-align: center;
+    }
+    .sc-stat-val {
+      font-size: 19px;
+      font-weight: 850;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .sc-stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .sc-task-card {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 12px 13px;
+      background: var(--bg);
+      margin-bottom: 9px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .sc-task-card.done {
+      opacity: 0.65;
+      border-color: var(--green);
+      background: rgba(5, 150, 105, 0.06);
+    }
+    .sc-task-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sc-check-circle {
+      width: 30px;
+      height: 30px;
+      padding: 0 !important;
+      border-radius: 999px !important;
+      border: 2px solid var(--line) !important;
+      background: var(--card) !important;
+      color: transparent !important;
+      font-size: 14px !important;
+      font-weight: 900;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sc-check-circle.done {
+      background: #059669 !important;
+      border-color: #059669 !important;
+      color: #fff !important;
+    }
+    .sc-task-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+    }
+    .sc-act-btn {
+      font-size: 11.5px !important;
+      padding: 5px 11px !important;
+      border-radius: 999px !important;
+      font-weight: 750 !important;
+      cursor: pointer;
+    }
+    .sc-sr-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      margin-top: 5px;
+    }
+    .sc-sr-dot {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .sc-sr-dot.done { background: var(--green); color: #fff; border-color: var(--green); }
+    .sc-sr-dot.now { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .sc-radar-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .sc-radar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .sc-mic-btn.recording {
+      background: #dc2626 !important;
+      color: #fff !important;
+      border-color: #dc2626 !important;
+      animation: edCoachPulse 1s infinite;
+    }
+    .sc-focus-ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 4px;
+    }
+    .sc-focus-shield-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      background: radial-gradient(circle at 50% 35%, #0f172a 0%, #020617 75%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .sc-focus-shield-overlay.hidden { display: none !important; }
+    .sc-next-best {
+      background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(15,118,110,0.14));
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -4348,21 +4854,187 @@
 
     function isChapterCompleted(subId, chapterName) {
       const stats = getStats();
-      return Array.isArray(stats.completedChapters) && stats.completedChapters.includes(getChapterKey(subId, chapterName));
+      const normKey = getChapterKey(subId, chapterName);
+      if (Array.isArray(stats.completedChapters) && stats.completedChapters.includes(normKey)) return true;
+      // Also recognize chapters completed inside Smart Coach (case-insensitive)
+      if (typeof loadCoachData === "function") {
+        const cd = loadCoachData();
+        const exactKey = `${subId}::${chapterName}`;
+        if (cd.videoDone?.[exactKey] || cd.notesDone?.[exactKey]) return true;
+        const lowerCheck = (obj) => {
+          if (!obj || typeof obj !== "object") return false;
+          for (const k of Object.keys(obj)) {
+            if (obj[k] && k.toLowerCase().trim() === normKey) return true;
+          }
+          return false;
+        };
+        if (lowerCheck(cd.videoDone) || lowerCheck(cd.notesDone)) return true;
+      }
+      return false;
     }
 
     function toggleChapterCompleted(subId, chapterName) {
       const stats = getStats();
       if (!Array.isArray(stats.completedChapters)) stats.completedChapters = [];
       const key = getChapterKey(subId, chapterName);
+      const currentlyDone = isChapterCompleted(subId, chapterName);
       const idx = stats.completedChapters.indexOf(key);
-      if (idx >= 0) {
-        stats.completedChapters.splice(idx, 1);
+      if (currentlyDone) {
+        if (idx >= 0) stats.completedChapters.splice(idx, 1);
+        if (typeof loadCoachData === "function" && typeof saveCoachData === "function") {
+          const cur = loadCoachData();
+          const dropMatch = (obj) => {
+            if (!obj || typeof obj !== "object") return;
+            for (const k of Object.keys(obj)) {
+              if (k.toLowerCase().trim() === key || k.toLowerCase().startsWith(key + "::")) delete obj[k];
+            }
+          };
+          dropMatch(cur.videoDone);
+          dropMatch(cur.notesDone);
+          dropMatch(cur.watchedParts);
+          saveCoachData(cur);
+        }
+        saveStats(stats);
+        return false;
       } else {
-        stats.completedChapters.push(key);
+        if (idx < 0) stats.completedChapters.push(key);
+        saveStats(stats);
+        return true;
       }
-      saveStats(stats);
-      return idx < 0;
+    }
+
+    function setChapterCompletedState(subId, chapterName, shouldComplete) {
+      const stats = getStats();
+      if (!Array.isArray(stats.completedChapters)) stats.completedChapters = [];
+      const key = getChapterKey(subId, chapterName);
+      const idx = stats.completedChapters.indexOf(key);
+      let changed = false;
+      if (shouldComplete && idx < 0) {
+        stats.completedChapters.push(key);
+        changed = true;
+      } else if (!shouldComplete && idx >= 0) {
+        stats.completedChapters.splice(idx, 1);
+        changed = true;
+      }
+      if (changed) saveStats(stats);
+      return changed;
+    }
+
+    function parseDurationMinsFromText(str) {
+      const s = String(str || "");
+      if (!s) return 0;
+      let mins = 0;
+      const hm = s.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\s*(\d+)?\s*(?:m|min|mins|minute|minutes)?/i);
+      if (hm) {
+        mins = Math.round(parseFloat(hm[1]) * 60 + (hm[2] ? parseInt(hm[2], 10) : 0));
+      } else {
+        const mm = s.match(/(\d+)\s*(?:m|min|mins|minute|minutes)\b/i);
+        if (mm) mins = parseInt(mm[1], 10);
+      }
+      return (mins >= 5 && mins <= 600) ? mins : 0;
+    }
+
+    const YT_DUR_CACHE_KEY = "examdesk_yt_durations_v1";
+    function loadCachedVideoDurations() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(YT_DUR_CACHE_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch { return {}; }
+    }
+    function saveCachedVideoDurations(map) {
+      try { localStorage.setItem(YT_DUR_CACHE_KEY, JSON.stringify(map || {})); } catch {}
+    }
+    function collectAllChapterVideoIds() {
+      const seen = new Set();
+      const out = [];
+      const add = (id) => {
+        const s = String(id || "").trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(s) && !seen.has(s)) { seen.add(s); out.push(s); }
+      };
+      if (typeof EXAM_SUBJECTS !== "undefined" && Array.isArray(EXAM_SUBJECTS) && typeof getChapterVideoEntries === "function") {
+        EXAM_SUBJECTS.forEach(sub => {
+          (sub.sections || []).forEach(sec => {
+            (sec.chapters || []).forEach(ch => {
+              getChapterVideoEntries(sub, ch).forEach(v => add(v?.id));
+            });
+            (sec.subSections || []).forEach(ss => {
+              (ss.chapters || []).forEach(ch => {
+                getChapterVideoEntries(sub, ch).forEach(v => add(v?.id));
+              });
+            });
+          });
+        });
+      }
+      return out;
+    }
+    let _ytDurFetchInFlight = false;
+    async function fetchMissingYouTubeDurations(specificIds = null, rerenderCoach = false) {
+      if (_ytDurFetchInFlight) return false;
+      const cache = loadCachedVideoDurations();
+      const allIds = Array.isArray(specificIds) && specificIds.length ? specificIds : collectAllChapterVideoIds();
+      const missing = allIds.filter(id => !(Number(cache[id]) > 0));
+      if (!missing.length) return false;
+      _ytDurFetchInFlight = true;
+      let updated = false;
+      try {
+        for (let i = 0; i < missing.length; i += 200) {
+          const batch = missing.slice(i, i + 200);
+          const resp = await fetch("/api/yt-durations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ids: batch })
+          });
+          if (!resp.ok) break;
+          const data = await resp.json();
+          if (data && data.ok && data.durations && typeof data.durations === "object") {
+            Object.entries(data.durations).forEach(([vid, mins]) => {
+              const m = Number(mins);
+              if (m > 0 && cache[vid] !== m) {
+                cache[vid] = m;
+                updated = true;
+              }
+            });
+          }
+        }
+        if (updated) {
+          saveCachedVideoDurations(cache);
+          if (typeof syncSmartCoachPlanWithCatalog === "function") syncSmartCoachPlanWithCatalog(true);
+          if (rerenderCoach && typeof renderSmartCoachPage === "function" && !el("coach")?.classList.contains("hidden")) {
+            renderSmartCoachPage();
+          }
+        }
+      } catch {
+        // Offline / local preview without /api/yt-durations
+      } finally {
+        _ytDurFetchInFlight = false;
+      }
+      return updated;
+    }
+
+    function getVideoPartDurationInfo(entry, totalParts = 1) {
+      if (entry && Number(entry.dur) >= 1 && Number(entry.dur) <= 600) {
+        return { mins: Math.round(Number(entry.dur)), isEstimated: false };
+      }
+      const cached = entry?.id ? Number(loadCachedVideoDurations()[entry.id] || 0) : 0;
+      if (cached > 0 && cached <= 600) {
+        return { mins: Math.round(cached), isEstimated: false };
+      }
+      const parsed = parseDurationMinsFromText(`${entry?.label || ""} ${entry?.title || ""}`);
+      if (parsed > 0) return { mins: parsed, isEstimated: false };
+      return { mins: totalParts > 1 ? 35 : 40, isEstimated: true };
+    }
+
+    function getChapterTotalVideoDuration(sub, chapter) {
+      const vids = typeof getChapterVideoEntries === "function" ? getChapterVideoEntries(sub, chapter) : [];
+      if (!vids.length) return { totalMins: 0, count: 0, hasExact: false };
+      let totalMins = 0;
+      let hasExact = true;
+      vids.forEach(v => {
+        const d = getVideoPartDurationInfo(v, vids.length);
+        totalMins += d.mins;
+        if (d.isEstimated) hasExact = false;
+      });
+      return { totalMins, count: vids.length, hasExact };
     }
 
     function getStats() {
@@ -4447,13 +5119,26 @@
               if (Array.isArray(raw) && raw.length) homeCards[cid] = raw.slice(-250);
             });
           } catch {}
+          let coachData = null;
+          let doubts = [];
+          let displayPrefs = {};
+          let customExam = null;
+          try { coachData = typeof loadCoachData === "function" ? loadCoachData() : null; } catch {}
+          try { doubts = typeof loadDoubts === "function" ? loadDoubts().slice(0, 200) : []; } catch {}
+          try { displayPrefs = typeof getGlobalDisplayPrefs === "function" ? getGlobalDisplayPrefs() : {}; } catch {}
+          try { customExam = localStorage.getItem("examdesk_custom_exam_v1") || null; } catch {}
+          const themePref = (() => { try { return localStorage.getItem("examdesk_theme") || "light"; } catch { return "light"; } })();
           const compact = {
             ...base,
             history: Array.isArray(base.history) ? base.history.slice(0, 30) : [],
             mistakes,
             mockHistory,
             sprintBest,
-            homeCards
+            homeCards,
+            coachData,
+            doubts,
+            displayPrefs: { ...displayPrefs, theme: themePref },
+            customExam
           };
           await db.from('profiles').update({ study_stats: compact }).eq('id', session.user.id);
         } catch {}
@@ -5575,6 +6260,15 @@
                   <button id="loginTab">Sign in</button>
                   <button class="secondary" id="signupTab">Create account</button>
                 </div>
+                <button type="button" id="btnGoogleSignIn" class="secondary" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 14px;font-weight:750;margin-bottom:12px;">
+                  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                  <span>Continue with Google</span>
+                </button>
+                <div style="display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--muted);font-size:12px;font-weight:700;">
+                  <span style="flex:1;height:1px;background:var(--line);"></span>
+                  <span>OR</span>
+                  <span style="flex:1;height:1px;background:var(--line);"></span>
+                </div>
                 <form id="authForm">
                   <div class="field hidden" id="fullNameField">
                     <label for="fullName">Full name</label>
@@ -5585,12 +6279,22 @@
                     <input id="email" type="email" autocomplete="email" required>
                   </div>
                   <div class="field">
-                    <label for="password">Password</label>
-                    <input id="password" type="password" minlength="8" autocomplete="current-password" required>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <label for="password" style="margin:0;">Password</label>
+                      <button type="button" class="ghost" id="btnForgotPassword" style="padding:2px 6px;font-size:12px;font-weight:700;color:var(--blue);border:none;">Forgot password?</button>
+                    </div>
+                    <input id="password" type="password" minlength="8" autocomplete="current-password" required style="margin-top:6px;">
                   </div>
                   <button style="width:100%" id="authSubmit">Sign in</button>
                 </form>
-                <p class="small">Use an email you can access. New accounts may need email confirmation, depending on your Supabase settings.</p>
+                <div id="resetPasswordBox" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);">
+                  <div class="field">
+                    <label for="newRecoveryPassword">Set new password</label>
+                    <input id="newRecoveryPassword" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
+                  </div>
+                  <button type="button" id="btnSaveNewPassword" style="width:100%;">Update Password</button>
+                </div>
+                <p class="small">Use a real email address you can access — email confirmation helps keep ExamDesk accounts secure.</p>
               </div>
             </div>
           </section>
@@ -5631,6 +6335,76 @@
                 </div>
               </div>
 
+
+              <!-- 2. DISPLAY & ACCESSIBILITY CONTROLS -->
+              <div class="card" id="dashDisplayCard">
+                <span class="tag">DISPLAY &amp; READING</span>
+                <h3 style="margin:8px 0 2px;">Appearance &amp; Text Size</h3>
+                <p class="small" style="margin:0 0 8px;">Comfortable reading across phone, tablet, and desktop.</p>
+                <div class="dash-row-setting">
+                  <div>
+                    <div style="font-weight:700;">Text Size</div>
+                    <div class="small" id="dashFontScaleLabel">Default (100%)</div>
+                  </div>
+                  <div class="ed-scale-group" role="group" aria-label="Text size">
+                    <button type="button" class="ed-scale-btn" data-ed-scale="sm" title="Smaller text">A-</button>
+                    <button type="button" class="ed-scale-btn" data-ed-scale="md" title="Default text">A</button>
+                    <button type="button" class="ed-scale-btn" data-ed-scale="lg" title="Larger text">A+</button>
+                    <button type="button" class="ed-scale-btn" data-ed-scale="xl" title="Extra large text">A++</button>
+                  </div>
+                </div>
+                <div class="dash-row-setting">
+                  <div>
+                    <div style="font-weight:700;">High Contrast Mode</div>
+                    <div class="small">Sharper borders &amp; bold contrast for bright sunlight</div>
+                  </div>
+                  <button type="button" class="ghost" id="btnToggleHighContrast" aria-pressed="false">Off</button>
+                </div>
+                <div class="dash-row-setting">
+                  <div>
+                    <div style="font-weight:700;">Color Theme</div>
+                    <div class="small">Switch between Light and Dark mode</div>
+                  </div>
+                  <button type="button" class="ghost" id="btnDashThemeSwitch">☀️ Light Mode</button>
+                </div>
+              </div>
+
+              <!-- 3. PROGRESS BACKUP & RESTORE -->
+              <div class="card" id="dashBackupCard">
+                <span class="tag">BACKUP &amp; SAFETY</span>
+                <h3 style="margin:8px 0 2px;">💾 Progress Backup / Restore</h3>
+                <p class="small" style="margin:0;">Save or move your quiz history, mistakes, Smart Coach plans, revisions, and Doubt Notebook.</p>
+                <div id="dashBackupNotice" style="margin-top:8px;"></div>
+                <div class="dash-tool-grid">
+                  <button type="button" id="btnExportBackup">⬇️ Download Backup (.json)</button>
+                  <button type="button" class="ghost" id="btnCopyBackup">📋 Copy Backup Code</button>
+                  <button type="button" class="ghost" id="btnTriggerImportBackup">⬆️ Restore from File</button>
+                  <button type="button" class="ghost" id="btnTogglePasteRestore">📝 Paste Backup Code</button>
+                </div>
+                <input type="file" id="dashBackupFileInput" accept=".json,application/json" class="hidden">
+                <div id="dashPasteRestoreBox" class="hidden" style="margin-top:10px;">
+                  <textarea id="dashPasteRestoreText" rows="4" placeholder="Paste your ExamDesk backup JSON here..." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-family:ui-monospace,monospace;"></textarea>
+                  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                    <button type="button" id="btnPreviewPasteBackup">Preview Restore</button>
+                    <button type="button" class="ghost" id="btnCancelPasteBackup">Cancel</button>
+                  </div>
+                </div>
+                <div id="dashBackupPreviewBox" class="hidden"></div>
+              </div>
+
+              <!-- 4. SHARE EXAMDESK APP -->
+              <div class="card" id="dashShareCard">
+                <span class="tag">SHARE</span>
+                <h3 style="margin:8px 0 2px;">📲 Share ExamDesk App</h3>
+                <p class="small" style="margin:0;">Invite friends preparing for SSC &amp; Railway exams.</p>
+                <div class="ed-share-link-box" id="dashShareLinkText">https://examdesk-study.vercel.app</div>
+                <div class="dash-tool-grid">
+                  <button type="button" id="btnNativeShareApp">🚀 Share App</button>
+                  <button type="button" class="ghost" id="btnCopyShareLink">🔗 Copy Link</button>
+                  <button type="button" class="ghost" id="btnShareWhatsApp" style="color:#059669;border-color:rgba(5,150,105,0.4);">💬 WhatsApp</button>
+                </div>
+                <div id="dashShareNotice" class="small" style="margin-top:8px;color:var(--green);font-weight:700;"></div>
+              </div>
 
               <!-- ADMIN CARD (kept intact) -->
               <div class="card hidden" id="adminCard">
@@ -5842,10 +6616,36 @@
               </div>
             </div>
           </section>
+          <!-- SMART COACH (NATIVE PAGE — ZERO POPUPS) -->
+          <section id="coach" class="page hidden">
+            <div class="sc-page-wrap" id="scPageWrap">
+              <div class="sc-hero" style="padding:14px 16px;">
+                <div class="sc-hero-top">
+                  <div style="display:flex;align-items:center;gap:9px;">
+                    <span style="font-size:24px;" aria-hidden="true">🧠</span>
+                    <h2 style="margin:0;font-size:20px;color:#fff;line-height:1.15;letter-spacing:-0.2px;">Smart Coach</h2>
+                  </div>
+                  <button type="button" id="btnScGoHome" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">🏠 Home</button>
+                </div>
+              </div>
+              <div class="sc-tabs" id="scTabsBar" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:2px 0 10px;">
+                <button type="button" class="sc-tab" data-sc-tab="plan" style="padding:10px 8px;font-size:13px;">📅 Study Plan</button>
+                <button type="button" class="sc-tab" data-sc-tab="doubts" style="padding:10px 8px;font-size:13px;">📓 Doubts</button>
+              </div>
+              <div id="scBody"></div>
+            </div>
+          </section>
         </main>
 
-        <!-- FLOATING ASK AI BUTTON -->
+        <!-- FLOATING ASK AI BUTTON (ABOVE SMART COACH) -->
         <button type="button" class="fab-ask-ai" id="fabAskAi" data-page="ai" aria-label="ExamDesk AI"><img src="data:image/png;base64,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" alt="" style="width:22px;height:22px;border-radius:7px;object-fit:cover;flex-shrink:0;"><span>AI</span></button>
+
+        <!-- FLOATING SMART COACH BUTTON (BELOW AI BUTTON) -->
+        <button type="button" class="fab-smart-coach" id="fabSmartCoach" aria-label="Smart Coach">
+          <span aria-hidden="true" style="font-size:15px;">🧠</span>
+          <span>Coach</span>
+          <span class="fab-coach-badge hidden" id="fabCoachBadge">0</span>
+        </button>
 
         <!-- FLUSH BOTTOM GESTURE HANDLE WHEN BOTTOM BAR AUTO-HIDES -->
         <button type="button" class="bottom-nav-reveal" id="bottomNavRevealBtn" aria-label="Show navigation bar">
@@ -6275,7 +7075,10 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         (sum, s) => sum + (s.sections || []).reduce((a, sec) => a + sec.chapters.length, 0),
         0
       );
-      const completedChapterCount = Array.isArray(stats.completedChapters) ? stats.completedChapters.length : 0;
+      const completedChapterCount = EXAM_SUBJECTS.reduce(
+        (sum, s) => sum + (s.sections || []).reduce((a, sec) => a + (sec.chapters || []).filter(ch => isChapterCompleted(s.id, ch)).length, 0),
+        0
+      );
       const chapPct = totalAllChapters > 0 ? Math.min(100, Math.round((completedChapterCount / totalAllChapters) * 100)) : 0;
 
       const xp = (stats.testsCompleted * 50) + (stats.totalCorrect * 10) + (completedChapterCount * 20) + ((stats.aiDoubtsAsked || 0) * 5);
@@ -6375,7 +7178,105 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         </div>
       `;
 
-      const subjectBreakdownHtml = advancedInsightsHtml + `
+      // Spider Web (Radar Chart) across all subjects: Completion % + Quiz Accuracy %
+      const radarData = EXAM_SUBJECTS.map(sub => {
+        const sTotal = (sub.sections || []).reduce((a, sec) => a + sec.chapters.length, 0);
+        const sCompletedList = [];
+        (sub.sections || []).forEach(sec => {
+          (sec.chapters || []).forEach(ch => {
+            if (isChapterCompleted(sub.id, ch)) sCompletedList.push(ch);
+          });
+        });
+        const sDone = sCompletedList.length;
+        const sPct = sTotal > 0 ? Math.min(100, Math.round((sDone / sTotal) * 100)) : 0;
+        const shortLbl = typeof getShortSubjectLabel === "function" ? getShortSubjectLabel(sub) : sub.title.split(" (")[0];
+        let qC = 0, qT = 0;
+        (stats.history || []).forEach(h => {
+          if (h.subId === sub.id) {
+            qC += Number(h.score || 0);
+            qT += Number(h.total || 0);
+          } else if (!h.subId) {
+            const mt = String(h.title || "").match(/\(([^)]+)\)\s*$/);
+            if (mt && sub.title.toLowerCase().includes(mt[1].trim().toLowerCase())) {
+              qC += Number(h.score || 0);
+              qT += Number(h.total || 0);
+            }
+          }
+        });
+        const qAcc = qT > 0 ? Math.round((qC / qT) * 100) : 0;
+        return { sub, shortLbl, sTotal, sDone, sPct, qAcc, completedList: sCompletedList };
+      });
+
+      const buildRadarSvg = (items) => {
+        const n = items.length;
+        if (n < 3) return "";
+        const size = 320;
+        const cx = size / 2;
+        const cy = size / 2;
+        const maxR = 104;
+        const pt = (idx, pct) => {
+          const ang = (Math.PI * 2 * idx) / n - Math.PI / 2;
+          const r = (Math.max(4, Math.min(100, pct)) / 100) * maxR;
+          return `${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`;
+        };
+        const ringPts = (level) => items.map((_, i) => pt(i, level)).join(" ");
+        const rings = [25, 50, 75, 100].map(lvl =>
+          `<polygon points="${ringPts(lvl)}" fill="none" stroke="var(--line)" stroke-width="${lvl === 100 ? 1.4 : 1}" opacity="${lvl === 100 ? 0.95 : 0.6}"/>`
+        ).join("");
+        const spokes = items.map((_, i) => {
+          const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+          const x = (cx + maxR * Math.cos(ang)).toFixed(1);
+          const y = (cy + maxR * Math.sin(ang)).toFixed(1);
+          return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1" opacity="0.65"/>`;
+        }).join("");
+        const compPoly = items.map((d, i) => pt(i, d.sPct)).join(" ");
+        const accPoly = items.map((d, i) => pt(i, d.qAcc)).join(" ");
+        const compDots = items.map((d, i) => {
+          const [dx, dy] = pt(i, d.sPct).split(",");
+          return `<circle cx="${dx}" cy="${dy}" r="3.5" fill="#2563eb"/>`;
+        }).join("");
+        const accDots = items.map((d, i) => {
+          const [dx, dy] = pt(i, d.qAcc).split(",");
+          return `<circle cx="${dx}" cy="${dy}" r="3" fill="#059669"/>`;
+        }).join("");
+        const labels = items.map((d, i) => {
+          const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+          const lx = cx + (maxR + 30) * Math.cos(ang);
+          const ly = cy + (maxR + 25) * Math.sin(ang);
+          const anchor = Math.cos(ang) > 0.25 ? "start" : Math.cos(ang) < -0.25 ? "end" : "middle";
+          return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" fill="var(--ink)" font-size="10.5" font-weight="700">${escapeHtml(d.shortLbl)}</text>
+                  <text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" fill="var(--muted)" font-size="9.5" font-weight="700">${d.sPct}%</text>`;
+        }).join("");
+        return `
+          <svg viewBox="0 0 ${size} ${size}" style="width:100%;max-width:340px;height:auto;display:block;margin:4px auto 0;" role="img" aria-label="Subject progress spider web chart">
+            ${rings}
+            ${spokes}
+            <polygon points="${compPoly}" fill="rgba(37,99,235,0.22)" stroke="#2563eb" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="${accPoly}" fill="rgba(5,150,105,0.16)" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round"/>
+            ${compDots}
+            ${accDots}
+            ${labels}
+          </svg>
+        `;
+      };
+
+      const radarCardHtml = `
+        <div class="card" style="margin-top:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <div>
+              <span class="tag">SPIDER WEB</span>
+              <h3 style="margin:6px 0 2px;">🕸️ Subject Balance Radar</h3>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;font-size:11.5px;font-weight:700;">
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#2563eb;display:inline-block;"></span>Chapters %</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#059669;display:inline-block;"></span>Quiz %</span>
+            </div>
+          </div>
+          ${buildRadarSvg(radarData)}
+        </div>
+      `;
+
+      const subjectBreakdownHtml = advancedInsightsHtml + radarCardHtml + `
         <div class="card" style="margin-top:18px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <div>
@@ -6385,20 +7286,29 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             <span class="chap-progress-pill">✓ ${completedChapterCount} Completed</span>
           </div>
           <div class="coverage-grid">
-            ${EXAM_SUBJECTS.map(sub => {
-              const sTotal = (sub.sections || []).reduce((a, sec) => a + sec.chapters.length, 0);
-              const sDone = (sub.sections || []).reduce(
-                (a, sec) => a + sec.chapters.filter(ch => isChapterCompleted(sub.id, ch)).length,
-                0
-              );
-              const sPct = sTotal > 0 ? Math.min(100, Math.round((sDone / sTotal) * 100)) : 0;
+            ${radarData.map(d => {
+              const isOpen = window._progOpenSubId === d.sub.id;
               return `
-                <div class="cov-box">
+                <div class="cov-box" style="cursor:pointer;" data-prog-expand-sub="${escapeHtml(d.sub.id)}">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                    <b style="font-size:13px;">${sub.icon} ${escapeHtml(sub.title.split(' (')[0])}</b>
-                    <span class="small">${sDone}/${sTotal}</span>
+                    <b style="font-size:13px;">${d.sub.icon} ${escapeHtml(d.sub.title.split(" (")[0])}</b>
+                    <span class="small">${d.sDone}/${d.sTotal} ${isOpen ? "▴" : "▾"}</span>
                   </div>
-                  <div class="cov-bar"><div class="cov-fill" style="width:${sPct}%;"></div></div>
+                  <div class="cov-bar"><div class="cov-fill" style="width:${d.sPct}%;"></div></div>
+                  ${isOpen ? `
+                    <div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--line);" onclick="event.stopPropagation();">
+                      ${d.completedList.length ? `
+                        <div style="display:flex;flex-direction:column;gap:4px;">
+                          ${d.completedList.map(chName => `
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 7px;border-radius:8px;background:rgba(5,150,105,0.08);font-size:12px;">
+                              <span style="color:#059669;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✓ ${escapeHtml(chName)}</span>
+                              <button type="button" class="ghost" data-prog-undo-sub="${escapeHtml(d.sub.id)}" data-prog-undo-ch="${escapeHtml(chName)}" style="padding:2px 6px;font-size:10.5px;color:#dc2626;flex-shrink:0;" title="Unmark chapter">↺</button>
+                            </div>
+                          `).join("")}
+                        </div>
+                      ` : `<div class="small" style="font-size:11.5px;opacity:0.75;">No chapters completed yet</div>`}
+                    </div>
+                  ` : ""}
                 </div>
               `;
             }).join("")}
@@ -6568,6 +7478,34 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       const progressHost = el("progressPageContainer");
       if (progressHost) {
         progressHost.innerHTML = fullProgressPageHtml;
+        progressHost.querySelectorAll("[data-prog-expand-sub]").forEach(box => {
+          box.addEventListener("click", () => {
+            const id = box.dataset.progExpandSub;
+            window._progOpenSubId = window._progOpenSubId === id ? "" : id;
+            renderProgressBanner();
+          });
+        });
+        progressHost.querySelectorAll("button[data-prog-undo-sub]").forEach(btn => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const sId = btn.dataset.progUndoSub;
+            const chName = btn.dataset.progUndoCh;
+            const normKey = getChapterKey(sId, chName);
+            setChapterCompletedState(sId, chName, false);
+            const cur = loadCoachData();
+            const dropMatch = (obj) => {
+              if (!obj || typeof obj !== "object") return;
+              for (const k of Object.keys(obj)) {
+                if (k.toLowerCase().trim() === normKey || k.toLowerCase().startsWith(normKey + "::")) delete obj[k];
+              }
+            };
+            dropMatch(cur.videoDone);
+            dropMatch(cur.notesDone);
+            dropMatch(cur.watchedParts);
+            saveCoachData(cur);
+            renderProgressBanner();
+          });
+        });
       }
 
       const vaultReattemptHost = el("vaultReattemptHost");
@@ -7720,12 +8658,14 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       if (!opts.fromSwipe && typeof window.showBottomNavTemporarily === 'function') window.showBottomNavTemporarily();
       el('topProfileBtn')?.classList.toggle('active', page === 'dashboard' || page === 'account' || page === 'admin');
       el('fabAskAi')?.classList.toggle('hidden', page === 'ai');
+      el('fabSmartCoach')?.classList.toggle('hidden', page === 'coach');
+      if (page === 'coach' && typeof renderSmartCoachPage === 'function') renderSmartCoachPage();
       if (page === 'library') loadLibrary();
       if (page === 'vault') { renderMistakeVault(); renderProgressBanner(); }
       if (page === 'mocks') renderMockHistory();
       if (page === 'progress') renderProgressBanner();
       if (page === 'admin') loadAdmin();
-      if (page === 'dashboard') { renderProgressBanner(); renderDashboardAvatar(); }
+      if (page === 'dashboard') { renderProgressBanner(); renderDashboardAvatar(); applyDisplayPrefs(); }
       if (page === 'ai' && autoFocusAI) {
         const input = el('aiUserInput');
         if (input) {
@@ -8262,6 +9202,12 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             syncLocalVideoCachesFromSupabase(data);
             items = mergeAllStudyItems(data.filter(x => x.published !== false));
           }
+          try {
+            if (typeof fetchMissingYouTubeDurations === "function") {
+              fetchMissingYouTubeDurations((videoEntries || []).map(v => v?.id).filter(Boolean), true);
+            }
+            if (typeof syncSmartCoachPlanWithCatalog === "function") syncSmartCoachPlanWithCatalog(true);
+          } catch {}
           return { ok: true, cloudSynced: true };
         } catch (err) {
           console.error("Supabase video sync exception:", err);
@@ -8269,6 +9215,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           return { ok: false, cloudSynced: false, error: err?.message || String(err) };
         }
       }
+      try { if (typeof syncSmartCoachPlanWithCatalog === "function") syncSmartCoachPlanWithCatalog(true); } catch {}
       return { ok: true, cloudSynced: false };
     }
 
@@ -8655,7 +9602,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             ${videoId ? `
               <div class="small" id="ytTeacherSubtitle">${activeEntry.teacher ? `By <b>${escapeHtml(activeEntry.teacher)}</b> • ` : ""}Playing inside ExamDesk — stays in-app.</div>
               <div class="yt-player-wrap">
-                <iframe id="examdeskYtFrame" src="${embedUrl}" title="${escapeHtml(chapter)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                <iframe id="examdeskYtFrame" src="${embedUrl}" referrerpolicy="strict-origin-when-cross-origin" title="${escapeHtml(chapter)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
               </div>
             ` : `
               <div class="notice" style="margin-top:10px;">No video has been linked for <b>${escapeHtml(chapter)}</b> yet.</div>
@@ -8672,7 +9619,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
                       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);">
                         <div style="min-width:0;flex:1;">
                           <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(e.label || `Part ${i + 1}`)} <span class="small" style="font-weight:600;">(${e._isPreset ? "Built-in" : "Custom"})</span></div>
-                          <div class="small" style="font-size:11px;">ID: <code>${escapeHtml(e.id)}</code>${e.teacher ? " • " + escapeHtml(e.teacher) : ""}</div>
+                          <div class="small" style="font-size:11px;">ID: <code>${escapeHtml(e.id)}</code>${e.teacher ? " • " + escapeHtml(e.teacher) : ""}${(() => { const d = getVideoPartDurationInfo(e, entries.length); return ` • ${d.isEstimated ? "~" : ""}${d.mins}m`; })()}</div>
                         </div>
                         <button type="button" class="ghost" data-del-modal-vid="${escapeHtml(e.id)}" data-del-is-preset="${e._isPreset ? "1" : "0"}" style="color:#dc2626;padding:5px 9px;font-size:12px;">🗑️ Delete</button>
                       </div>
@@ -8680,8 +9627,9 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
                   </div>
                 ` : ""}
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <input type="text" id="adminVidLabelInput" placeholder="Label (e.g. Part ${entries.length + 1})" style="flex:1;min-width:140px;">
-                  <input type="text" id="adminVidUrlInput" placeholder="Paste YouTube link or Video ID..." style="flex:2;min-width:200px;">
+                  <input type="text" id="adminVidLabelInput" placeholder="Label (e.g. Part ${entries.length + 1})" style="flex:1.2;min-width:130px;">
+                  <input type="number" id="adminVidDurInput" min="5" max="600" placeholder="Min (opt)" style="width:92px;">
+                  <input type="text" id="adminVidUrlInput" placeholder="Paste YouTube link or Video ID..." style="flex:2;min-width:190px;">
                   <button type="button" id="btnSaveAdminVid">+ Add Video</button>
                 </div>
               </div>
@@ -8756,6 +9704,8 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           const saveBtn = ev.currentTarget;
           const rawUrl = el("adminVidUrlInput")?.value || "";
           const labelVal = (el("adminVidLabelInput")?.value || "").trim();
+          const rawDur = parseInt(el("adminVidDurInput")?.value || "", 10);
+          const parsedDur = (!isNaN(rawDur) && rawDur >= 5 && rawDur <= 600) ? rawDur : 0;
           const parsedId = extractYouTubeVideoId(rawUrl);
           if (!parsedId) {
             setModalVidStatus("Please paste a valid YouTube link or 11-character Video ID.", false);
@@ -8772,11 +9722,13 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             res = await saveCustomChapterVideosList(sub.id, chapter, curCustom, curHidden.filter(id => id !== parsedId));
           } else {
             if (!curCustom.some(v => v.id === parsedId)) {
-              curCustom.push({
+              const newEntry = {
                 label: labelVal || `Part ${curCustom.length + 1}`,
                 id: parsedId,
                 teacher: "Admin Linked"
-              });
+              };
+              if (parsedDur > 0) newEntry.dur = parsedDur;
+              curCustom.push(newEntry);
             }
             res = await saveCustomChapterVideosList(sub.id, chapter, curCustom, curHidden);
           }
@@ -10362,6 +11314,8 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         lastDx = dx;
         const dir = dx < 0 ? 1 : -1;
         const target = resolveSwipeTarget(dir);
+        const hintEl = el('edSwipeHintPill');
+        if (hintEl && target && target.label) { hintEl.textContent = target.label; hintEl.classList.add('show'); } else if (hintEl) { hintEl.classList.remove('show'); }
         const targetEl = getSwipeTargetEl();
         if (targetEl) {
           const maxDrag = target ? 56 : 18;
@@ -10372,6 +11326,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       }, { passive: false });
 
       const resetDragStyles = (targetEl) => {
+        el('edSwipeHintPill')?.classList.remove('show');
         if (!targetEl) return;
         targetEl.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
         targetEl.style.transform = "";
@@ -10401,6 +11356,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           return;
         }
 
+        el('edSwipeHintPill')?.classList.remove('show');
         if (targetEl) {
           targetEl.style.transition = "";
           targetEl.style.transform = "";
@@ -11350,10 +12306,61 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           if (r.data.session) {
             session = r.data.session;
             await refreshUser();
-            go('dashboard');
+            go('home');
           }
         } catch (err) {
           msg('authNotice', err.message);
+        }
+      });
+
+      el('btnGoogleSignIn')?.addEventListener('click', async () => {
+        if (!db) return msg('authNotice', 'Connect Supabase first.');
+        try {
+          const { error } = await db.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: window.location.origin + window.location.pathname }
+          });
+          if (error) throw error;
+        } catch (err) {
+          msg('authNotice', err?.message || 'Google Sign-In failed. Check Supabase Google provider settings.');
+        }
+      });
+
+      el('btnForgotPassword')?.addEventListener('click', async () => {
+        if (!db) return msg('authNotice', 'Connect Supabase first.');
+        const email = (el('email')?.value || '').trim();
+        if (!email) {
+          msg('authNotice', 'Enter your email address above first, then tap Forgot password?.', false);
+          el('email')?.focus();
+          return;
+        }
+        try {
+          const { error } = await db.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          });
+          if (error) throw error;
+          msg('authNotice', 'Password reset link sent to your email. Open it to set a new password.', true);
+        } catch (err) {
+          msg('authNotice', err?.message || 'Could not send reset email.');
+        }
+      });
+
+      el('btnSaveNewPassword')?.addEventListener('click', async () => {
+        if (!db) return msg('authNotice', 'Connect Supabase first.');
+        const newPwd = el('newRecoveryPassword')?.value || '';
+        if (newPwd.length < 8) {
+          return msg('authNotice', 'Password must be at least 8 characters.', false);
+        }
+        try {
+          const { error } = await db.auth.updateUser({ password: newPwd });
+          if (error) throw error;
+          el('resetPasswordBox')?.classList.add('hidden');
+          if (el('newRecoveryPassword')) el('newRecoveryPassword').value = '';
+          msg('authNotice', 'Password updated! Taking you home...', true);
+          await refreshUser();
+          go('home');
+        } catch (err) {
+          msg('authNotice', err?.message || 'Failed to update password.');
         }
       });
 
@@ -12097,6 +13104,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
           updateQuizBuilderVisibility();
           msg('adminNotice', 'Content saved successfully.', true);
           await loadAdminList();
+          try { if (typeof syncSmartCoachPlanWithCatalog === "function") syncSmartCoachPlanWithCatalog(true); } catch {}
         } catch (err) {
           msg('adminNotice', err.message);
         }
@@ -12109,6 +13117,7 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
       el('fullNameField').classList.toggle('hidden', !isSignup);
       el('fullName').required = isSignup;
       el('authTitle').textContent = mode === 'login' ? 'Welcome back' : 'Create your ExamDesk account';
+      el('btnForgotPassword')?.classList.toggle('hidden', mode !== 'login');
       el('authSubmit').textContent = mode === 'login' ? 'Sign in' : 'Create account';
       el('loginTab').className = mode === 'login' ? '' : 'secondary';
       el('signupTab').className = mode === 'signup' ? '' : 'secondary';
@@ -12173,6 +13182,44 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
             try { localStorage.setItem("examdesk_sprint_best_v1", String(best)); } catch {}
             if (el("sprintBestBadge")) el("sprintBestBadge").textContent = `🏆 Best Score: ${best}`;
           }
+          try {
+            if (p.study_stats.coachData && typeof p.study_stats.coachData === "object" && typeof getCoachKey === "function") {
+              const localCd = typeof loadCoachData === "function" ? loadCoachData() : {};
+              const remoteCd = p.study_stats.coachData;
+              const mergedCd = {
+                ...localCd,
+                ...remoteCd,
+                videoDone: { ...(localCd.videoDone || {}), ...(remoteCd.videoDone || {}) },
+                watchedParts: { ...(localCd.watchedParts || {}), ...(remoteCd.watchedParts || {}) },
+                notesDone: { ...(localCd.notesDone || {}), ...(remoteCd.notesDone || {}) },
+                revisions: { ...(localCd.revisions || {}), ...(remoteCd.revisions || {}) },
+                focusLog: (remoteCd.focusLog && (remoteCd.focusLog.totalMins || 0) >= (localCd.focusLog?.totalMins || 0)) ? remoteCd.focusLog : (localCd.focusLog || { totalMins: 0, byDate: {}, sessions: [] })
+              };
+              localStorage.setItem(getCoachKey(), JSON.stringify(mergedCd));
+            }
+            if (Array.isArray(p.study_stats.doubts) && typeof getDoubtsKey === "function") {
+              const localD = typeof loadDoubts === "function" ? loadDoubts() : [];
+              const seenD = new Set();
+              const mergedD = [];
+              for (const d of [...p.study_stats.doubts, ...localD]) {
+                if (d && d.id && !seenD.has(d.id)) { seenD.add(d.id); mergedD.push(d); }
+              }
+              localStorage.setItem(getDoubtsKey(), JSON.stringify(mergedD.slice(0, 300)));
+            }
+            if (p.study_stats.displayPrefs && typeof p.study_stats.displayPrefs === "object") {
+              const dp = p.study_stats.displayPrefs;
+              localStorage.setItem("examdesk_display_prefs_v1", JSON.stringify({ fontScale: dp.fontScale || "md", highContrast: !!dp.highContrast }));
+              if (dp.theme === "dark" || dp.theme === "light") {
+                localStorage.setItem("examdesk_theme", dp.theme);
+                document.body.classList.toggle("dark", dp.theme === "dark");
+              }
+              if (typeof applyDisplayPrefs === "function") applyDisplayPrefs();
+            }
+            if (typeof p.study_stats.customExam === "string" && p.study_stats.customExam) {
+              localStorage.setItem("examdesk_custom_exam_v1", p.study_stats.customExam);
+            }
+            if (typeof updateCoachBadge === "function") updateCoachBadge();
+          } catch {}
           renderMistakeVault();
           renderMockHistory();
         } else {
@@ -13034,7 +14081,10 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
       if (!confirm('Delete this content?')) return;
       const r = await db.from('content').delete().eq('id', id);
       if (r.error) openReaderModal("Error", "Notice", r.error.message);
-      else loadAdminList();
+      else {
+        await loadAdminList();
+        try { if (typeof syncSmartCoachPlanWithCatalog === "function") syncSmartCoachPlanWithCatalog(true); } catch {}
+      }
     }
 
     const ADMIN_SUPABASE_SQL = `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_blocked boolean DEFAULT false;
@@ -13186,6 +14236,1363 @@ ${ADMIN_SUPABASE_SQL}`);
     });
 
 
+
+    /* =========================================================================
+       EXAMDESK UPGRADE: DISPLAY PREFS, BACKUP/RESTORE, SHARE & SMART COACH
+       ========================================================================= */
+    const ED_FONT_SCALES = {
+      sm: { label: "Compact (90%)", pct: 90 },
+      md: { label: "Default (100%)", pct: 100 },
+      lg: { label: "Large (112%)", pct: 112 },
+      xl: { label: "Extra Large (124%)", pct: 124 }
+    };
+
+    function getGlobalDisplayPrefs() {
+      try { return JSON.parse(localStorage.getItem("examdesk_display_prefs_v1") || "{}") || {}; } catch { return {}; }
+    }
+
+    function applyDisplayPrefs(opts = null) {
+      const p = opts || getGlobalDisplayPrefs();
+      const scaleKey = ED_FONT_SCALES[p.fontScale] ? p.fontScale : "md";
+      const hc = !!p.highContrast;
+      document.documentElement.setAttribute("data-font-scale", scaleKey);
+      document.body.classList.toggle("high-contrast", hc);
+
+      document.querySelectorAll(".ed-scale-btn[data-ed-scale]").forEach(b => {
+        b.classList.toggle("active", b.dataset.edScale === scaleKey);
+      });
+      const lbl = el("dashFontScaleLabel");
+      if (lbl) lbl.textContent = ED_FONT_SCALES[scaleKey].label;
+      const hcBtn = el("btnToggleHighContrast");
+      if (hcBtn) {
+        hcBtn.textContent = hc ? "ON • Active" : "Off";
+        hcBtn.setAttribute("aria-pressed", hc ? "true" : "false");
+        hcBtn.style.background = hc ? "var(--blue)" : "transparent";
+        hcBtn.style.color = hc ? "#fff" : "var(--ink)";
+      }
+      const themeBtn = el("btnDashThemeSwitch");
+      if (themeBtn) {
+        const isDark = document.body.classList.contains("dark");
+        themeBtn.textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+      }
+    }
+
+    function setFontScale(scaleKey) {
+      if (!ED_FONT_SCALES[scaleKey]) return;
+      const next = { ...getGlobalDisplayPrefs(), fontScale: scaleKey };
+      try { localStorage.setItem("examdesk_display_prefs_v1", JSON.stringify(next)); } catch {}
+      try { saveDashPrefs({ fontScale: scaleKey }); } catch {}
+      applyDisplayPrefs(next);
+      try { syncStatsToSupabase(getStats()); } catch {}
+    }
+
+    function toggleHighContrast() {
+      const cur = getGlobalDisplayPrefs();
+      const next = { ...cur, highContrast: !cur.highContrast };
+      try { localStorage.setItem("examdesk_display_prefs_v1", JSON.stringify(next)); } catch {}
+      try { saveDashPrefs({ highContrast: next.highContrast }); } catch {}
+      applyDisplayPrefs(next);
+      try { syncStatsToSupabase(getStats()); } catch {}
+    }
+
+    /* ---------- SMART COACH DATA & SPACED REVISION (1, 3, 7, 14, 30 DAYS) ---------- */
+    const SR_INTERVALS = [1, 3, 7, 14, 30];
+    const COACH_MOODS = [
+      { id: "energized", icon: "⚡", label: "Energized", tip: "High-energy mode: tackle a weak/tough chapter + timed quiz first while focus is peaked." },
+      { id: "focused", icon: "🎯", label: "Focused", tip: "Deep-work mode: structured video/notes block followed immediately by active MCQ recall." },
+      { id: "normal", icon: "🙂", label: "Normal", tip: "Balanced mode: clear 1 due revision, cover 1 video/PDF chapter, then verify with a short quiz." },
+      { id: "tired", icon: "😴", label: "Tired", tip: "Low-friction mode: light spaced revisions & short notes recap — protect your streak without burnout." },
+      { id: "stressed", icon: "🫶", label: "Stressed", tip: "Calm-confidence mode: quick revision wins + familiar strong topics first to rebuild momentum." }
+    ];
+    const COACH_TIMES = [
+      { mins: 30, label: "30m" },
+      { mins: 60, label: "1h" },
+      { mins: 120, label: "2h" },
+      { mins: 180, label: "3h" },
+      { mins: 240, label: "4h" },
+      { mins: 360, label: "6h" }
+    ];
+
+    function getCoachKey() { return `examdesk_smart_coach_${getActiveUserKey()}_v1`; }
+    function getDoubtsKey() { return `examdesk_doubts_${getActiveUserKey()}_v1`; }
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function addDaysIso(isoStr, days) {
+      const d = isoStr ? new Date(isoStr + "T00:00:00") : new Date();
+      d.setDate(d.getDate() + Number(days || 0));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function diffDaysFromToday(isoStr) {
+      if (!isoStr) return 0;
+      const t = new Date(todayIso() + "T00:00:00");
+      const target = new Date(isoStr + "T00:00:00");
+      return Math.round((target - t) / 86400000);
+    }
+
+    function loadCoachData() {
+      const fallback = {
+        mood: "normal",
+        dailyMins: 120,
+        subjectFilter: "all",
+        videoDone: {},
+        watchedParts: {},
+        notesDone: {},
+        revisions: {},
+        plan: null,
+        focusLog: { totalMins: 0, byDate: {}, sessions: [] }
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(getCoachKey()) || "null");
+        if (!raw || typeof raw !== "object") return fallback;
+        return {
+          ...fallback,
+          ...raw,
+          videoDone: raw.videoDone && typeof raw.videoDone === "object" ? raw.videoDone : {},
+          watchedParts: raw.watchedParts && typeof raw.watchedParts === "object" ? raw.watchedParts : {},
+          notesDone: raw.notesDone && typeof raw.notesDone === "object" ? raw.notesDone : {},
+          revisions: raw.revisions && typeof raw.revisions === "object" ? raw.revisions : {},
+          focusLog: raw.focusLog && typeof raw.focusLog === "object"
+            ? { totalMins: Number(raw.focusLog.totalMins || 0), byDate: raw.focusLog.byDate || {}, sessions: Array.isArray(raw.focusLog.sessions) ? raw.focusLog.sessions : [] }
+            : fallback.focusLog
+        };
+      } catch { return fallback; }
+    }
+
+    function saveCoachData(cd, skipCloud = false) {
+      try { localStorage.setItem(getCoachKey(), JSON.stringify(cd)); } catch {}
+      updateCoachBadge();
+      if (!skipCloud) { try { syncStatsToSupabase(getStats()); } catch {} }
+    }
+
+    function loadDoubts() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(getDoubtsKey()) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+    function saveDoubts(arr, skipCloud = false) {
+      try { localStorage.setItem(getDoubtsKey(), JSON.stringify(arr.slice(0, 300))); } catch {}
+      if (!skipCloud) { try { syncStatsToSupabase(getStats()); } catch {} }
+    }
+
+    function getAllChaptersCatalog() {
+      const out = [];
+      if (!Array.isArray(EXAM_SUBJECTS)) return out;
+      for (const sub of EXAM_SUBJECTS) {
+        const seen = new Set();
+        const sections = Array.isArray(sub.sections) ? sub.sections : [];
+        for (const sec of sections) {
+          const chaps = Array.isArray(sec.chapters) ? sec.chapters : [];
+          for (const ch of chaps) {
+            const name = typeof ch === "string" ? ch : (ch?.name || ch?.title || "");
+            if (name && !seen.has(name)) {
+              seen.add(name);
+              out.push({ sub, subId: sub.id, subShort: sub.title.split(" (")[0], chapter: name, section: sec.title || "" });
+            }
+          }
+          const subs = Array.isArray(sec.subSections) ? sec.subSections : [];
+          for (const ss of subs) {
+            for (const ch of (ss.chapters || [])) {
+              const name = typeof ch === "string" ? ch : (ch?.name || ch?.title || "");
+              if (name && !seen.has(name)) {
+                seen.add(name);
+                out.push({ sub, subId: sub.id, subShort: sub.title.split(" (")[0], chapter: name, section: ss.title || sec.title || "" });
+              }
+            }
+          }
+        }
+      }
+      return out;
+    }
+
+    function estimateVideoMins(videoEntries) {
+      if (!Array.isArray(videoEntries) || !videoEntries.length) return 0;
+      return Math.min(90, videoEntries.length * 40);
+    }
+
+    function getDefaultStartHHMM() {
+      const now = new Date();
+      const total = now.getHours() * 60 + now.getMinutes();
+      const rounded = Math.ceil(total / 5) * 5;
+      const h = Math.floor(rounded / 60) % 24;
+      const m = rounded % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function hhmmToTotalMins(hhmm) {
+      const parts = String(hhmm || "").split(":");
+      const h = Number(parts[0]);
+      const m = Number(parts[1]);
+      if (!Number.isFinite(h) || !Number.isFinite(m)) {
+        const now = new Date();
+        return Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
+      }
+      return (h % 24) * 60 + (m % 60);
+    }
+
+    function formatClock12(totalMins) {
+      const norm = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+      const h24 = Math.floor(norm / 60);
+      const m = norm % 60;
+      const ampm = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function getChapterAnalytics() {
+      const stats = getStats();
+      const history = Array.isArray(stats.history) ? stats.history : [];
+      const chapStats = {};
+      const subStats = {};
+      for (const h of history) {
+        const meta = typeof resolveHistoryItemMeta === "function" ? resolveHistoryItemMeta(h) : { sub: EXAM_SUBJECTS.find(s => s.id === h.subId), chapter: h.chapter || h.title };
+        const subId = meta.sub?.id || h.subId || "";
+        const subShort = meta.sub ? meta.sub.title.split(" (")[0] : (subId || "General");
+        const ch = String(meta.chapter || h.chapter || h.title || "").trim();
+        if (!subId || !ch) continue;
+        const key = `${subId}::${ch}`;
+        const score = Number(h.score || 0);
+        const total = Math.max(1, Number(h.total || 1));
+        if (!chapStats[key]) chapStats[key] = { key, subId, sub: meta.sub, subShort, chapter: ch, attempts: 0, correct: 0, total: 0, lastDate: h.date || "" };
+        chapStats[key].attempts += 1;
+        chapStats[key].correct += score;
+        chapStats[key].total += total;
+        if (!subStats[subId]) subStats[subId] = { subId, subShort, attempts: 0, correct: 0, total: 0 };
+        subStats[subId].attempts += 1;
+        subStats[subId].correct += score;
+        subStats[subId].total += total;
+      }
+      Object.values(chapStats).forEach(c => { c.pct = Math.round((c.correct / Math.max(1, c.total)) * 100); });
+      Object.values(subStats).forEach(s => { s.pct = Math.round((s.correct / Math.max(1, s.total)) * 100); });
+      return { chapStats, subStats };
+    }
+
+    function syncRevisionsFromHistory() {
+      const cd = loadCoachData();
+      const { chapStats } = getChapterAnalytics();
+      let changed = false;
+      const today = todayIso();
+      Object.values(chapStats).forEach(cs => {
+        if (!cd.revisions[cs.key]) {
+          const startStage = cs.pct >= 75 ? 1 : 0;
+          cd.revisions[cs.key] = {
+            subId: cs.subId,
+            chapter: cs.chapter,
+            stage: startStage,
+            lastRevised: today,
+            nextDue: cs.pct < 60 ? today : addDaysIso(today, SR_INTERVALS[startStage]),
+            accuracy: cs.pct
+          };
+          changed = true;
+        } else if (cd.revisions[cs.key].accuracy !== cs.pct) {
+          cd.revisions[cs.key].accuracy = cs.pct;
+          changed = true;
+        }
+      });
+      if (changed) saveCoachData(cd, true);
+      return cd;
+    }
+
+    function getDueRevisionCount() {
+      const cd = loadCoachData();
+      const today = todayIso();
+      return Object.values(cd.revisions).filter(r => r && r.nextDue && r.nextDue <= today).length;
+    }
+
+    function updateCoachBadge() {
+      const badge = el("fabCoachBadge");
+      if (!badge) return;
+      const due = getDueRevisionCount();
+      if (due > 0) {
+        badge.textContent = due > 9 ? "9+" : String(due);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function markChapterRevised(subId, chapter, reset = false) {
+      const cd = loadCoachData();
+      const key = `${subId}::${chapter}`;
+      const today = todayIso();
+      const existing = cd.revisions[key];
+      const nextStage = reset ? 0 : Math.min(SR_INTERVALS.length - 1, (existing ? existing.stage + 1 : 0));
+      cd.revisions[key] = {
+        subId,
+        chapter,
+        stage: nextStage,
+        lastRevised: today,
+        nextDue: addDaysIso(today, SR_INTERVALS[nextStage]),
+        accuracy: existing?.accuracy ?? null
+      };
+      saveCoachData(cd);
+      return cd.revisions[key];
+    }
+
+    // CLEAN SSC / RAILWAY SHORT SUBJECT LABELS (NO MORE "General / General / General"!)
+    function getShortSubjectLabel(subOrName) {
+      const id = (typeof subOrName === "object" && subOrName?.id) ? subOrName.id : "";
+      const raw = (typeof subOrName === "object" && subOrName?.title) ? subOrName.title : String(subOrName || "");
+      const low = raw.toLowerCase();
+      if (id === "quant" || id === "maths" || low.includes("quantitative") || low.includes("math")) return "Maths";
+      if (id === "reasoning" || low.includes("reasoning") || low.includes("intelligence")) return "Reasoning";
+      if (id === "english" || id === "eng" || low.includes("english")) return "English";
+      if (id === "ga" || low.includes("general awareness")) return "GA";
+      if (id === "gs" || low.includes("science")) return "Science";
+      if (id === "static" || id === "sgk" || low.includes("static")) return "Static GK";
+      if (id === "ca" || low.includes("current")) return "CA";
+      if (id === "computer" || id === "comp" || low.includes("computer")) return "Computer";
+      return raw.split(" (")[0].split(" ").slice(0, 2).join(" ");
+    }
+
+    function getNextUnwatchedVideoPart(sub, chapter, cd) {
+      const vids = typeof getChapterVideoEntries === "function" ? getChapterVideoEntries(sub, chapter) : [];
+      if (!vids.length) return { vids: [], part: null, partIdx: -1, watchedCount: 0, total: 0 };
+      const watchedParts = cd?.watchedParts || {};
+      let watchedCount = 0;
+      let nextPart = null;
+      let nextIdx = -1;
+      vids.forEach((v, idx) => {
+        const pk = `${sub.id}::${chapter}::${v.id}`;
+        if (watchedParts[pk]) watchedCount++;
+        else if (!nextPart) { nextPart = v; nextIdx = idx; }
+      });
+      return { vids, part: nextPart, partIdx: nextIdx, watchedCount, total: vids.length };
+    }
+
+    // LIVE SYLLABUS PROGRESS CALCULATOR
+    function getSyllabusCompletionSummary() {
+      const cd = loadCoachData();
+      const { chapStats } = getChapterAnalytics();
+      const catalog = getAllChaptersCatalog();
+      const bySub = {};
+      let totalChaps = 0;
+      let doneChaps = 0;
+
+      for (const c of catalog) {
+        const key = `${c.subId}::${c.chapter}`;
+        const vInfo = getNextUnwatchedVideoPart(c.sub, c.chapter, cd);
+        const allVidsWatched = vInfo.total > 0 && vInfo.watchedCount >= vInfo.total;
+        const isDone = !!(isChapterCompleted(c.subId, c.chapter) || cd.videoDone[key] || allVidsWatched || cd.notesDone[key] || cd.revisions[key] || chapStats[key]);
+        totalChaps++;
+        if (isDone) doneChaps++;
+        if (!bySub[c.subId]) {
+          bySub[c.subId] = {
+            sub: c.sub,
+            subId: c.subId,
+            short: getShortSubjectLabel(c.sub),
+            total: 0,
+            done: 0,
+            remaining: [],
+            completed: []
+          };
+        }
+        bySub[c.subId].total++;
+        if (isDone) {
+          bySub[c.subId].done++;
+          bySub[c.subId].completed.push({ ...c, key, pct: chapStats[key]?.pct ?? null });
+        } else {
+          bySub[c.subId].remaining.push({ ...c, key, vInfo });
+        }
+      }
+
+      const subjects = EXAM_SUBJECTS.map(s => bySub[s.id]).filter(Boolean).map(s => ({
+        ...s,
+        pct: s.total ? Math.round((s.done / s.total) * 100) : 0
+      }));
+
+      let daysLeft = null;
+      let examName = "";
+      try {
+        const ex = JSON.parse(localStorage.getItem("examdesk_custom_exam_v1") || "null");
+        if (ex && ex.date) {
+          const diff = diffDaysFromToday(ex.date);
+          if (diff > 0) { daysLeft = diff; examName = ex.name || "Target Exam"; }
+        }
+      } catch {}
+
+      const leftChaps = Math.max(0, totalChaps - doneChaps);
+      const pacePerDay = daysLeft && leftChaps ? Math.max(1, Math.ceil(leftChaps / daysLeft)) : null;
+
+      return {
+        totalChaps,
+        doneChaps,
+        leftChaps,
+        overallPct: totalChaps ? Math.round((doneChaps / totalChaps) * 100) : 0,
+        daysLeft,
+        examName,
+        pacePerDay,
+        subjects
+      };
+    }
+
+    // REAL SSC / RAILWAY MASTER COACH PLANNER
+    // Mixes: Due Revisions -> Weak Chapter Rescue -> EXACT Next Video Part -> Practice Quiz / Notes -> Smart Breaks -> Timed Mixed Mock
+    function getContentCatalogSignature() {
+      try {
+        const vidParts = [];
+        const durCache = typeof loadCachedVideoDurations === "function" ? loadCachedVideoDurations() : {};
+        Object.keys(durCache).sort().forEach(id => {
+          if (Number(durCache[id]) > 0) vidParts.push(`D:${id}=${durCache[id]}`);
+        });
+        const customMap = typeof loadCustomChapterVideos === "function" ? loadCustomChapterVideos() : {};
+        const hiddenMap = typeof loadHiddenPresetVideos === "function" ? loadHiddenPresetVideos() : {};
+        Object.keys(customMap).sort().forEach(k => {
+          const arr = Array.isArray(customMap[k]) ? customMap[k] : [];
+          vidParts.push(`${k}:${arr.map(v => `${v?.id || ""}|${v?.label || ""}|${v?.dur || ""}`).join(",")}`);
+        });
+        Object.keys(hiddenMap).sort().forEach(k => {
+          const arr = Array.isArray(hiddenMap[k]) ? hiddenMap[k].slice().sort() : [];
+          if (arr.length) vidParts.push(`H:${k}:${arr.join(",")}`);
+        });
+        const pdfParts = (Array.isArray(items) ? items : [])
+          .filter(x => x && !["mcq", "mock_test", "video"].includes(x.type))
+          .map(x => `${x.id || ""}|${x.type || ""}|${x.subject || ""}|${x.title || ""}`)
+          .sort();
+        const raw = `${vidParts.join(";")}##${pdfParts.join(";")}`;
+        // Compact deterministic hash
+        let h1 = 0x811c9dc5, h2 = 5381;
+        for (let i = 0; i < raw.length; i++) {
+          const c = raw.charCodeAt(i);
+          h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+          h2 = ((h2 << 5) + h2) ^ c;
+        }
+        return `cs_${(h1 >>> 0).toString(36)}_${(h2 >>> 0).toString(36)}_${vidParts.length}_${pdfParts.length}`;
+      } catch {
+        return "cs_0";
+      }
+    }
+
+    function syncSmartCoachPlanWithCatalog(force = false) {
+      if (typeof loadCoachData !== "function" || typeof generateAdaptiveDailyPlan !== "function") return false;
+      const cd = loadCoachData();
+      const liveSig = getContentCatalogSignature();
+      const today = todayIso();
+      const curPlan = (cd.plan && cd.plan.date === today && Array.isArray(cd.plan.tasks)) ? cd.plan : null;
+      if (!force && curPlan && curPlan.catalogSig === liveSig) return false;
+
+      // Preserve any tasks the student already checked off today
+      const preservedDone = curPlan ? curPlan.tasks.filter(t => t.done && t.kind !== "break") : [];
+      const doneMins = preservedDone.reduce((s, t) => s + (Number(t.mins) || 0), 0);
+      const targetMins = Math.max(15, Math.min(480, Math.round(Number(cd.dailyMins || 120))));
+      const startTimeStr = cd.startTime || curPlan?.startTime || getDefaultStartHHMM();
+
+      const fresh = generateAdaptiveDailyPlan(cd.mood || "normal", targetMins, startTimeStr);
+      if (preservedDone.length > 0 && fresh && Array.isArray(fresh.tasks)) {
+        const doneKeys = new Set(preservedDone.map(t => `${t.kind}::${t.subId}::${t.chapter}::${t.videoId || ""}`));
+        const remTasks = [];
+        let acc = doneMins;
+        for (const t of fresh.tasks) {
+          const tk = `${t.kind}::${t.subId}::${t.chapter}::${t.videoId || ""}`;
+          if (doneKeys.has(tk)) continue;
+          if (t.kind === "break" && !remTasks.length) continue;
+          if (acc >= targetMins) break;
+          const m = Math.max(5, Math.min(Number(t.mins) || 15, targetMins - acc));
+          remTasks.push({ ...t, mins: m });
+          acc += m;
+        }
+        fresh.tasks = [...preservedDone, ...remTasks];
+        if (typeof recomputePlanSlots === "function") recomputePlanSlots(fresh, startTimeStr);
+      }
+      fresh.catalogSig = liveSig;
+      const latestCd = loadCoachData();
+      latestCd.plan = fresh;
+      latestCd.lastCatalogSig = liveSig;
+      saveCoachData(latestCd);
+      window._scPlanAutoRefreshed = true;
+      return true;
+    }
+
+    function generateAdaptiveDailyPlan(mood, dailyMins, startHHMM = null) {
+      const cd = syncRevisionsFromHistory();
+      const startTimeStr = startHHMM || getDefaultStartHHMM();
+      let cursor = hhmmToTotalMins(startTimeStr);
+      const targetMins = Math.max(15, Math.min(480, Math.round(Number(dailyMins) || 120)));
+      const { chapStats } = getChapterAnalytics();
+      const today = todayIso();
+      const preferLight = mood === "tired" || mood === "stressed";
+      const moodObj = COACH_MOODS.find(m => m.id === mood) || COACH_MOODS[2];
+
+      const catalog = getAllChaptersCatalog();
+      const bucketsBySub = {};
+      for (const c of catalog) {
+        const key = `${c.subId}::${c.chapter}`;
+        const vInfo = getNextUnwatchedVideoPart(c.sub, c.chapter, cd);
+        const notes = typeof findItemsForChapter === "function" ? findItemsForChapter(c.sub, c.chapter).filter(m => !["mcq", "mock_test", "video"].includes(m.type)) : [];
+        const allVidsWatched = vInfo.total > 0 && vInfo.watchedCount >= vInfo.total;
+        const isCompleted = !!(isChapterCompleted(c.subId, c.chapter) || cd.videoDone[key] || (allVidsWatched && !notes.length) || chapStats[key]);
+        if (isCompleted) continue;
+        if (!bucketsBySub[c.subId]) bucketsBySub[c.subId] = [];
+        bucketsBySub[c.subId].push({
+          ...c,
+          shortLabel: getShortSubjectLabel(c.sub),
+          key,
+          vInfo,
+          hasNotes: notes.length > 0 && !cd.notesDone[key],
+          notesCount: notes.length
+        });
+      }
+      const subOrder = EXAM_SUBJECTS.map(s => s.id).filter(id => bucketsBySub[id] && bucketsBySub[id].length);
+      let rrIdx = 0;
+
+      const tasks = [];
+      const usedKeys = new Set();
+      let totalElapsed = 0;
+      let sinceBreak = 0;
+      let videoBlocksCount = 0;
+      let quizBlocksCount = 0;
+
+      const pushTask = (item) => {
+        if (!item) return false;
+        const mins = Math.max(5, Math.round(item.mins));
+        const startSlot = formatClock12(cursor);
+        const endSlot = formatClock12(cursor + mins);
+        cursor += mins;
+        totalElapsed += mins;
+        if (item.kind !== "break") {
+          sinceBreak += mins;
+          if (item.kind === "video") videoBlocksCount++;
+          if (item.kind === "quiz" || item.kind === "weak" || item.kind === "revision") quizBlocksCount++;
+          if (item.subId && item.chapter && item.kind !== "quiz") usedKeys.add(`${item.subId}::${item.chapter}`);
+        } else {
+          sinceBreak = 0;
+        }
+        tasks.push({ ...item, mins, startSlot, endSlot, done: false, id: `t_${tasks.length}_${Date.now()}` });
+        return true;
+      };
+
+      const maybeInsertBreak = () => {
+        const remaining = targetMins - totalElapsed;
+        if (sinceBreak >= 55 && remaining >= 25) {
+          pushTask({
+            kind: "break",
+            subId: "",
+            subShort: "Break",
+            chapter: "Stretch, water & rest eyes",
+            mins: totalElapsed >= 150 ? 10 : 5,
+            reason: ""
+          });
+        }
+      };
+
+      const reserveMock = targetMins >= 90 ? 20 : (targetMins >= 60 ? 15 : 0);
+
+      // 1. Due Spaced Revisions first
+      const dueRevs = Object.entries(cd.revisions)
+        .filter(([, r]) => r && r.nextDue <= today)
+        .sort((a, b) => a[1].nextDue.localeCompare(b[1].nextDue));
+
+      for (const [, r] of dueRevs.slice(0, preferLight ? 2 : 1)) {
+        const left = targetMins - reserveMock - totalElapsed;
+        if (left < 15) break;
+        const sub = EXAM_SUBJECTS.find(s => s.id === r.subId);
+        if (!sub) continue;
+        pushTask({
+          kind: "revision",
+          subId: r.subId,
+          subShort: getShortSubjectLabel(sub),
+          chapter: r.chapter,
+          mins: Math.min(15, left),
+          reason: `Day ${SR_INTERVALS[r.stage || 0]} spaced revision${r.accuracy != null ? ` • Last ${r.accuracy}%` : ""}`
+        });
+        maybeInsertBreak();
+      }
+
+      // 2. Weak Chapter Rescue (accuracy < 70%)
+      if (!preferLight) {
+        const weakList = Object.values(chapStats)
+          .filter(c => c.pct < 70 && !usedKeys.has(c.key))
+          .sort((a, b) => a.pct - b.pct);
+        const wc = weakList[0];
+        if (wc && (targetMins - reserveMock - totalElapsed) >= 20) {
+          pushTask({
+            kind: "weak",
+            subId: wc.subId,
+            subShort: getShortSubjectLabel(wc.sub || wc.subId),
+            chapter: wc.chapter,
+            mins: Math.min(20, targetMins - reserveMock - totalElapsed),
+            reason: `Weak spot rescue • ${wc.pct}% accuracy`
+          });
+          maybeInsertBreak();
+        }
+      }
+
+      // 3. Round-robin across ALL subjects: alternate EXACT Video Part -> Notes/Quiz practice!
+      let guard = 0;
+      let lastSubId = tasks.filter(t => t.subId).slice(-1)[0]?.subId || "";
+      while (totalElapsed < targetMins - reserveMock - 10 && guard < 100 && subOrder.length > 0) {
+        guard++;
+        let picked = null;
+        for (let tries = 0; tries < subOrder.length; tries++) {
+          const sId = subOrder[(rrIdx + tries) % subOrder.length];
+          if (subOrder.length > 1 && sId === lastSubId) continue;
+          const bucket = bucketsBySub[sId];
+          const cand = bucket.find(x => !usedKeys.has(x.key));
+          if (cand) {
+            picked = cand;
+            rrIdx = (rrIdx + tries + 1) % subOrder.length;
+            break;
+          }
+        }
+        if (!picked) {
+          const anySub = subOrder.find(sId => bucketsBySub[sId].some(x => !usedKeys.has(x.key)));
+          if (!anySub) break;
+          picked = bucketsBySub[anySub].find(x => !usedKeys.has(x.key));
+        }
+
+        const left = targetMins - reserveMock - totalElapsed;
+        lastSubId = picked.subId;
+
+        // Every time videoBlocksCount > quizBlocksCount, schedule a Practice Quiz or Notes read for balance!
+        const shouldPractice = videoBlocksCount > quizBlocksCount && left >= 15;
+
+        if (!shouldPractice && picked.vInfo.part) {
+          const part = picked.vInfo.part;
+          const partNum = picked.vInfo.partIdx + 1;
+          const totalParts = picked.vInfo.total;
+          const durInfo = typeof getVideoPartDurationInfo === "function"
+            ? getVideoPartDurationInfo(part, totalParts)
+            : { mins: totalParts > 1 ? 35 : 40, isEstimated: true };
+          const maxCap = Math.min(preferLight ? 45 : 65, left);
+          const blockMins = Math.max(10, Math.min(durInfo.mins, maxCap));
+          const partLabel = part.label || `Part ${partNum}`;
+          const teacherTxt = part.teacher ? ` • ${part.teacher.split(" (")[0]}` : "";
+          const durTag = durInfo.isEstimated
+            ? ` • Auto length`
+            : (durInfo.mins > blockMins
+              ? ` • ${blockMins} of ${durInfo.mins}m`
+              : ` • ${durInfo.mins}m`);
+          pushTask({
+            kind: "video",
+            subId: picked.subId,
+            subShort: picked.shortLabel,
+            chapter: picked.chapter,
+            videoId: part.id,
+            videoLabel: partLabel,
+            partInfo: `Part ${partNum}/${totalParts}`,
+            mins: blockMins,
+            reason: `${partLabel} (${partNum}/${totalParts})${durTag}${teacherTxt}`
+          });
+          // Right after a class, if there's time left, add a 15m quick quiz on the SAME chapter!
+          const remAfterVid = targetMins - reserveMock - totalElapsed;
+          if (remAfterVid >= 20 && targetMins >= 90) {
+            pushTask({
+              kind: "quiz",
+              subId: picked.subId,
+              subShort: picked.shortLabel,
+              chapter: picked.chapter,
+              mins: 15,
+              reason: `Practice check • ${picked.chapter}`
+            });
+          }
+        } else if (picked.hasNotes && left >= 15) {
+          pushTask({
+            kind: "notes",
+            subId: picked.subId,
+            subShort: picked.shortLabel,
+            chapter: picked.chapter,
+            mins: Math.min(20, left),
+            reason: `Read PDF notes (${picked.notesCount} file${picked.notesCount === 1 ? "" : "s"})`
+          });
+        } else {
+          pushTask({
+            kind: "quiz",
+            subId: picked.subId,
+            subShort: picked.shortLabel,
+            chapter: picked.chapter,
+            mins: Math.min(15, left),
+            reason: `Concept drill • 10–15 MCQs`
+          });
+          usedKeys.add(picked.key);
+        }
+        maybeInsertBreak();
+      }
+
+      // 4. End-of-day Timed Mixed Mock
+      const rem = targetMins - totalElapsed;
+      if (rem >= 10) {
+        const lastStudy = tasks.filter(t => t.kind !== "break" && t.subId).slice(-1)[0];
+        pushTask({
+          kind: "mock",
+          subId: lastStudy?.subId || (EXAM_SUBJECTS[0]?.id || "gs"),
+          subShort: "Mock Test",
+          chapter: "Daily Timed Practice Mock",
+          mins: rem,
+          reason: "Test speed & accuracy"
+        });
+      }
+
+      const plan = {
+        date: today,
+        mood,
+        moodTip: moodObj.tip,
+        dailyMins: targetMins,
+        startTime: startTimeStr,
+        totalPlannedMins: totalElapsed,
+        catalogSig: typeof getContentCatalogSignature === "function" ? getContentCatalogSignature() : "",
+        tasks
+      };
+      cd.mood = mood;
+      cd.dailyMins = targetMins;
+      cd.startTime = startTimeStr;
+      cd.plan = plan;
+      saveCoachData(cd);
+      return plan;
+    }
+
+    function fmtMinsHuman(m) {
+      const n = Math.max(0, Math.round(Number(m) || 0));
+      const h = Math.floor(n / 60);
+      const r = n % 60;
+      if (h && r) return `${h}h ${r}m`;
+      if (h) return `${h}h`;
+      return `${r}m`;
+    }
+
+    /* ---------- NATIVE SMART COACH PAGE (ZERO POPUPS, REAL SSC/RAILWAY COACH) ---------- */
+    let scActiveTab = "plan";
+    let scDoubtFilter = "all";
+    let scDoubtSearch = "";
+    let scDoubtSubChoice = "";
+    let scDoubtTagChoice = "Question";
+    let scSyllabusExpandedSub = "";
+    let scBound = false;
+    const SC_TAB_ORDER = ["plan", "doubts"];
+
+    function openSmartCoach(tab = "plan") {
+      if (tab && SC_TAB_ORDER.includes(tab)) scActiveTab = tab;
+      go("coach");
+      if (typeof fetchMissingYouTubeDurations === "function") {
+        fetchMissingYouTubeDurations(null, true);
+      }
+    }
+
+    function launchChapterAction(action, subId, chapter, focusVideoId = "") {
+      const sub = EXAM_SUBJECTS.find(s => s.id === subId);
+      if (!sub) return;
+      if (action === "video") {
+        openYoutubeVideoModal(sub, chapter, false, "", true, focusVideoId || "");
+      } else if (action === "notes") {
+        const matches = findItemsForChapter(sub, chapter).filter(m => !["mcq", "mock_test", "video"].includes(m.type));
+        if (matches.length === 1) openContent(matches[0].id);
+        else if (matches.length > 1) openChapterResourcesModal(sub, chapter, matches);
+        else openSubjectSection(sub.id);
+      } else if (action === "quiz") {
+        openChapterMCQQuiz(sub, chapter);
+      } else if (action === "mock") {
+        go("mocks");
+      }
+    }
+
+    function recomputePlanSlots(plan, startTimeStr) {
+      if (!plan || !Array.isArray(plan.tasks)) return plan;
+      let cursor = hhmmToTotalMins(startTimeStr || plan.startTime || getDefaultStartHHMM());
+      let total = 0;
+      plan.tasks.forEach(t => {
+        const mins = Math.max(5, Math.round(Number(t.mins) || 15));
+        t.mins = mins;
+        t.startSlot = formatClock12(cursor);
+        t.endSlot = formatClock12(cursor + mins);
+        cursor += mins;
+        total += mins;
+      });
+      plan.startTime = startTimeStr || plan.startTime || getDefaultStartHHMM();
+      plan.totalPlannedMins = total;
+      return plan;
+    }
+
+    function revertCoachTaskCompletion(cur, task) {
+      if (!cur || !task) return;
+      const key = `${task.subId}::${task.chapter}`;
+      if (task.kind === "video") {
+        if (task.videoId) {
+          delete cur.watchedParts[`${key}::${task.videoId}`];
+        }
+        delete cur.videoDone[key];
+      }
+      if (task.kind === "notes") {
+        delete cur.notesDone[key];
+      }
+      if (task.subId && task.chapter && task.kind !== "mock") {
+        if (task._hasRevSnapshot) {
+          if (task._prevRev) cur.revisions[key] = task._prevRev;
+          else delete cur.revisions[key];
+        } else if (cur.revisions[key] && cur.revisions[key].stage === 0 && cur.revisions[key].accuracy == null) {
+          delete cur.revisions[key];
+        }
+      }
+      if (task._autoCompletedChap && task.subId && task.chapter) {
+        setChapterCompletedState(task.subId, task.chapter, false);
+      }
+      delete task._autoCompletedChap;
+      delete task._hasRevSnapshot;
+      delete task._prevRev;
+    }
+
+    function scShowInlineNotice(msg) {
+      const host = el("scInlineNotice");
+      if (!host) return;
+      host.textContent = msg;
+      host.classList.remove("hidden");
+      clearTimeout(window._scNoticeTimer);
+      window._scNoticeTimer = setTimeout(() => {
+        const h = el("scInlineNotice");
+        if (h) h.classList.add("hidden");
+      }, 2800);
+    }
+
+    function renderSmartCoachPage() {
+      const body = el("scBody");
+      if (!body) return;
+      syncRevisionsFromHistory();
+
+      if (!scBound) {
+        scBound = true;
+        el("btnScGoHome")?.addEventListener("click", () => go("home"));
+        document.querySelectorAll("#scTabsBar .sc-tab").forEach(b => {
+          b.addEventListener("click", () => {
+            scActiveTab = b.dataset.scTab;
+            renderSmartCoachPage();
+          });
+        });
+        let swX = 0, swY = 0;
+        const wrap = el("scPageWrap");
+        wrap?.addEventListener("touchstart", e => {
+          if (!e.touches.length || e.target.closest("input, textarea, button, .sc-pill-row")) { swX = 0; return; }
+          swX = e.touches[0].clientX;
+          swY = e.touches[0].clientY;
+        }, { passive: true });
+        wrap?.addEventListener("touchend", e => {
+          if (!swX || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - swX;
+          const dy = e.changedTouches[0].clientY - swY;
+          swX = 0;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            const idx = SC_TAB_ORDER.indexOf(scActiveTab);
+            const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+            if (nextIdx >= 0 && nextIdx < SC_TAB_ORDER.length) {
+              scActiveTab = SC_TAB_ORDER[nextIdx];
+              renderSmartCoachPage();
+            }
+          }
+        }, { passive: true });
+      }
+
+      const cd = loadCoachData();
+      const dueCount = getDueRevisionCount();
+      if (!SC_TAB_ORDER.includes(scActiveTab)) scActiveTab = "plan";
+      if (!scDoubtSubChoice && EXAM_SUBJECTS.length) scDoubtSubChoice = getShortSubjectLabel(EXAM_SUBJECTS[0]);
+
+      document.querySelectorAll("#scTabsBar .sc-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.scTab === scActiveTab);
+      });
+      const rBadge = el("scRevTabBadge");
+      if (rBadge) {
+        rBadge.textContent = String(dueCount);
+        rBadge.classList.toggle("hidden", dueCount === 0);
+      }
+
+      /* ===== TAB 1: REAL BALANCED DAILY STUDY PLAN ===== */
+      if (scActiveTab === "plan") {
+        let plan = (cd.plan && cd.plan.date === todayIso()) ? cd.plan : null;
+        const liveCatalogSig = getContentCatalogSignature();
+        if (!plan || !Array.isArray(plan.tasks) || !plan.tasks.length) {
+          plan = generateAdaptiveDailyPlan(cd.mood || "normal", Number(cd.dailyMins || 120), cd.startTime || getDefaultStartHHMM());
+        } else if (plan.catalogSig !== liveCatalogSig) {
+          syncSmartCoachPlanWithCatalog(false);
+          plan = loadCoachData().plan || plan;
+        }
+        const syl = getSyllabusCompletionSummary();
+        const studyTasks = plan.tasks.filter(t => t.kind !== "break");
+        const doneCount = studyTasks.filter(t => t.done).length;
+        const pct = studyTasks.length ? Math.round((doneCount / studyTasks.length) * 100) : 0;
+        const startVal = getDefaultStartHHMM();
+        const activeMins = Number(cd.dailyMins || 120);
+
+        body.innerHTML = `
+          <div class="sc-next-best" style="padding:13px 14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:var(--blue);letter-spacing:0.5px;">SYLLABUS PROGRESS</div>
+                <div style="font-size:17px;font-weight:850;margin-top:1px;">${syl.doneChaps}/${syl.totalChaps} chapters done (${syl.overallPct}%)</div>
+              </div>
+              <span class="tag" style="background:rgba(37,99,235,0.14);color:var(--blue);font-size:11px;white-space:nowrap;">${syl.daysLeft ? `${syl.daysLeft}d left` : `${syl.leftChaps} left`}</span>
+            </div>
+            <div class="sc-radar-bar" style="height:8px;margin-top:8px;"><div class="sc-radar-fill" style="width:${Math.max(2, syl.overallPct)}%;background:linear-gradient(90deg,#0f766e,#2563eb);"></div></div>
+            ${syl.pacePerDay ? `<div class="small" style="margin-top:6px;font-weight:750;">Target pace: <b>${syl.pacePerDay} ch/day</b> for ${escapeHtml(syl.examName)}</div>` : ""}
+          </div>
+
+          <div class="sc-panel">
+            <div class="sc-pill-row" style="margin-top:0;margin-bottom:6px;">
+              ${[30, 60, 120, 180, 240].map(m => `<button type="button" class="sc-pill ${activeMins === m ? "active" : ""}" data-sc-time="${m}">${fmtMinsHuman(m)}</button>`).join("")}
+            </div>
+            <div class="sc-time-custom">
+              <button type="button" class="sc-step-btn" id="btnScTimeMinus" aria-label="Decrease">−</button>
+              <input type="range" id="scTimeSlider" min="15" max="480" step="15" value="${Math.min(480, Math.max(15, activeMins))}">
+              <button type="button" class="sc-step-btn" id="btnScTimePlus" aria-label="Increase">+</button>
+              <span id="scTimeReadout" style="min-width:52px;text-align:right;font-weight:850;font-size:13.5px;color:var(--blue);">${fmtMinsHuman(activeMins)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;margin-top:8px;margin-bottom:5px;">
+              <span>Today: ${doneCount}/${studyTasks.length} done (${pct}%)</span>
+              <span style="color:var(--blue);">${fmtMinsHuman(plan.totalPlannedMins)}</span>
+            </div>
+            <div class="sc-radar-bar" style="height:9px;"><div class="sc-radar-fill" style="width:${pct}%;background:linear-gradient(90deg,#059669,#2563eb);"></div></div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;">
+              ${doneCount > 0 ? `<button type="button" class="ghost sc-act-btn" id="btnScClearDone" style="color:#dc2626;">🗑 Clear Done (${doneCount})</button>` : ""}
+              <button type="button" class="ghost sc-act-btn" id="btnScRebuildPlan">↺ Fresh Plan</button>
+            </div>
+          </div>
+          ${window._scPlanAutoRefreshed ? `<div class="notice success" style="margin-bottom:10px;padding:8px 12px;font-size:12.5px;font-weight:750;">🔄 Study plan updated with the latest videos &amp; PDFs.</div>` : ""}
+          <div id="scInlineNotice" class="notice success hidden" style="margin-bottom:10px;padding:8px 12px;font-size:12.5px;font-weight:750;"></div>
+
+          ${pct === 100 && studyTasks.length > 0 ? `
+            <div class="notice success" style="text-align:center;font-weight:800;margin-bottom:10px;">🎉 Today's plan complete! You're ahead of schedule.</div>
+          ` : ""}
+
+          ${plan.tasks.map((t, i) => {
+            if (t.kind === "break") {
+              return `
+                <div class="sc-task-card" style="padding:9px 13px;background:rgba(5,150,105,0.06);border-style:dashed;border-color:rgba(5,150,105,0.45);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span style="font-size:13px;font-weight:750;color:#059669;">☕ ${t.mins}m Break</span>
+                    <span class="small" style="font-weight:800;color:#059669;">${escapeHtml(t.startSlot || "")} – ${escapeHtml(t.endSlot || "")}</span>
+                  </div>
+                </div>
+              `;
+            }
+            const ctaMap = {
+              video: { action: "video", label: t.partInfo ? `▶ Watch ${t.partInfo}` : "▶ Watch Class" },
+              notes: { action: "notes", label: "📄 Read Notes" },
+              revision: { action: "quiz", label: "🔁 Revise Quiz" },
+              weak: { action: "quiz", label: "🎯 Fix Weak Spot" },
+              quiz: { action: "quiz", label: "🎯 Take Quiz" },
+              mock: { action: "mock", label: "📝 Open Mock" }
+            };
+            const cta = ctaMap[t.kind] || { action: "quiz", label: "🎯 Start" };
+            const kindPillColor = {
+              video: "rgba(37,99,235,0.12);color:#2563eb",
+              quiz: "rgba(124,58,237,0.12);color:#7c3aed",
+              notes: "rgba(15,118,110,0.12);color:#0f766e",
+              revision: "rgba(217,119,6,0.14);color:#b45309",
+              weak: "rgba(220,38,38,0.12);color:#dc2626",
+              mock: "rgba(5,150,105,0.14);color:#059669"
+            }[t.kind] || "rgba(37,99,235,0.12);color:#2563eb";
+            return `
+              <div class="sc-task-card ${t.done ? "done" : ""}">
+                <div class="sc-task-head">
+                  <div style="min-width:0;flex:1;">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                      <span class="tag" style="font-size:10.5px;padding:2px 8px;background:${kindPillColor};">${escapeHtml(t.subShort)}</span>
+                      <span class="small" style="font-weight:800;color:var(--blue);">${escapeHtml(t.startSlot || "")} – ${escapeHtml(t.endSlot || "")}</span>
+                    </div>
+                    <div style="font-weight:850;font-size:15px;margin-top:5px;">${escapeHtml(t.chapter)}</div>
+                    <div class="small" style="font-weight:600;">${escapeHtml(t.reason || "")}</div>
+                  </div>
+                  <button type="button" class="sc-check-circle ${t.done ? "done" : ""}" data-sc-toggle-task="${i}" aria-label="Mark done">✓</button>
+                </div>
+                <div class="sc-task-actions" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="sc-act-btn" data-sc-go="${cta.action}" data-sub="${t.subId}" data-ch="${escapeHtml(t.chapter)}" data-vid="${escapeHtml(t.videoId || "")}">${cta.label}</button>
+                  <div style="display:flex;gap:5px;align-items:center;">
+                    ${t.done ? `<button type="button" class="ghost sc-act-btn" data-sc-toggle-task="${i}" title="Undo completion">↺ Undo</button>` : ""}
+                    <button type="button" class="ghost sc-act-btn" data-sc-del-task="${i}" style="color:#dc2626;" title="Delete task" aria-label="Delete task">🗑</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        `;
+
+        const rebuildWith = (newMins) => {
+          const clamped = Math.min(480, Math.max(15, Number(newMins) || 120));
+          generateAdaptiveDailyPlan("normal", clamped, getDefaultStartHHMM());
+          renderSmartCoachPage();
+        };
+
+        body.querySelectorAll("[data-sc-time]").forEach(b => b.addEventListener("click", () => rebuildWith(Number(b.dataset.scTime))));
+        el("scTimeSlider")?.addEventListener("input", (e) => { if (el("scTimeReadout")) el("scTimeReadout").textContent = fmtMinsHuman(e.target.value); });
+        el("scTimeSlider")?.addEventListener("change", (e) => rebuildWith(Number(e.target.value)));
+        el("btnScTimeMinus")?.addEventListener("click", () => rebuildWith(activeMins - 15));
+        el("btnScTimePlus")?.addEventListener("click", () => rebuildWith(activeMins + 15));
+        if (window._scPlanAutoRefreshed) window._scPlanAutoRefreshed = false;
+        el("btnScRebuildPlan")?.addEventListener("click", () => {
+          rebuildWith(activeMins);
+          scShowInlineNotice("Fresh study plan ready.");
+        });
+        el("btnScClearDone")?.addEventListener("click", () => {
+          const cur = loadCoachData();
+          if (!cur.plan || !Array.isArray(cur.plan.tasks)) return;
+          const removed = cur.plan.tasks.filter(t => t.done && t.kind !== "break");
+          if (!removed.length) return;
+          removed.forEach(t => revertCoachTaskCompletion(cur, t));
+          cur.plan.tasks = cur.plan.tasks.filter(t => !(t.done && t.kind !== "break"));
+          recomputePlanSlots(cur.plan, cur.startTime || startVal);
+          saveCoachData(cur);
+          renderSmartCoachPage();
+          scShowInlineNotice(`Cleared ${removed.length} completed task${removed.length === 1 ? "" : "s"} & undid marks.`);
+        });
+        body.querySelectorAll("[data-sc-toggle-task]").forEach(b => b.addEventListener("click", () => {
+          const cur = loadCoachData();
+          const idx = Number(b.dataset.scToggleTask);
+          const task = cur.plan?.tasks?.[idx];
+          if (!task) return;
+          task.done = !task.done;
+          const key = `${task.subId}::${task.chapter}`;
+          if (task.done) {
+            task._hasRevSnapshot = true;
+            task._prevRev = cur.revisions[key] ? { ...cur.revisions[key] } : null;
+            const wasAlreadyTicked = isChapterCompleted(task.subId, task.chapter);
+            let shouldTickChapter = false;
+            const subObj = EXAM_SUBJECTS.find(s => s.id === task.subId);
+            const vBefore = subObj ? getNextUnwatchedVideoPart(subObj, task.chapter, cur) : { total: 0, watchedCount: 0 };
+            if (task.kind === "video" && task.videoId) {
+              cur.watchedParts[`${key}::${task.videoId}`] = true;
+              const vAfter = subObj ? getNextUnwatchedVideoPart(subObj, task.chapter, cur) : { total: 0, watchedCount: 0 };
+              if (vAfter.total > 0 && vAfter.watchedCount >= vAfter.total) {
+                cur.videoDone[key] = true;
+                shouldTickChapter = true;
+              }
+            } else if (task.kind === "video") {
+              cur.videoDone[key] = true;
+              shouldTickChapter = true;
+            } else if (task.kind === "notes") {
+              // Only mark notesDone / chapter done when ALL video parts (if any) are watched
+              if (vBefore.total === 0 || vBefore.watchedCount >= vBefore.total) {
+                cur.notesDone[key] = true;
+                shouldTickChapter = true;
+              }
+            } else if (task.kind === "quiz" || task.kind === "weak") {
+              if (vBefore.total === 0) shouldTickChapter = true;
+            }
+            if (shouldTickChapter && !wasAlreadyTicked && task.subId && task.chapter && task.kind !== "mock") {
+              setChapterCompletedState(task.subId, task.chapter, true);
+              task._autoCompletedChap = true;
+            }
+            saveCoachData(cur);
+            if (task.subId && task.chapter && task.kind !== "mock" && (shouldTickChapter || task.kind === "revision")) markChapterRevised(task.subId, task.chapter, false);
+          } else {
+            revertCoachTaskCompletion(cur, task);
+            saveCoachData(cur);
+          }
+          renderSmartCoachPage();
+        }));
+        body.querySelectorAll("[data-sc-del-task]").forEach(b => b.addEventListener("click", () => {
+          const cur = loadCoachData();
+          const idx = Number(b.dataset.scDelTask);
+          const task = cur.plan?.tasks?.[idx];
+          if (!task) return;
+          const wasDone = !!task.done;
+          if (wasDone) revertCoachTaskCompletion(cur, task);
+          cur.plan.tasks.splice(idx, 1);
+          recomputePlanSlots(cur.plan, cur.startTime || startVal);
+          saveCoachData(cur);
+          renderSmartCoachPage();
+          scShowInlineNotice(wasDone ? `Deleted "${task.chapter}" & undid completion.` : `Removed "${task.chapter}" from today's plan.`);
+        }));
+        body.querySelectorAll("[data-sc-go]").forEach(b => b.addEventListener("click", () => {
+          launchChapterAction(b.dataset.scGo, b.dataset.sub, b.dataset.ch, b.dataset.vid || "");
+        }));
+      }
+
+      /* ===== TAB 4: UPGRADED DOUBT NOTEBOOK (PROPER SUBJECT CHIPS, SEARCH, INSTANT ASK AI, ZERO POPUPS) ===== */
+      if (scActiveTab === "doubts") {
+        const all = loadDoubts();
+        const q = scDoubtSearch.trim().toLowerCase();
+        const filtered = all.filter(d => {
+          const okStatus = scDoubtFilter === "all" || (scDoubtFilter === "open" ? !d.resolved : d.resolved);
+          const okSearch = !q || String(d.text || "").toLowerCase().includes(q) || String(d.subject || "").toLowerCase().includes(q) || String(d.tag || "").toLowerCase().includes(q);
+          return okStatus && okSearch;
+        });
+        const subLabels = Array.from(new Set(EXAM_SUBJECTS.map(s => getShortSubjectLabel(s))));
+        const tagNames = ["Question", "Formula", "Concept"];
+        body.innerHTML = `
+          <div class="sc-panel">
+            <div class="sc-pill-row" style="margin-top:0;margin-bottom:8px;">
+              ${subLabels.map(sn => `<button type="button" class="sc-pill ${scDoubtSubChoice === sn ? "active" : ""}" style="padding:5px 11px;font-size:11.5px;" data-dsub="${escapeHtml(sn)}">${escapeHtml(sn)}</button>`).join("")}
+            </div>
+            <div class="sc-pill-row" style="margin-top:0;margin-bottom:8px;">
+              ${tagNames.map(tn => `<button type="button" class="sc-pill ${scDoubtTagChoice === tn ? "active" : ""}" style="padding:5px 11px;font-size:11.5px;" data-dtag="${tn}">${tn === "Formula" ? "📐 Formula" : tn === "Concept" ? "💡 Concept" : "❓ Question"}</button>`).join("")}
+            </div>
+            <textarea id="scDoubtText" rows="3" placeholder="Paste or type your doubt, formula, or tricky PYQ..." style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13.5px;"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button type="button" class="ghost sc-act-btn" id="btnScAskAiDirect">✨ Ask AI Now</button>
+              <button type="button" id="btnScSaveDoubt">+ Save Doubt</button>
+            </div>
+          </div>
+          ${all.length > 0 ? `<input type="text" id="scDoubtSearchInput" value="${escapeHtml(scDoubtSearch)}" placeholder="Search saved doubts..." style="width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;margin-bottom:10px;">` : ""}
+          <div class="sc-pill-row" style="margin-top:0;">
+            <button type="button" class="sc-pill ${scDoubtFilter === "all" ? "active" : ""}" data-df="all">All (${all.length})</button>
+            <button type="button" class="sc-pill ${scDoubtFilter === "open" ? "active" : ""}" data-df="open">Open (${all.filter(d => !d.resolved).length})</button>
+            <button type="button" class="sc-pill ${scDoubtFilter === "resolved" ? "active" : ""}" data-df="resolved">Done (${all.filter(d => d.resolved).length})</button>
+          </div>
+          ${filtered.length ? filtered.map(d => `
+            <div class="sc-task-card ${d.resolved ? "done" : ""}">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <span class="tag" style="font-size:10.5px;padding:2px 8px;">${escapeHtml(d.subject || "Maths")}</span>
+                  ${d.tag ? `<span class="tag" style="font-size:10.5px;padding:2px 8px;background:rgba(37,99,235,0.12);color:var(--blue);">${escapeHtml(d.tag)}</span>` : ""}
+                </div>
+                <span class="small">${escapeHtml(d.date || "")}</span>
+              </div>
+              <div style="margin:7px 0;font-size:14px;font-weight:600;white-space:pre-wrap;">${escapeHtml(d.text)}</div>
+              <div class="sc-task-actions">
+                <button type="button" class="ghost sc-act-btn" data-sc-doubt-toggle="${d.id}">${d.resolved ? "↺ Reopen" : "✓ Done"}</button>
+                <button type="button" class="ghost sc-act-btn" data-sc-doubt-ai="${d.id}">✨ Ask AI</button>
+                <button type="button" class="ghost sc-act-btn" data-sc-doubt-del="${d.id}" style="color:#dc2626;">🗑</button>
+              </div>
+            </div>
+          `).join("") : `<div class="sc-panel" style="text-align:center;color:var(--muted);font-size:13px;">No doubts saved yet.</div>`}
+        `;
+        body.querySelectorAll("[data-dsub]").forEach(b => b.addEventListener("click", () => { scDoubtSubChoice = b.dataset.dsub; renderSmartCoachPage(); }));
+        body.querySelectorAll("[data-dtag]").forEach(b => b.addEventListener("click", () => { scDoubtTagChoice = b.dataset.dtag; renderSmartCoachPage(); }));
+        body.querySelectorAll("[data-df]").forEach(b => b.addEventListener("click", () => { scDoubtFilter = b.dataset.df; renderSmartCoachPage(); }));
+        el("scDoubtSearchInput")?.addEventListener("input", (e) => {
+          const pos = e.target.selectionStart || 0;
+          scDoubtSearch = e.target.value;
+          renderSmartCoachPage();
+          const inp = el("scDoubtSearchInput");
+          if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch {} }
+        });
+        el("btnScAskAiDirect")?.addEventListener("click", () => {
+          const txt = (el("scDoubtText")?.value || "").trim();
+          if (!txt) return;
+          go("ai", true);
+          const inp = el("aiUserInput");
+          if (inp) { inp.value = `[${scDoubtSubChoice} • ${scDoubtTagChoice}] ${txt}`; inp.focus(); }
+        });
+        el("btnScSaveDoubt")?.addEventListener("click", () => {
+          const txt = (el("scDoubtText")?.value || "").trim();
+          if (!txt) return;
+          const list = loadDoubts();
+          list.unshift({ id: "d_" + Date.now(), subject: scDoubtSubChoice || "Maths", tag: scDoubtTagChoice || "Question", text: txt, date: new Date().toLocaleDateString(), resolved: false });
+          saveDoubts(list);
+          renderSmartCoachPage();
+        });
+        body.querySelectorAll("[data-sc-doubt-toggle]").forEach(b => b.addEventListener("click", () => {
+          const list = loadDoubts();
+          const item = list.find(x => x.id === b.dataset.scDoubtToggle);
+          if (item) { item.resolved = !item.resolved; saveDoubts(list); renderSmartCoachPage(); }
+        }));
+        body.querySelectorAll("[data-sc-doubt-del]").forEach(b => b.addEventListener("click", () => {
+          saveDoubts(loadDoubts().filter(x => x.id !== b.dataset.scDoubtDel));
+          renderSmartCoachPage();
+        }));
+        body.querySelectorAll("[data-sc-doubt-ai]").forEach(b => b.addEventListener("click", () => {
+          const item = loadDoubts().find(x => x.id === b.dataset.scDoubtAi);
+          if (!item) return;
+          go("ai", true);
+          const inp = el("aiUserInput");
+          if (inp) { inp.value = `[${item.subject}] ${item.text}`; inp.focus(); }
+        }));
+      }
+    }
+
+    /* ---------- BACKUP & RESTORE ENGINE ---------- */
+    let pendingBackupPayload = null;
+
+    function buildFullBackupPayload() {
+      const homeKeys = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith("examdesk_home_") || k === "examdesk_custom_exam_v1" || k === "examdesk_sprint_best_v1" || k === "examdesk_theme")) {
+            homeKeys[k] = localStorage.getItem(k);
+          }
+        }
+      } catch {}
+      return {
+        app: "ExamDesk",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        user: session?.user?.email || "guest",
+        stats: getStats(),
+        mistakes: loadMistakeVault(),
+        mockHistory: typeof loadMockHistory === "function" ? loadMockHistory() : [],
+        dashPrefs: loadDashPrefs(),
+        displayPrefs: getGlobalDisplayPrefs(),
+        coachData: loadCoachData(),
+        doubts: loadDoubts(),
+        extra: homeKeys
+      };
+    }
+
+    function showBackupNotice(text, ok = true) {
+      const box = el("dashBackupNotice");
+      if (!box) return;
+      box.className = ok ? "notice success" : "notice";
+      box.style.color = ok ? "" : "#dc2626";
+      box.textContent = text;
+    }
+
+    function renderBackupPreview(payload) {
+      const box = el("dashBackupPreviewBox");
+      if (!box || !payload || typeof payload !== "object" || payload.app !== "ExamDesk") {
+        showBackupNotice("Invalid backup file — please select a valid ExamDesk JSON backup.", false);
+        return;
+      }
+      pendingBackupPayload = payload;
+      const tests = Array.isArray(payload.stats?.history) ? payload.stats.history.length : 0;
+      const mistakes = Array.isArray(payload.mistakes) ? payload.mistakes.length : 0;
+      const revs = payload.coachData?.revisions ? Object.keys(payload.coachData.revisions).length : 0;
+      const doubts = Array.isArray(payload.doubts) ? payload.doubts.length : 0;
+      const dt = payload.exportedAt ? new Date(payload.exportedAt).toLocaleString() : "Unknown date";
+      box.className = "ed-backup-preview";
+      box.innerHTML = `
+        <div style="font-weight:800;margin-bottom:4px;">Ready to Restore Backup</div>
+        <div class="small">Date: <b>${escapeHtml(dt)}</b> • Tests: <b>${tests}</b> • Mistakes: <b>${mistakes}</b> • Revisions: <b>${revs}</b> • Doubts: <b>${doubts}</b></div>
+        <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;">
+          <button type="button" id="btnConfirmRestoreBackup">✓ Confirm &amp; Restore Now</button>
+          <button type="button" class="ghost" id="btnCancelRestoreBackup">Cancel</button>
+        </div>
+      `;
+      el("btnConfirmRestoreBackup")?.addEventListener("click", () => {
+        if (!pendingBackupPayload) return;
+        const p = pendingBackupPayload;
+        try {
+          if (p.stats && typeof p.stats === "object") saveStats(p.stats, false);
+          if (Array.isArray(p.mistakes)) saveMistakeVault(p.mistakes, false);
+          if (Array.isArray(p.mockHistory) && typeof getMockHistoryKey === "function") {
+            localStorage.setItem(getMockHistoryKey(), JSON.stringify(p.mockHistory.slice(0, 30)));
+          }
+          if (p.dashPrefs && typeof p.dashPrefs === "object") localStorage.setItem(getDashPrefsKey(), JSON.stringify(p.dashPrefs));
+          if (p.displayPrefs && typeof p.displayPrefs === "object") localStorage.setItem("examdesk_display_prefs_v1", JSON.stringify(p.displayPrefs));
+          if (p.coachData && typeof p.coachData === "object") saveCoachData(p.coachData);
+          if (Array.isArray(p.doubts)) saveDoubts(p.doubts);
+          if (p.extra && typeof p.extra === "object") {
+            Object.entries(p.extra).forEach(([k, v]) => { if (typeof v === "string") localStorage.setItem(k, v); });
+          }
+          const th = localStorage.getItem("examdesk_theme");
+          document.body.classList.toggle("dark", th === "dark");
+          applyDisplayPrefs();
+          renderStudentDashboardTools();
+          renderProgressBanner();
+          updateCoachBadge();
+          box.className = "hidden";
+          box.innerHTML = "";
+          pendingBackupPayload = null;
+          showBackupNotice("✅ Backup restored successfully! All stats, plans, revisions, and doubts are back.", true);
+        } catch (err) {
+          showBackupNotice("Restore failed: " + (err?.message || err), false);
+        }
+      });
+      el("btnCancelRestoreBackup")?.addEventListener("click", () => {
+        pendingBackupPayload = null;
+        box.className = "hidden";
+        box.innerHTML = "";
+      });
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      return new Promise((resolve, reject) => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          ok ? resolve() : reject(new Error("Copy blocked"));
+        } catch (e) { reject(e); }
+      });
+    }
+
+    function initDashboardUpgradeBindings() {
+      applyDisplayPrefs();
+      updateCoachBadge();
+
+      document.querySelectorAll(".ed-scale-btn[data-ed-scale]").forEach(btn => {
+        btn.addEventListener("click", () => setFontScale(btn.dataset.edScale));
+      });
+      el("btnToggleHighContrast")?.addEventListener("click", toggleHighContrast);
+      el("btnDashThemeSwitch")?.addEventListener("click", () => { toggleTheme(); applyDisplayPrefs(); });
+
+      // Smart Coach button
+      el("fabSmartCoach")?.addEventListener("click", () => openSmartCoach("plan"));
+
+
+      // Backup / Restore
+      el("btnExportBackup")?.addEventListener("click", () => {
+        try {
+          const data = JSON.stringify(buildFullBackupPayload(), null, 2);
+          const blob = new Blob([data], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `examdesk-backup-${todayIso()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showBackupNotice(`✅ Downloaded examdesk-backup-${todayIso()}.json`, true);
+        } catch (err) {
+          showBackupNotice("Download failed — try Copy Backup Code instead.", false);
+        }
+      });
+      el("btnCopyBackup")?.addEventListener("click", () => {
+        copyTextSafe(JSON.stringify(buildFullBackupPayload()))
+          .then(() => showBackupNotice("✅ Backup code copied to clipboard! Save it safely.", true))
+          .catch(() => showBackupNotice("Could not copy — use Download Backup (.json).", false));
+      });
+      el("btnTriggerImportBackup")?.addEventListener("click", () => el("dashBackupFileInput")?.click());
+      el("dashBackupFileInput")?.addEventListener("change", (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try { renderBackupPreview(JSON.parse(String(reader.result || ""))); }
+          catch { showBackupNotice("Invalid JSON file.", false); }
+        };
+        reader.readAsText(file);
+        ev.target.value = "";
+      });
+      el("btnTogglePasteRestore")?.addEventListener("click", () => el("dashPasteRestoreBox")?.classList.toggle("hidden"));
+      el("btnCancelPasteBackup")?.addEventListener("click", () => el("dashPasteRestoreBox")?.classList.add("hidden"));
+      el("btnPreviewPasteBackup")?.addEventListener("click", () => {
+        const raw = (el("dashPasteRestoreText")?.value || "").trim();
+        if (!raw) return showBackupNotice("Paste a backup JSON first.", false);
+        try {
+          renderBackupPreview(JSON.parse(raw));
+          el("dashPasteRestoreBox")?.classList.add("hidden");
+        } catch { showBackupNotice("Invalid backup JSON format.", false); }
+      });
+
+      // Share App
+      const shareUrl = (window.location.origin && window.location.origin.startsWith("http"))
+        ? window.location.origin
+        : "https://examdesk-study.vercel.app";
+      if (el("dashShareLinkText")) el("dashShareLinkText").textContent = shareUrl;
+      const shareMsg = `Check out ExamDesk — free smart study space for SSC & Railway exams (videos, PDFs, AI Coach, mocks & spaced revision): ${shareUrl}`;
+      el("btnCopyShareLink")?.addEventListener("click", () => {
+        copyTextSafe(shareUrl).then(() => {
+          if (el("dashShareNotice")) el("dashShareNotice").textContent = "✅ Link copied!";
+          setTimeout(() => { if (el("dashShareNotice")) el("dashShareNotice").textContent = ""; }, 2600);
+        });
+      });
+      el("btnNativeShareApp")?.addEventListener("click", async () => {
+        if (navigator.share) {
+          try { await navigator.share({ title: "ExamDesk — Learn. Practise. Succeed.", text: shareMsg, url: shareUrl }); } catch {}
+        } else {
+          copyTextSafe(shareUrl).then(() => {
+            if (el("dashShareNotice")) el("dashShareNotice").textContent = "✅ Share link copied to clipboard!";
+            setTimeout(() => { if (el("dashShareNotice")) el("dashShareNotice").textContent = ""; }, 2600);
+          });
+        }
+      });
+      el("btnShareWhatsApp")?.addEventListener("click", () => {
+        window.open(`https://wa.me/?text=${encodeURIComponent(shareMsg)}`, "_blank", "noopener");
+      });
+    }
+
+
     /* Bootstrap */
     document.addEventListener("DOMContentLoaded", () => {
       try {
@@ -13201,7 +15608,19 @@ ${ADMIN_SUPABASE_SQL}`);
       hydrateDriveCache();
       items = mergeAllStudyItems([]);
       if (db) {
-        db.auth.onAuthStateChange(() => { refreshUser(); });
+        db.auth.onAuthStateChange(async (authEvent, s) => {
+          if (authEvent === 'PASSWORD_RECOVERY') {
+            session = s;
+            go('account');
+            el('resetPasswordBox')?.classList.remove('hidden');
+            msg('authNotice', 'Enter your new password below to finish resetting your account.', true);
+            return;
+          }
+          await refreshUser();
+          if (authEvent === 'SIGNED_IN' && s && !el('account')?.classList.contains('hidden')) {
+            go('home');
+          }
+        });
         refreshUser();
         db.from('content').select('*').eq('published', true).order('created_at', { ascending: false }).then(({ data }) => {
           if (data) syncLocalVideoCachesFromSupabase(data);
@@ -13218,7 +15637,9 @@ ${ADMIN_SUPABASE_SQL}`);
       }
       initAdminSelectors();
       updateQuizBuilderVisibility();
+      initDashboardUpgradeBindings();
     });
   </script>
+  <div id="edSwipeHintPill" class="ed-swipe-hint-pill" aria-hidden="true"></div>
 </body>
 </html>
