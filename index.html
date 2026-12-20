@@ -3965,7 +3965,7 @@
       border-radius: 999px !important;
       border: 2px solid var(--line) !important;
       background: var(--card) !important;
-      color: transparent !important;
+      color: rgba(100,116,139,0.5) !important;
       font-size: 14px !important;
       font-weight: 900;
       flex-shrink: 0;
@@ -5164,7 +5164,7 @@
         chapter,
         score,
         total,
-        date: new Date().toLocaleDateString()
+        date: new Date().toLocaleDateString("en-IN")
       };
       if (Array.isArray(savedQs) && savedQs.length) {
         entry.qs = savedQs.slice(0, 25).map(q => ({
@@ -5941,6 +5941,7 @@
                   <input type="text" id="cdInputName" placeholder="Type your exam name (e.g. RRB NTPC, UPSC Prelims)" maxlength="60">
                   <input type="date" id="cdInputDate" style="max-width:170px;">
                   <button type="button" id="btnSaveCd" style="padding:9px 14px;font-size:13px;">Save</button>
+                  <button type="button" class="ghost" id="btnClearCd" style="color:#dc2626;padding:9px 12px;font-size:13px;">🗑 Delete</button>
                 </div>
               </div>
 
@@ -7081,7 +7082,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       );
       const chapPct = totalAllChapters > 0 ? Math.min(100, Math.round((completedChapterCount / totalAllChapters) * 100)) : 0;
 
-      const xp = (stats.testsCompleted * 50) + (stats.totalCorrect * 10) + (completedChapterCount * 20) + ((stats.aiDoubtsAsked || 0) * 5);
+      const xp = (stats.testsCompleted * 50) + (stats.totalCorrect * 10) + (completedChapterCount * 20) + ((stats.aiDoubtsAsked || 0) * 5) + (Number(stats.planBonusXp || 0));
       const rank = getRankDetails(xp);
       const levelPct = Math.min(100, Math.round(((xp - rank.prev) / (rank.next - rank.prev)) * 100));
 
@@ -7135,7 +7136,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
               <div class="p-ring" style="background:conic-gradient(#7c3aed ${aiGoalPct * 3.6}deg, var(--line) 0deg);">
                 <div class="p-ring-inner">${stats.aiDoubtsAsked || 0}</div>
               </div>
-              <div><b>AI Doubts</b><span>Solved</span></div>
+              <div><b>AI Doubts</b><span>Asked</span></div>
             </div>
           </div>
         </div>
@@ -7146,8 +7147,18 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       const vaultCount = typeof loadMistakeVault === "function" ? loadMistakeVault().length : 0;
       const subQuizStats = {};
       (stats.history || []).forEach(h => {
-        const m = String(h.title || "").match(/\(([^)]+)\)\s*$/);
-        const sName = m ? m[1].trim() : "General";
+        let sName = "";
+        if (h.subId && h.subId !== "mock") {
+          const matchedSub = EXAM_SUBJECTS.find(s => s.id === h.subId);
+          if (matchedSub) sName = typeof getShortSubjectLabel === "function" ? getShortSubjectLabel(matchedSub) : matchedSub.title.split(" (")[0];
+        }
+        if (!sName && h.subId === "mock") {
+          sName = "Mocks";
+        }
+        if (!sName) {
+          const m = String(h.title || "").match(/\(([^)]+)\)\s*$/);
+          sName = m ? m[1].trim() : "General";
+        }
         if (!subQuizStats[sName]) subQuizStats[sName] = { c: 0, t: 0 };
         subQuizStats[sName].c += Number(h.score || 0);
         subQuizStats[sName].t += Number(h.total || 0);
@@ -7157,8 +7168,16 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         pct: v.t > 0 ? Math.round((v.c / v.t) * 100) : 0,
         total: v.t
       })).sort((a, b) => b.pct - a.pct);
-      const bestSubj = subPerfArr[0] ? `${subPerfArr[0].name} (${subPerfArr[0].pct}%)` : "Take a quiz";
-      const weakSubj = subPerfArr.length > 1 ? `${subPerfArr[subPerfArr.length - 1].name} (${subPerfArr[subPerfArr.length - 1].pct}%)` : "—";
+      const bestSubj = subPerfArr[0]
+        ? `${subPerfArr[0].name} (${subPerfArr[0].pct}% • ${subPerfArr[0].total} Qs)`
+        : "Take a quiz";
+      const weakCandidate = subPerfArr.length > 1
+        ? subPerfArr[subPerfArr.length - 1]
+        : (subPerfArr[0] && subPerfArr[0].pct < 70 ? subPerfArr[0] : null);
+      const weakSubj = weakCandidate
+        ? `${weakCandidate.name} (${weakCandidate.pct}% • ${weakCandidate.total} Qs)`
+        : (subPerfArr.length === 1 ? "All ≥70% so far" : "—");
+      const readinessScore = Math.min(100, Math.round((chapPct * 0.6) + (accuracy * 0.4)));
 
       const advancedInsightsHtml = `
         <div class="card" style="margin-top:18px;">
@@ -7166,8 +7185,9 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             <div>
               <span class="tag">ADVANCED ANALYTICS</span>
               <h3 style="margin:6px 0 2px;">📊 Readiness &amp; Performance Insights</h3>
+              <div class="small" style="margin-top:2px;">Formula: 60% Syllabus (${chapPct}%) + 40% Quiz/Mock Accuracy (${accuracy}%) = <b>${readinessScore}%</b></div>
             </div>
-            <span class="hub-pill">${chapPct}% Syllabus Ready</span>
+            <span class="hub-pill">${readinessScore}% Ready • ${chapPct}% Syllabus</span>
           </div>
           <div class="coverage-grid">
             <div class="cov-box"><span class="small">Strongest Subject</span><b style="display:block;margin-top:4px;color:#10b981;">${escapeHtml(bestSubj)}</b></div>
@@ -7814,7 +7834,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       if (!skipCloud) syncStatsToSupabase(getStats());
     }
 
-    function recordMockAttempt({ mockId, title, badge, mins, pos, neg, qs, correct, wrong, net }) {
+    function recordMockAttempt({ mockId, title, badge, mins, pos, neg, qs, correct, wrong, attempted, net }) {
       const list = loadMockHistory();
       const nowLabel = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       const posVal = Number(pos || 1);
@@ -7827,6 +7847,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           list[idx].pos = posVal;
           list[idx].latestCorrect = correct;
           list[idx].latestWrong = wrong;
+          list[idx].latestAttempted = Number(attempted ?? (Number(correct || 0) + Number(wrong || 0)));
           list[idx].bestNet = Math.max(Number(list[idx].bestNet ?? net), net);
           list[idx].attempts = Number(list[idx].attempts || 1) + 1;
           list[idx].lastDate = nowLabel;
@@ -7850,6 +7871,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         bestNet: net,
         latestCorrect: correct,
         latestWrong: wrong,
+        latestAttempted: Number(attempted ?? (Number(correct || 0) + Number(wrong || 0))),
         attempts: 1,
         lastDate: nowLabel,
         qs: qs.map(q => ({
@@ -7886,7 +7908,8 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       }
 
       const cardsHtml = list.map((m, idx) => {
-        const acc = m.count ? Math.round((Number(m.latestCorrect || 0) / m.count) * 100) : 0;
+        const attDenom = Number(m.latestAttempted ?? m.count ?? 0);
+        const acc = attDenom > 0 ? Math.round((Number(m.latestCorrect || 0) / attDenom) * 100) : 0;
         const maxM = Number(m.maxMarks || (m.count * Number(m.pos || 1)));
         const posM = Number(m.pos || 1);
         return `
@@ -8365,8 +8388,31 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             qs,
             correct,
             wrong,
+            attempted,
             net
           });
+
+          // Sync mock attempt into overall Study Progress stats
+          try {
+            const pStats = getStats();
+            pStats.testsCompleted = Number(pStats.testsCompleted || 0) + 1;
+            pStats.totalAttempted = Number(pStats.totalAttempted || 0) + attempted;
+            pStats.totalCorrect = Number(pStats.totalCorrect || 0) + correct;
+            if (!Array.isArray(pStats.history)) pStats.history = [];
+            pStats.history.unshift({
+              id: "mocktst_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+              title: String(badge || title || "Mock Test"),
+              subId: "mock",
+              chapter: String(badge || "Mixed Mock"),
+              score: correct,
+              total: attempted || qs.length,
+              net,
+              date: new Date().toLocaleDateString("en-IN")
+            });
+            pStats.history = pStats.history.slice(0, 50);
+            saveStats(pStats);
+            if (typeof updateCoachBadge === "function") updateCoachBadge();
+          } catch {}
 
           const secSummaryHtml = Object.entries(perSub).map(([k, v]) => {
             const secNet = +(v.c * posMark - v.w * Number(negMark || 0)).toFixed(2);
@@ -8569,8 +8615,8 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           if (ok) {
             correct++;
             perSub[subName].c++;
-          } else {
-            if (chosenVal >= 0) wrong++;
+          } else if (chosenVal >= 0) {
+            wrong++;
             addMistakeToVault({
               subject: subName,
               q: q.q,
@@ -10558,7 +10604,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
           headers: { "Content-Type": "application/json" },
           signal: ctrl.signal,
           body: JSON.stringify({
-            system: `You are a senior SSC CGL, UPSC Prelims & RRB NTPC paper setter. Generate genuine, high-standard competitive exam MCQs strictly on "${chapter}" (${sub.title}). Zero duplicates, zero flipped pairs, zero wrong answers. Output ONLY a valid JSON array.`,
+            system: `Verify all multi-step arithmetic carefully before setting the answer index (e.g., for dishonest-weight markup/discount problems, Profit % = (SP - actualCP) / actualCP * 100). You are a senior SSC CGL, UPSC Prelims & RRB NTPC paper setter. Generate genuine, high-standard competitive exam MCQs strictly on "${chapter}" (${sub.title}). Zero duplicates, zero flipped pairs, zero wrong answers. Output ONLY a valid JSON array.`,
             prompt: compactPrompt,
             temperature: 0.2,
             jsonMode: true,
@@ -10925,7 +10971,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
             if (wrongLabel) wrongLabel.classList.add("wrong-opt");
           }
 
-          if (!ok) {
+          if (!ok && chosenVal >= 0) {
             addMistakeToVault({
               subject: sub.title.split(" (")[0] + " • " + chapter,
               q: q.q,
@@ -11451,7 +11497,26 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         const dt = el("cdInputDate")?.value || defaultExam.date;
         savedExam = { name: n, date: dt };
         try { localStorage.setItem(CD_KEY, JSON.stringify(savedExam)); } catch {}
+        try { if (typeof syncStatsToSupabase === "function") syncStatsToSupabase(getStats()); } catch {}
         el("cdEditPanel")?.classList.add("hidden");
+        renderCountdown();
+      });
+
+      el("btnClearCd")?.addEventListener("click", () => {
+        savedExam = { ...defaultExam };
+        try { localStorage.removeItem(CD_KEY); } catch {}
+        try { if (typeof syncStatsToSupabase === "function") syncStatsToSupabase(getStats()); } catch {}
+        el("cdEditPanel")?.classList.add("hidden");
+        renderCountdown();
+      });
+
+      window.addEventListener("examdesk:customExamUpdated", () => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CD_KEY) || "null");
+          savedExam = (raw && raw.name && raw.date) ? raw : { ...defaultExam };
+        } catch {
+          savedExam = { ...defaultExam };
+        }
         renderCountdown();
       });
 
@@ -13218,6 +13283,10 @@ Seed: ${seed}. Reply ONLY with a valid JSON array of ${askCount} objects: [{"q":
             }
             if (typeof p.study_stats.customExam === "string" && p.study_stats.customExam) {
               localStorage.setItem("examdesk_custom_exam_v1", p.study_stats.customExam);
+              window.dispatchEvent(new Event("examdesk:customExamUpdated"));
+            } else if (p.study_stats.customExam === null) {
+              localStorage.removeItem("examdesk_custom_exam_v1");
+              window.dispatchEvent(new Event("examdesk:customExamUpdated"));
             }
             if (typeof updateCoachBadge === "function") updateCoachBadge();
           } catch {}
@@ -14508,8 +14577,11 @@ ${ADMIN_SUPABASE_SQL}`);
       const due = getDueRevisionCount();
       if (due > 0) {
         badge.textContent = due > 9 ? "9+" : String(due);
+        badge.title = `${due} due spaced revision${due === 1 ? "" : "s"}`;
+        badge.setAttribute("aria-label", `${due} due spaced revision${due === 1 ? "" : "s"}`);
         badge.classList.remove("hidden");
       } else {
+        badge.title = "";
         badge.classList.add("hidden");
       }
     }
@@ -14736,7 +14808,7 @@ ${ADMIN_SUPABASE_SQL}`);
         });
       }
       const subOrder = EXAM_SUBJECTS.map(s => s.id).filter(id => bucketsBySub[id] && bucketsBySub[id].length);
-      let rrIdx = 0;
+      let rrIdx = subOrder.length > 0 ? (Number(window._scPlanOffset || 0) % subOrder.length) : 0;
 
       const tasks = [];
       const usedKeys = new Set();
@@ -15168,7 +15240,12 @@ ${ADMIN_SUPABASE_SQL}`);
               <span class="tag" style="background:rgba(37,99,235,0.14);color:var(--blue);font-size:11px;white-space:nowrap;">${syl.daysLeft ? `${syl.daysLeft}d left` : `${syl.leftChaps} left`}</span>
             </div>
             <div class="sc-radar-bar" style="height:8px;margin-top:8px;"><div class="sc-radar-fill" style="width:${Math.max(2, syl.overallPct)}%;background:linear-gradient(90deg,#0f766e,#2563eb);"></div></div>
-            
+            ${(() => {
+              const st = getStats();
+              const accPct = st.totalAttempted > 0 ? Math.round((st.totalCorrect / st.totalAttempted) * 100) : 0;
+              const rdy = Math.min(100, Math.round((syl.overallPct * 0.6) + (accPct * 0.4)));
+              return `<div class="small" style="margin-top:7px;font-weight:700;color:var(--muted);">Readiness: <b style="color:var(--ink);">${rdy}%</b> (60% syllabus ${syl.overallPct}% + 40% accuracy ${accPct}%)</div>`;
+            })()}
           </div>
 
           <div class="sc-panel">
@@ -15299,8 +15376,9 @@ ${ADMIN_SUPABASE_SQL}`);
         el("btnScTimePlus")?.addEventListener("click", () => rebuildWith(activeMins + 15));
         if (window._scPlanAutoRefreshed) window._scPlanAutoRefreshed = false;
         el("btnScRebuildPlan")?.addEventListener("click", () => {
+          window._scPlanOffset = (Number(window._scPlanOffset || 0) + 1);
           rebuildWith(activeMins);
-          scShowInlineNotice("Fresh study plan ready.");
+          scShowInlineNotice("Fresh study plan ready (rotated subject order).");
         });
         el("btnScClearDone")?.addEventListener("click", () => {
           const cur = loadCoachData();
@@ -15352,7 +15430,26 @@ ${ADMIN_SUPABASE_SQL}`);
               task._autoCompletedChap = true;
             }
             saveCoachData(cur);
-            if (task.subId && task.chapter && task.kind !== "mock" && (shouldTickChapter || task.kind === "revision")) markChapterRevised(task.subId, task.chapter, false);
+            let doneNotice = "+5 XP earned!";
+            try {
+              const st = getStats();
+              st.planBonusXp = Number(st.planBonusXp || 0) + 5;
+              saveStats(st);
+            } catch {}
+            if (task.subId && task.chapter && task.kind !== "mock" && (shouldTickChapter || task.kind === "revision")) {
+              markChapterRevised(task.subId, task.chapter, false);
+              try {
+                const updatedRev = loadCoachData().revisions?.[`${task.subId}::${task.chapter}`];
+                if (updatedRev && updatedRev.nextDue) {
+                  const stageDays = SR_INTERVALS[updatedRev.stage || 0] || 1;
+                  const fmtDue = new Date(updatedRev.nextDue + "T00:00:00").toLocaleDateString("en-IN");
+                  doneNotice = `+5 XP • Next revision: Day ${stageDays} (${fmtDue})`;
+                }
+              } catch {}
+            }
+            renderSmartCoachPage();
+            scShowInlineNotice(doneNotice);
+            return;
           } else {
             revertCoachTaskCompletion(cur, task);
             saveCoachData(cur);
@@ -15419,6 +15516,7 @@ ${ADMIN_SUPABASE_SQL}`);
               <button type="button" class="ghost sc-act-btn" id="btnScAskAiDirect">✨ Ask AI Now</button>
               <button type="button" id="btnScSaveDoubt">+ Save Doubt</button>
             </div>
+            <div id="scInlineNotice" class="small hidden" style="margin-top:8px;font-weight:700;color:#dc2626;"></div>
           </div>
           ${all.length > 0 ? `<input type="text" id="scDoubtSearchInput" value="${escapeHtml(scDoubtSearch)}" placeholder="Search saved doubts..." style="width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;margin-bottom:10px;">` : ""}
           <div class="sc-pill-row" style="margin-top:0;">
@@ -15463,11 +15561,20 @@ ${ADMIN_SUPABASE_SQL}`);
         });
         el("btnScSaveDoubt")?.addEventListener("click", () => {
           const txt = (el("scDoubtText")?.value || "").trim();
-          if (!txt) return;
+          if (!txt) {
+            scShowInlineNotice("Please type or paste a doubt before saving.");
+            return;
+          }
           const list = loadDoubts();
-          list.unshift({ id: "d_" + Date.now(), subject: scDoubtSubChoice || "Maths", tag: scDoubtTagChoice || "Question", text: txt, date: new Date().toLocaleDateString(), resolved: false });
+          const norm = txt.toLowerCase().replace(/\s+/g, " ");
+          if (list.some(d => String(d.text || "").trim().toLowerCase().replace(/\s+/g, " ") === norm)) {
+            scShowInlineNotice("This doubt is already saved in your notebook.");
+            return;
+          }
+          list.unshift({ id: "d_" + Date.now(), subject: scDoubtSubChoice || "Maths", tag: scDoubtTagChoice || "Question", text: txt, date: new Date().toLocaleDateString("en-IN"), resolved: false });
           saveDoubts(list);
           renderSmartCoachPage();
+          scShowInlineNotice("Doubt saved.");
         });
         body.querySelectorAll("[data-sc-doubt-toggle]").forEach(b => b.addEventListener("click", () => {
           const list = loadDoubts();
@@ -15483,7 +15590,11 @@ ${ADMIN_SUPABASE_SQL}`);
           if (!item) return;
           go("ai", true);
           const inp = el("aiUserInput");
-          if (inp) { inp.value = `[${item.subject}] ${item.text}`; inp.focus(); }
+          if (inp) {
+            inp.value = `[${item.subject}] ${item.text}`;
+            inp.focus();
+            try { inp.scrollIntoView({ block: "center", behavior: "smooth" }); } catch {}
+          }
         }));
       }
     }
@@ -15703,7 +15814,9 @@ ${ADMIN_SUPABASE_SQL}`);
       }
       initTheme();
       mountApp();
-      go("home", false, { fromPopState: true });
+      const initHashPage = (location.hash || "").replace(/^#/, "").trim();
+      const validInitPage = initHashPage && el(initHashPage)?.classList.contains("page") ? initHashPage : "home";
+      go(validInitPage, false, { fromPopState: true });
       updateThemeIcon();
       hydrateDriveCache();
       items = mergeAllStudyItems([]);
