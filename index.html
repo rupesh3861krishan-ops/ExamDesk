@@ -7210,10 +7210,11 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
       const buildRadarSvg = (items) => {
         const n = items.length;
         if (n < 3) return "";
-        const size = 320;
-        const cx = size / 2;
-        const cy = size / 2;
-        const maxR = 104;
+        const width = 384;
+        const height = 330;
+        const cx = width / 2;
+        const cy = height / 2;
+        const maxR = 96;
         const pt = (idx, pct) => {
           const ang = (Math.PI * 2 * idx) / n - Math.PI / 2;
           const r = (Math.max(4, Math.min(100, pct)) / 100) * maxR;
@@ -7248,7 +7249,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
                   <text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" fill="var(--muted)" font-size="9.5" font-weight="700">${d.sPct}%</text>`;
         }).join("");
         return `
-          <svg viewBox="0 0 ${size} ${size}" style="width:100%;max-width:340px;height:auto;display:block;margin:4px auto 0;" role="img" aria-label="Subject progress spider web chart">
+          <svg viewBox="0 0 ${width} ${height}" style="width:100%;max-width:380px;height:auto;display:block;margin:4px auto 0;" role="img" aria-label="Subject progress spider web chart">
             ${rings}
             ${spokes}
             <polygon points="${compPoly}" fill="rgba(37,99,235,0.22)" stroke="#2563eb" stroke-width="2" stroke-linejoin="round"/>
@@ -11315,7 +11316,7 @@ RESPONSE STRUCTURE & STYLE (MANDATORY):
         const dir = dx < 0 ? 1 : -1;
         const target = resolveSwipeTarget(dir);
         const hintEl = el('edSwipeHintPill');
-        if (hintEl && target && target.label) { hintEl.textContent = target.label; hintEl.classList.add('show'); } else if (hintEl) { hintEl.classList.remove('show'); }
+        if (hintEl) { hintEl.classList.remove('show'); }
         const targetEl = getSwipeTargetEl();
         if (targetEl) {
           const maxDrag = target ? 56 : 18;
@@ -14575,7 +14576,7 @@ ${ADMIN_SUPABASE_SQL}`);
         const key = `${c.subId}::${c.chapter}`;
         const vInfo = getNextUnwatchedVideoPart(c.sub, c.chapter, cd);
         const allVidsWatched = vInfo.total > 0 && vInfo.watchedCount >= vInfo.total;
-        const isDone = !!(isChapterCompleted(c.subId, c.chapter) || cd.videoDone[key] || allVidsWatched || cd.notesDone[key] || cd.revisions[key] || chapStats[key]);
+        const isDone = isChapterCompleted(c.subId, c.chapter);
         totalChaps++;
         if (isDone) doneChaps++;
         if (!bySub[c.subId]) {
@@ -14784,7 +14785,9 @@ ${ADMIN_SUPABASE_SQL}`);
         .filter(([, r]) => r && r.nextDue <= today)
         .sort((a, b) => a[1].nextDue.localeCompare(b[1].nextDue));
 
-      for (const [, r] of dueRevs.slice(0, preferLight ? 2 : 1)) {
+      const sylUrg = typeof getSyllabusCompletionSummary === "function" ? getSyllabusCompletionSummary() : null;
+      const examSoon = !!(sylUrg && sylUrg.daysLeft && sylUrg.daysLeft <= 21);
+      for (const [, r] of dueRevs.slice(0, examSoon ? 3 : (preferLight ? 2 : 1))) {
         const left = targetMins - reserveMock - totalElapsed;
         if (left < 15) break;
         const sub = EXAM_SUBJECTS.find(s => s.id === r.subId);
@@ -14805,8 +14808,9 @@ ${ADMIN_SUPABASE_SQL}`);
         const weakList = Object.values(chapStats)
           .filter(c => c.pct < 70 && !usedKeys.has(c.key))
           .sort((a, b) => a.pct - b.pct);
-        const wc = weakList[0];
-        if (wc && (targetMins - reserveMock - totalElapsed) >= 20) {
+        const weakTargets = weakList.slice(0, examSoon ? 2 : 1);
+        for (const wc of weakTargets) {
+          if ((targetMins - reserveMock - totalElapsed) < 20) break;
           pushTask({
             kind: "weak",
             subId: wc.subId,
@@ -14855,8 +14859,11 @@ ${ADMIN_SUPABASE_SQL}`);
           const durInfo = typeof getVideoPartDurationInfo === "function"
             ? getVideoPartDurationInfo(part, totalParts)
             : { mins: totalParts > 1 ? 35 : 40, isEstimated: true };
-          const maxCap = Math.min(preferLight ? 45 : 65, left);
-          const blockMins = Math.max(10, Math.min(durInfo.mins, maxCap));
+          // Never cut off the last 5-15% of a lecture: play full video if it fits in the day (up to 95m)
+          const softLimit = Math.min(left, preferLight ? 75 : 95);
+          const blockMins = durInfo.mins <= softLimit
+            ? Math.max(10, durInfo.mins)
+            : Math.max(10, Math.min(durInfo.mins, left));
           const partLabel = part.label || `Part ${partNum}`;
           const teacherTxt = part.teacher ? ` • ${part.teacher.split(" (")[0]}` : "";
           const durTag = durInfo.isEstimated
@@ -14969,6 +14976,46 @@ ${ADMIN_SUPABASE_SQL}`);
       }
     }
 
+    function launchCoachDailyMock() {
+      const cd = loadCoachData();
+      const tasks = Array.isArray(cd.plan?.tasks) ? cd.plan.tasks : [];
+      const seenChaps = new Set();
+      const picks = [];
+      for (const t of tasks) {
+        if (!t || t.kind === "break" || t.kind === "mock" || !t.chapter || !t.subId) continue;
+        const k = `${t.subId}::${t.chapter}`.toLowerCase();
+        if (seenChaps.has(k)) continue;
+        seenChaps.add(k);
+        const subObj = EXAM_SUBJECTS.find(s => s.id === t.subId);
+        if (subObj) picks.push({ sub: subObj, chapter: t.chapter });
+      }
+      go("mocks");
+      if (!picks.length) return;
+      try {
+        const subCheckboxes = Array.from(document.querySelectorAll("#mockSubjectChips input[type='checkbox']"));
+        const wantVals = new Set();
+        selectedMockChapters.clear();
+        for (const p of picks.slice(0, 5)) {
+          const targetKey = p.sub.title.split(" (")[0].toLowerCase();
+          const matchedCb = subCheckboxes.find(cb => {
+            const v = String(cb.value || "").toLowerCase();
+            return v === p.sub.id || v === targetKey || v.includes(targetKey) || targetKey.includes(v);
+          });
+          const chipVal = matchedCb ? matchedCb.value : p.sub.title.split(" (")[0];
+          wantVals.add(chipVal);
+          selectedMockChapters.set(p.chapter, chipVal);
+        }
+        subCheckboxes.forEach(cb => { cb.checked = wantVals.has(cb.value); });
+        if (typeof renderMockChapterPicker === "function") renderMockChapterPicker();
+        const totalQ = Math.min(50, Math.max(10, selectedMockChapters.size * 10));
+        if (el("mockCountInput")) el("mockCountInput").value = String(totalQ);
+        if (el("mockTimerInput")) el("mockTimerInput").value = String(totalQ);
+        setTimeout(() => { el("btnLaunchMiniMock")?.click(); }, 180);
+      } catch (err) {
+        console.warn("Smart Coach daily mock prefill warning:", err);
+      }
+    }
+
     function launchChapterAction(action, subId, chapter, focusVideoId = "") {
       const sub = EXAM_SUBJECTS.find(s => s.id === subId);
       if (!sub) return;
@@ -14982,7 +15029,7 @@ ${ADMIN_SUPABASE_SQL}`);
       } else if (action === "quiz") {
         openChapterMCQQuiz(sub, chapter);
       } else if (action === "mock") {
-        go("mocks");
+        launchCoachDailyMock();
       }
     }
 
@@ -15121,7 +15168,7 @@ ${ADMIN_SUPABASE_SQL}`);
               <span class="tag" style="background:rgba(37,99,235,0.14);color:var(--blue);font-size:11px;white-space:nowrap;">${syl.daysLeft ? `${syl.daysLeft}d left` : `${syl.leftChaps} left`}</span>
             </div>
             <div class="sc-radar-bar" style="height:8px;margin-top:8px;"><div class="sc-radar-fill" style="width:${Math.max(2, syl.overallPct)}%;background:linear-gradient(90deg,#0f766e,#2563eb);"></div></div>
-            ${syl.pacePerDay ? `<div class="small" style="margin-top:6px;font-weight:750;">Target pace: <b>${syl.pacePerDay} ch/day</b> for ${escapeHtml(syl.examName)}</div>` : ""}
+            
           </div>
 
           <div class="sc-panel">
@@ -15202,6 +15249,41 @@ ${ADMIN_SUPABASE_SQL}`);
               </div>
             `;
           }).join("")}
+          ${(() => {
+            const partKeys = Object.keys(cd.watchedParts || {}).filter(k => cd.watchedParts[k]);
+            if (!partKeys.length) return "";
+            const showReset = !!window._scShowWatchedReset;
+            return `
+              <div class="sc-panel" style="margin-top:12px;padding:11px 13px;">
+                <button type="button" id="btnScToggleWatchedReset" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;padding:0;color:var(--ink);font-size:13px;font-weight:800;cursor:pointer;">
+                  <span>↺ Watched video parts (${partKeys.length})</span>
+                  <span>${showReset ? "▴" : "▾"}</span>
+                </button>
+                ${showReset ? `
+                  <div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;">
+                    ${partKeys.map(pk => {
+                      const parts = pk.split("::");
+                      const sId = parts[0] || "";
+                      const ch = parts[1] || "";
+                      const vId = parts.slice(2).join("::");
+                      const subObj = EXAM_SUBJECTS.find(s => s.id === sId);
+                      const vEntry = subObj ? getChapterVideoEntries(subObj, ch).find(v => v.id === vId) : null;
+                      const lbl = vEntry?.label || `Part (${vId})`;
+                      return `
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--bg);font-size:12px;">
+                          <div style="min-width:0;flex:1;">
+                            <div style="font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(ch)}</div>
+                            <div class="small" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(lbl)}</div>
+                          </div>
+                          <button type="button" class="ghost sc-act-btn" data-sc-reset-part="${escapeHtml(pk)}" style="color:#dc2626;flex-shrink:0;">↺ Reset</button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          })()}
         `;
 
         const rebuildWith = (newMins) => {
@@ -15292,6 +15374,24 @@ ${ADMIN_SUPABASE_SQL}`);
         }));
         body.querySelectorAll("[data-sc-go]").forEach(b => b.addEventListener("click", () => {
           launchChapterAction(b.dataset.scGo, b.dataset.sub, b.dataset.ch, b.dataset.vid || "");
+        }));
+        el("btnScToggleWatchedReset")?.addEventListener("click", () => {
+          window._scShowWatchedReset = !window._scShowWatchedReset;
+          renderSmartCoachPage();
+        });
+        body.querySelectorAll("[data-sc-reset-part]").forEach(b => b.addEventListener("click", () => {
+          const pk = b.dataset.scResetPart;
+          const parts = pk.split("::");
+          const sId = parts[0] || "";
+          const ch = parts[1] || "";
+          const key = `${sId}::${ch}`;
+          const cur = loadCoachData();
+          delete cur.watchedParts[pk];
+          delete cur.videoDone[key];
+          setChapterCompletedState(sId, ch, false);
+          saveCoachData(cur);
+          renderSmartCoachPage();
+          scShowInlineNotice(`Reset watched part for "${ch}".`);
         }));
       }
 
